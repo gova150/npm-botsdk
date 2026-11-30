@@ -5,6 +5,7 @@ import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getWindowWidth} from '../charts';
 import {
   extractLiveAgentInfo,
+  isHiddenLiveAgentMessage,
   sanitizeHtmlToPlainText,
 } from '../utils/helpers';
 import {LiveAgentHeadsetIcon} from '../assets/composebarIcons';
@@ -28,6 +29,13 @@ export default class LiveAgentTemplate extends BaseView<
   render() {
     const {payload, currentMessage} = this.props;
     const theme = (this.props?.theme || this.context) as any;
+
+    if (
+      isHiddenLiveAgentMessage(currentMessage) ||
+      isHiddenLiveAgentMessage(payload)
+    ) {
+      return null;
+    }
 
     const liveAgentInfo = extractLiveAgentInfo(currentMessage || payload);
     const rawText =

@@ -1991,8 +1991,7 @@ export default class KoreChat extends React.Component<
     // so that if the host app navigates away inside onListItemClick, the session is preserved
     if (
       template_type === TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE ||
-      template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE ||
-      template_type === 'claimMoreDetails_template'
+      template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE
     ) {
       this.minimizeChat();
     }
@@ -2047,7 +2046,6 @@ export default class KoreChat extends React.Component<
 
         break;
       case TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS:
-      case 'customTemplate_displayClaims':
         if (!isFromViewMore) {
           const rawClaimNumber =
             typeof item === 'string'
@@ -2070,7 +2068,6 @@ export default class KoreChat extends React.Component<
         break;
       case TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE:
       case TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE:
-      case 'claimMoreDetails_template':
         if (!isFromViewMore) {
           this.handleInternalAppNavigation(item, template_type);
         }

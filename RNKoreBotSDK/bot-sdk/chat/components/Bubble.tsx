@@ -398,6 +398,9 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
     return false;
   };
   private isHiddenDialog = (data: any) => {
+    if (shouldIgnoreChatMessage(data)) {
+      return true;
+    }
     if (
       data &&
       data.message &&
@@ -513,6 +516,8 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
           template_type: liveAgentInfo.templateType,
           text: liveAgentInfo.text || payloadProps?.text,
           sender: liveAgentInfo.sender || payloadProps?.sender,
+          displayMessage:
+            liveAgentInfo.displayMessage || payloadProps?.displayMessage,
         };
       }
     }

@@ -37,6 +37,7 @@ export type {
   LiveAgentMessageInfo,
   LiveAgentSender,
   LiveAgentSenderUser,
+  LiveAgentDisplayMessage,
 } from '../bot-sdk/utils/helpers';
 export {
   default as DisplayClaimsTemplate,

@@ -432,17 +432,11 @@ export function getTemplateType(message: any) {
     msg?.component?.template_type ||
     msg?.template_type;
 
-  if (
-    detectedCustomType === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS ||
-    detectedCustomType === 'customTemplate_displayClaims'
-  ) {
+  if (detectedCustomType === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS) {
     return TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS;
   }
 
-  if (
-    detectedCustomType === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE ||
-    detectedCustomType === 'claimMoreDetails_template'
-  ) {
+  if (detectedCustomType === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE) {
     return TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE;
   }
 
@@ -669,12 +663,18 @@ export interface LiveAgentSender {
   [key: string]: any;
 }
 
+export interface LiveAgentDisplayMessage {
+  mobile?: boolean;
+  [key: string]: any;
+}
+
 export interface LiveAgentMessageInfo {
   templateType: string;
   text: string;
   sender?: LiveAgentSender;
   senderType: 'system' | 'user';
   screenName?: string;
+  displayMessage?: LiveAgentDisplayMessage;
 }
 
 const NAMED_HTML_ENTITIES: Record<string, string> = {
@@ -832,6 +832,20 @@ export function extractLiveAgentInfo(input: any): LiveAgentMessageInfo | null {
     } catch (e) {}
   }
 
+  let displayMessage =
+    resolvedPayload?.displayMessage ??
+    compPayload?.displayMessage ??
+    msg?.component?.displayMessage ??
+    msg?.displayMessage ??
+    input?.displayMessage;
+
+  if (typeof displayMessage === 'string') {
+    displayMessage = parseJsonSafe(displayMessage);
+  }
+  if (!displayMessage || typeof displayMessage !== 'object') {
+    displayMessage = undefined;
+  }
+
   const rawText =
     resolvedPayload?.text ??
     compPayload?.text ??
@@ -862,6 +876,7 @@ export function extractLiveAgentInfo(input: any): LiveAgentMessageInfo | null {
     sender,
     senderType,
     screenName,
+    displayMessage,
   };
 }
 
@@ -1203,13 +1218,42 @@ export function isAgentTypingTemplate(templateType?: string): boolean {
 }
 
 /**
+ * Returns true if the message is a `live_agent` template with `sender.type === 'system'`
+ * and `displayMessage.mobile === false`, meaning it should be hidden on mobile.
+ */
+export function isHiddenLiveAgentMessage(messageObj: any): boolean {
+  const liveAgentInfo = extractLiveAgentInfo(messageObj);
+  if (!liveAgentInfo) {
+    return false;
+  }
+  const isLiveAgentTemplate =
+    liveAgentInfo.templateType.toLowerCase() ===
+    TEMPLATE_TYPES.LIVE_AGENT_TEMPLATE;
+  const rawSenderType = (liveAgentInfo.sender?.type || '')
+    .toString()
+    .toLowerCase()
+    .trim();
+
+  return (
+    isLiveAgentTemplate &&
+    rawSenderType === 'system' &&
+    liveAgentInfo.displayMessage?.mobile === false
+  );
+}
+
+/**
  * Single predicate to determine if a message should be excluded from
- * chat state, history, and UI rendering (agent typing events or empty `bot_response` text messages).
+ * chat state, history, and UI rendering (agent typing events, empty `bot_response`
+ * text messages, or `live_agent` system messages hidden on mobile).
  */
 export function shouldIgnoreChatMessage(messageObj: any): boolean {
   if (!messageObj) {
     return false;
   }
   const tType = getTemplateType(messageObj?.message ?? messageObj);
-  return isAgentTypingTemplate(tType) || isEmptyBotResponseMessage(messageObj);
+  return (
+    isAgentTypingTemplate(tType) ||
+    isEmptyBotResponseMessage(messageObj) ||
+    isHiddenLiveAgentMessage(messageObj)
+  );
 }

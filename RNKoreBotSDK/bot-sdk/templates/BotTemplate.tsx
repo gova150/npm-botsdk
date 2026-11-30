@@ -276,7 +276,6 @@ export default class BotTemplate extends React.Component<
             />
           );
       case TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS:
-      case 'customTemplate_displayClaims':
           return (
             <DisplayClaimsTemplate
               payload={payload}
@@ -286,7 +285,6 @@ export default class BotTemplate extends React.Component<
             />
           );
       case TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE:
-      case 'claimMoreDetails_template':
           return (
             <ClaimMoreDetailsTemplate
               payload={payload}
@@ -297,16 +295,14 @@ export default class BotTemplate extends React.Component<
           );
       case TEMPLATE_TYPES.AGENT_START_TYPING:
       case TEMPLATE_TYPES.AGENT_STOP_TYPING:
-      case 'agent_start_typing':
-      case 'agent_stop_typing':
           return null;
     }
 
     if (
-      resolvedType === 'customTemplate_displayClaims' ||
       resolvedType === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS ||
-      payload?.template_type === 'customTemplate_displayClaims' ||
-      payload?.payload?.template_type === 'customTemplate_displayClaims'
+      payload?.template_type === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS ||
+      payload?.payload?.template_type ===
+        TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS
     ) {
       return (
         <DisplayClaimsTemplate
@@ -319,10 +315,10 @@ export default class BotTemplate extends React.Component<
     }
 
     if (
-      resolvedType === 'claimMoreDetails_template' ||
       resolvedType === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE ||
-      payload?.template_type === 'claimMoreDetails_template' ||
-      payload?.payload?.template_type === 'claimMoreDetails_template'
+      payload?.template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE ||
+      payload?.payload?.template_type ===
+        TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE
     ) {
       return (
         <ClaimMoreDetailsTemplate
