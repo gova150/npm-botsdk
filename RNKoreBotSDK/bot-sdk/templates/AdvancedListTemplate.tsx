@@ -1083,7 +1083,6 @@ export default class AdvancedListTemplate extends BaseView<
     if (item && item?.buttons && item?.buttons?.length > 0) {
       let displayLimit = item?.buttonsLayout?.displayLimit?.count || 4;
       let listItems = [];
-      console.log('displayLimit', displayLimit);
       let splitIndex =
         (item?.buttons?.length >= displayLimit
           ? displayLimit

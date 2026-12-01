@@ -44,8 +44,6 @@ export default class LinkTemplate extends BaseView<LinkTemplateProps, LinkTempla
 
 
    const downloadFile = async (url: string, fileName?: string) => {
-      console.log('url ' + url);
-      console.log('fileName ' + fileName);
       try {
         if (!fileName) fileName = url.split("/").pop() || 'file';
     

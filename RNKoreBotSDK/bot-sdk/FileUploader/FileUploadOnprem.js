@@ -55,7 +55,6 @@ class FileUploadOnprem {
     this._processFile();
   };
   onError = msg => {
-    console.log(msg);
   };
 
   stopLoading = () => {
@@ -121,13 +120,11 @@ class FileUploadOnprem {
     
     // Try to get extension from MIME type
     if (mimeType && mimeToExtension[mimeType]) {
-      console.log(`Using extension '${mimeToExtension[mimeType]}' derived from MIME type '${mimeType}'`);
       return mimeToExtension[mimeType];
     }
     
     // For images, if we can't determine the extension, default to jpg
     if (mimeType && mimeType.startsWith('image/')) {
-      console.log('Defaulting to jpg for unknown image type');
       return 'jpg';
     }
     
@@ -140,7 +137,6 @@ class FileUploadOnprem {
       
       // If it's not in our allowed list but seems reasonable, try it anyway
       if (cleanExtension.length <= 5 && cleanExtension.match(/^[a-z0-9]+$/)) {
-        console.log(`Using unrecognized but valid-looking extension: ${cleanExtension}`);
         return cleanExtension;
       }
     }
@@ -183,7 +179,6 @@ class FileUploadOnprem {
     const finalFileName = `${sanitized}.${extension}`;
     
     if (finalFileName !== fileName) {
-      console.log(`Sanitized filename from '${fileName}' to '${finalFileName}'`);
     }
     
     return finalFileName;
@@ -207,22 +202,11 @@ class FileUploadOnprem {
         return;
       }
       
-      console.log('FileUploadOnprem: File size determined as:', fileSize, 'from file object:', {
-        size: this.file.size,
-        fileSize: this.file.fileSize,
-        processedSize: fileSize
-      });
       
       // Extract and validate file extension
       const rawExtension = this.file.name.split('.').pop()?.toLowerCase() || '';
       const validatedExtension = this.validateAndNormalizeExtension(rawExtension, this.file.type);
       
-      console.log('FileUploadOnprem: Extension processing', {
-        fileName: this.file.name,
-        rawExtension,
-        validatedExtension,
-        mimeType: this.file.type
-      });
 
       // Sanitize filename to avoid server issues
       const sanitizedFileName = this.sanitizeFileName(this.file.name, validatedExtension);
@@ -277,7 +261,6 @@ class FileUploadOnprem {
     try {
       userAgent = getUserAgent() || 'RNApp/1.0';
     } catch (error) {
-      console.log('getUserAgent error:', error);
       userAgent = 'RNApp/1.0';
     }
     const auth = KoreBotClient.getInstance().getAuthorization();
@@ -313,14 +296,6 @@ class FileUploadOnprem {
     const _self = this;
     const totalChunks = this.fileInfo.totalChunks;
     const chunkSize = this.CHUNK_SIZE;
-    console.log(
-      'Id ' +
-        _self.file?.id +
-        '   this.currentChunk -------->:' +
-        this.currentChunk +
-        '/' +
-        (totalChunks - 1),
-    );
     const start = Math.floor(this.currentChunk * chunkSize);
     const fileSize = this.fileInfo.fileSize; // Use the processed file size from fileInfo
     const end =
@@ -335,14 +310,6 @@ class FileUploadOnprem {
     
     // Safety check: if actualLength is 0 or negative, we're done
     if (actualLength <= 0) {
-      console.log('_initChunkUpload: No more data to read', {
-        currentChunk: this.currentChunk,
-        totalChunks,
-        start,
-        fileSize,
-        remainingBytes,
-        actualLength
-      });
       return;
     }
 
@@ -356,12 +323,10 @@ class FileUploadOnprem {
         if (chunk) {
           this.uploadChunk(chunk, this.currentChunk);
         } else {
-          console.log('readChunkData: No chunk data returned');
           this.onError('No chunk data returned');
         }
       })
       .catch(error => {
-        console.log('readChunkData error --->:', error);
         this.onError('readChunkData error: ' + error.message);
       });
   };
@@ -375,7 +340,6 @@ class FileUploadOnprem {
     const rawPosition = Number(position);
     
     if (isNaN(rawLength) || isNaN(rawPosition)) {
-      console.log('readChunkData: Invalid numeric inputs', {length, position});
       return Promise.reject(new Error('Invalid numeric inputs'));
     }
     
@@ -385,11 +349,9 @@ class FileUploadOnprem {
     
     // Additional safety checks
     if (lengthInt <= 0) {
-      console.log('readChunkData: Invalid length after conversion', {original: length, converted: lengthInt});
       return Promise.reject(new Error('Invalid read length'));
     }
     if (positionInt < 0) {
-      console.log('readChunkData: Invalid position after conversion', {original: position, converted: positionInt});
       return Promise.reject(new Error('Invalid read position'));
     }
 
@@ -415,7 +377,6 @@ class FileUploadOnprem {
       
       // Check if we need to read the file into cache
       if (!this.fileDataCache || this.cacheFilePath !== cleanFilePath) {
-        console.log('readChunkData: Reading file into cache with RNBlobUtil');
         this.fileDataCache = await RNBlobUtil.fs.readFile(cleanFilePath, 'base64');
         this.cacheFilePath = cleanFilePath;
       }
@@ -425,18 +386,15 @@ class FileUploadOnprem {
       const endPosition = Math.min(position + length, byteArray.length);
       
       if (position >= byteArray.length) {
-        console.log('readChunkData: Position beyond file size', {position, fileSize: byteArray.length});
         return Promise.reject(new Error('Position beyond file size'));
       }
       
       const chunkArray = byteArray.slice(position, endPosition);
       const chunkBase64 = this.byteArrayToBase64(chunkArray);
       
-      console.log(`readChunkData: Successfully read chunk of ${chunkArray.length} bytes using RNBlobUtil`);
       return chunkBase64;
       
     } catch (error) {
-      console.log('readChunkData: RNBlobUtil failed:', error.message);
       return null;
     }
   };
@@ -445,16 +403,13 @@ class FileUploadOnprem {
     try {
       const RNFS = require('react-native-fs');
       if (!RNFS || !RNFS.readFile) {
-        console.log('readChunkData: RNFS.readFile not available');
         return Promise.reject(new Error('RNFS not available'));
       }
 
       const cleanFilePath = decodeURI(filePath);
-      console.log(`readChunkData: Using RNFS.readFile for ${length} bytes from position ${position}`);
       
       // Check if we need to read the file into cache
       if (!this.fileDataCache || this.cacheFilePath !== cleanFilePath) {
-        console.log('readChunkData: Reading file with RNFS.readFile (avoiding RNFS.read NSInteger issue)');
         // Use RNFS.readFile instead of RNFS.read to avoid NSInteger issues
         this.fileDataCache = await RNFS.readFile(cleanFilePath, 'base64');
         this.cacheFilePath = cleanFilePath;
@@ -465,18 +420,15 @@ class FileUploadOnprem {
       const endPosition = Math.min(position + length, byteArray.length);
       
       if (position >= byteArray.length) {
-        console.log('readChunkData: Position beyond file size', {position, fileSize: byteArray.length});
         return Promise.reject(new Error('Position beyond file size'));
       }
       
       const chunkArray = byteArray.slice(position, endPosition);
       const chunkBase64 = this.byteArrayToBase64(chunkArray);
       
-      console.log(`readChunkData: RNFS.readFile successfully read chunk of ${chunkArray.length} bytes`);
       return chunkBase64;
       
     } catch (error) {
-      console.log('readChunkData: RNFS.readFile failed:', error.message);
       return Promise.reject(new Error('File reading failed: ' + error.message));
     }
 
@@ -515,7 +467,6 @@ class FileUploadOnprem {
     try {
       agent = getUserAgent() || 'RNApp/1.0';
     } catch (error) {
-      console.log('getUserAgent error:', error);
       agent = 'RNApp/1.0';
     }
     const formData = new MultipartData();
@@ -528,7 +479,6 @@ class FileUploadOnprem {
       fileName: _self.fileInfo.fileName,
     });
     
-    console.log(`uploadChunk: Uploading chunk ${chunkNumber}/${_self.fileInfo.totalChunks - 1} for file ${_self.fileInfo.fileName}`);
     //  "/api/1.1/users/%s/file/%s/chunk"
     let url =
       this.baseUrl +
@@ -572,10 +522,6 @@ class FileUploadOnprem {
   _commitFile = () => {
     const _self = this;
     if (_self.isStopLoading) {
-      console.log(
-        '_commitFile stop loading fileToken :',
-        _self.fileInfo.fileToken,
-      );
       _self.onError(
         '_commitFile stop loading fileToken :' + _self.fileInfo.fileToken,
       );
@@ -587,7 +533,6 @@ class FileUploadOnprem {
     try {
       agent = getUserAgent() || 'RNApp/1.0';
     } catch (error) {
-      console.log('getUserAgent error:', error);
       agent = 'RNApp/1.0';
     }
 
@@ -615,29 +560,7 @@ class FileUploadOnprem {
       _self.fileInfo.fileToken;
 
     // Add debug logging for the commit request
-    console.log('_commitFile: Making commit request', {
-      url,
-      fileInfo: _self.fileInfo,
-      fileContext: _self.fileContext,
-      userId: _self.userId,
-      originalFile: {
-        name: _self.file?.name,
-        type: _self.file?.type,
-        size: _self.file?.size || _self.file?.fileSize
-      },
-      formDataFields: {
-        totalChunks: _self.fileInfo.totalChunks,
-        fileToken: _self.fileInfo.fileToken,
-        fileExtension: _self.fileInfo.fileType, // This is the extension being sent
-        filename: _self.fileInfo.fileName,
-        fileContext: _self.fileContext,
-        fileSize: _self.fileInfo.fileSize,
-        fileType: _self.fileInfo.type,
-        fileContentType: _self.file?.type
-      }
-    });
     
-    console.log('_commitFile: Sending extension to server:', _self.fileInfo.fileType);
 
     axios({
       url,
@@ -654,7 +577,6 @@ class FileUploadOnprem {
           _self.onError('_commitFile stop loading : ' + _self.file?.id);
           return;
         }
-        console.log('_commitFile: Upload successful', data.data);
         const response = {
           type: _self.fileInfo.type,
           fileName: _self.fileInfo.fileName,

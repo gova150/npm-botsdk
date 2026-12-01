@@ -217,10 +217,8 @@ export const FallbackDateTimePicker: React.FC<DateTimePickerProps> = ({
     // we can trigger a basic date/time selection
     if (Platform.OS === 'web') {
       // For web, you could implement a basic HTML input fallback
-      console.log('Fallback: Use native browser date picker');
     } else {
       // For mobile, you might want to show an alert or modal
-      console.log('Fallback: DateTimePicker not available');
     }
   };
 

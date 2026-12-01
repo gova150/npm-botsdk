@@ -88,7 +88,6 @@ export default class TemplateBottomSheet extends PureComponent<
 
     renderSlideTemplates = (templateType: string, payload: any) =>{
         let theme = this.context as IThemeType;
-        console.log('this.props?.templateInjection '+this.props?.templateInjection);
         if (this.props?.templateInjection) {
             let templateInjection: Map<string, any> = this.props?.templateInjection;
 

@@ -137,13 +137,8 @@ const openOrSharePdf = async (filePath: string, fileName: string) => {
         showOpenWithDialog: true,
         showAppsSuggestions: true,
       });
-      console.log('PdfDataResponseTemplate: PDF opened with FileViewer');
       return;
     } catch (openErr) {
-      console.log(
-        'PdfDataResponseTemplate: FileViewer.open error, falling back to Share:',
-        openErr,
-      );
     }
   }
 
@@ -170,7 +165,6 @@ const openOrSharePdf = async (filePath: string, fileName: string) => {
       },
     );
   } catch (shareErr) {
-    console.log('PdfDataResponseTemplate: Share fallback error:', shareErr);
   }
 };
 
@@ -283,7 +277,6 @@ export const downloadPdfDataResponse = async (
     payload?.isFromHistory === true ||
     payload?.payload?.isHistory === true
   ) {
-    console.log('PdfDataResponseTemplate: Skipping download on history');
     hidePdfDownloadLoader(false);
     return [];
   }
@@ -319,10 +312,6 @@ export const downloadPdfDataResponse = async (
       : `${fileName}_${base64Data.slice(0, 40)}`;
 
     if (processedKeys.has(dedupKey)) {
-      console.log(
-        'PdfDataResponseTemplate: File already processed, skipping duplicate:',
-        fileName,
-      );
       continue;
     }
     processedKeys.add(dedupKey);
@@ -330,7 +319,6 @@ export const downloadPdfDataResponse = async (
     try {
       const filePath = `${destDir}/${fileName}`;
 
-      console.log('PdfDataResponseTemplate: Saving PDF file to:', filePath);
       const success = await writeBase64ToFile(filePath, base64Data);
       if (!success) {
         continue;

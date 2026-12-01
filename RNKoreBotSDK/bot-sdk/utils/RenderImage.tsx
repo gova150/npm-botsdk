@@ -104,7 +104,6 @@ class RenderImage extends Component<Props, State> {
             resizeMode={'contain'}
             onError={() => {
               this.setState({error: true});
-              console.log('Image loading error:');
             }}
           />
         )}

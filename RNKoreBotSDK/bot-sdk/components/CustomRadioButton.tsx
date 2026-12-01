@@ -36,10 +36,8 @@ export const CustomRadioButton: React.FC<RadioButtonProps> = ({
   labelStyle,
   containerStyle,
 }) => {
-  console.log(`CustomRadioButton ${id} rendered with selected: ${selected}`);
   
   const handlePress = () => {
-    console.log(`RadioButton ${id} pressed, current selected: ${selected}`);
     if (onPress) {
       onPress(id);
     }
@@ -87,7 +85,6 @@ export const CustomRadioGroup: React.FC<RadioGroupProps> = ({
   borderColor = '#CCCCCC', // Default gray for unselected border
 }) => {
   const handlePress = (selectedId: string) => {
-    console.log(`RadioGroup received press for: ${selectedId}`);
     if (onPress) {
       onPress(selectedId);
     }

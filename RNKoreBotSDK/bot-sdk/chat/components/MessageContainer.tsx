@@ -466,7 +466,6 @@ export default class MessageContainer extends PureComponent<
         (response: any) => {
           this.setState({ loadingHistory: false });
           if (response == null) {
-            console.log('BotHistory null');
             return;
           }
           this.setState({ hasMoreHististory: response.data.moreAvailable });

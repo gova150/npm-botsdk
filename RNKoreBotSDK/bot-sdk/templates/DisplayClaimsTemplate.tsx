@@ -198,7 +198,6 @@ export default class DisplayClaimsTemplate extends BaseView<
           msgToSend,
         );
       } catch (e) {
-        console.log('Error sending claimNumber via WebSocket:', e);
       }
     }
   };

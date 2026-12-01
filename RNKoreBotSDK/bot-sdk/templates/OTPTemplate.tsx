@@ -100,7 +100,6 @@ export default class OTPTemplate extends BaseView<OTPProps, OTPState> {
                         color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR 
                       }}
                       onPress={() => {
-                        console.log('Resend OTP clicked');
                         if (this.props.onListItemClick) {
                           this.props.onListItemClick(payload.template_type, {
                             title: payload.otpButtons[1].payload,

@@ -357,7 +357,6 @@ var init_RenderImage = __esm({
               resizeMode: "contain",
               onError: () => {
                 this.setState({ error: true });
-                console.log("Image loading error:");
               }
             }
           )
@@ -1208,7 +1207,8 @@ function showPermissionsAlert(title, on) {
   Alert6.alert(isAndroid ? "" : message, isAndroid ? message : "", [
     {
       text: "Cancel",
-      onPress: () => console.log("Cancel Pressed"),
+      onPress: () => {
+      },
       style: "Cancel"
     },
     { text: "Settings", onPress: () => Linking3.openSettings() }
@@ -1251,9 +1251,7 @@ function documentPickPermission(callback = (isSuccess) => {
   } else {
     permissions = [PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
   }
-  console.log("Requesting Android permissions:", permissions, "for API level:", androidVersion);
   PermissionsAndroid.requestMultiple(permissions).then((result) => {
-    console.log("Permission request result:", result);
     let allGranted = true;
     let hasBlockedPermissions = false;
     for (const permission of permissions) {
@@ -1266,10 +1264,8 @@ function documentPickPermission(callback = (isSuccess) => {
       }
     }
     if (allGranted) {
-      console.log("All Android permissions granted");
       callback(true);
     } else {
-      console.log("Some Android permissions denied");
       callback(false);
       if (hasBlockedPermissions) {
         Alert7.alert(
@@ -1303,32 +1299,24 @@ function documentPickIOSPermission(callback = (isSuccess) => {
     return;
   }
   const permission = PERMISSIONS.IOS.PHOTO_LIBRARY;
-  console.log("Checking iOS photo library permission");
   check(permission).then((result) => {
-    console.log("iOS permission check result:", result);
     if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
-      console.log("iOS photo library permission already granted");
       callback(true);
     } else if (result === RESULTS.DENIED) {
-      console.log("iOS photo library permission denied, requesting...");
       return request(permission);
     } else if (result === RESULTS.UNAVAILABLE) {
       console.error("iOS photo library permission unavailable - check Podfile configuration");
       tryIOSNativePermission(callback);
       return;
     } else {
-      console.log("iOS photo library permission blocked:", result);
       callback(false);
       showPermissionBlockedAlert();
     }
   }).then((requestResult) => {
     if (requestResult) {
-      console.log("iOS permission request result:", requestResult);
       if (requestResult === RESULTS.GRANTED || requestResult === RESULTS.LIMITED) {
-        console.log("iOS photo library permission granted after request");
         callback(true);
       } else {
-        console.log("iOS photo library permission denied after request");
         callback(false);
         if (requestResult === RESULTS.BLOCKED) {
           showPermissionBlockedAlert();
@@ -1341,19 +1329,16 @@ function documentPickIOSPermission(callback = (isSuccess) => {
   });
 }
 async function tryIOSNativePermission(callback) {
-  console.log("Trying iOS native permission fallback");
   try {
     const ImagePicker = await import("react-native-image-picker");
     if (ImagePicker && ImagePicker.requestMediaLibraryPermission) {
       ImagePicker.requestMediaLibraryPermission().then((granted) => {
-        console.log("iOS native permission result:", granted);
         callback(granted);
       }).catch((error) => {
         console.error("iOS native permission error:", error);
         callback(false);
       });
     } else {
-      console.log("No native permission fallback available, proceeding...");
       callback(true);
     }
   } catch (error) {
@@ -1387,26 +1372,21 @@ function cameraPermission(callback = (isSuccess) => {
     callback(false);
     return;
   }
-  console.log("Checking camera permission");
   check(permission).then((result) => {
-    console.log("Camera permission check result:", result);
     if (result === RESULTS.GRANTED) {
       callback(true);
     } else if (result === RESULTS.DENIED) {
-      console.log("Camera permission denied, requesting...");
       return request(permission);
     } else if (result === RESULTS.UNAVAILABLE) {
       console.error("Camera permission unavailable - trying native fallback");
       tryNativeCameraPermission(callback);
       return;
     } else {
-      console.log("Camera permission blocked or unavailable:", result);
       callback(false);
       showCameraPermissionBlockedAlert();
     }
   }).then((requestResult) => {
     if (requestResult) {
-      console.log("Camera permission request result:", requestResult);
       if (requestResult === RESULTS.GRANTED) {
         callback(true);
       } else {
@@ -1422,19 +1402,16 @@ function cameraPermission(callback = (isSuccess) => {
   });
 }
 async function tryNativeCameraPermission(callback) {
-  console.log("Trying native camera permission fallback");
   try {
     const ImagePicker = await import("react-native-image-picker");
     if (ImagePicker && ImagePicker.requestCameraPermission) {
       ImagePicker.requestCameraPermission().then((granted) => {
-        console.log("Native camera permission result:", granted);
         callback(granted);
       }).catch((error) => {
         console.error("Native camera permission error:", error);
         callback(false);
       });
     } else {
-      console.log("No native camera permission fallback available, proceeding...");
       callback(true);
     }
   } catch (error) {
@@ -1850,7 +1827,6 @@ var ThemeProvider = class extends Component {
         this.setState({ theme: savedTheme });
       }
     } catch (error) {
-      console.log("Error fetching theme from local storage:", error);
     }
   };
   render() {
@@ -3424,9 +3400,7 @@ var CustomRadioButton = ({
   labelStyle,
   containerStyle: containerStyle2
 }) => {
-  console.log(`CustomRadioButton ${id} rendered with selected: ${selected}`);
   const handlePress = () => {
-    console.log(`RadioButton ${id} pressed, current selected: ${selected}`);
     if (onPress) {
       onPress(id);
     }
@@ -3468,7 +3442,6 @@ var CustomRadioGroup = ({
   // Default gray for unselected border
 }) => {
   const handlePress = (selectedId) => {
-    console.log(`RadioGroup received press for: ${selectedId}`);
     if (onPress) {
       onPress(selectedId);
     }
@@ -4613,7 +4586,6 @@ var AdvancedListTemplate = class extends BaseView_default {
     if (item && item?.buttons && item?.buttons?.length > 0) {
       let displayLimit = item?.buttonsLayout?.displayLimit?.count || 4;
       let listItems = [];
-      console.log("displayLimit", displayLimit);
       let splitIndex = (item?.buttons?.length >= displayLimit ? displayLimit : item?.buttons?.length) || 0;
       listItems = item?.buttons?.slice(0, splitIndex);
       let buttonAligment = item?.buttonsLayout?.buttonAligment || item?.buttonAligment || "left";
@@ -5826,7 +5798,8 @@ var CarouselTemplate = class extends BaseView_default {
         data: list,
         mode: "undefined",
         style: { alignSelf: "flex-start", overflow: "visible", justifyContent: "flex-start" },
-        onSnapToItem: (index) => console.log("parallax current index:", index),
+        onSnapToItem: (index) => {
+        },
         renderItem: ({ item, index }) => /* @__PURE__ */ React21.createElement(View9, { style: [{ width: width8 * 0.8 }, styles8.shadowContainer] }, this.getSingleCarouselView(item, index))
       }
     );
@@ -6492,9 +6465,7 @@ var FallbackDateTimePicker = ({
 }) => {
   const handlePress = () => {
     if (Platform5.OS === "web") {
-      console.log("Fallback: Use native browser date picker");
     } else {
-      console.log("Fallback: DateTimePicker not available");
     }
   };
   return /* @__PURE__ */ React24.createElement(View12, { style: [styles11.fallbackContainer, style] }, /* @__PURE__ */ React24.createElement(Text11, { style: styles11.fallbackText }, mode === "time" ? "Time" : "Date", " Picker Unavailable"), /* @__PURE__ */ React24.createElement(Text11, { style: styles11.fallbackValue }, mode === "time" ? value.toLocaleTimeString() : value.toLocaleDateString()));
@@ -8299,11 +8270,6 @@ function handleExternalLinkPress(rawUrl, item) {
   if (!targetUrl) {
     return false;
   }
-  console.log(
-    "\u{1F517} [Link Clicked]:",
-    targetUrl,
-    rawUrl !== targetUrl ? `(original: "${rawUrl}")` : ""
-  );
   if (activeExternalLinkHandler) {
     try {
       activeExternalLinkHandler(targetUrl, {
@@ -8528,7 +8494,8 @@ function getParseList(theme, customLinkColor) {
     if (params.length > 0) {
       url += `?${params.join("&")}`;
     }
-    Linking2.openURL(url).then(() => console.log("Email client opened successfully")).catch((err) => {
+    Linking2.openURL(url).then(() => {
+    }).catch((err) => {
       console.error("Error opening email client:", err);
       Alert5.alert("Error", `An error occurred: ${err.message}`);
     });
@@ -8543,7 +8510,6 @@ function getParseList(theme, customLinkColor) {
     }
   };
   const onEmailPress = (email) => {
-    console.log("email ------------>:", email);
     sendEmail(email);
   };
   let parseList = [
@@ -9291,7 +9257,6 @@ var ImageTemplate = class extends BaseView_default {
         TouchableOpacity13,
         {
           onPress: () => {
-            console.log("url " + this.state.imageUri);
             if (this.props.onListItemClick) {
               this.props.onListItemClick(
                 TEMPLATE_TYPES.IMAGE_MESSAGE,
@@ -12852,15 +12817,11 @@ var RadioOptionTemplate = class extends BaseView_default {
       isChecked: option.isChecked || false
       // Ensure isChecked property exists
     })) || [];
-    console.log("Initial radioOptions from payload:", this.props.payload.radioOptions);
-    console.log("Processed initial options:", initialOptions);
     this.setState({
       radioOptions: initialOptions
     });
   }
   onPressRadioButton = (index) => {
-    console.log(`onPressRadioButton called for index: ${index}`);
-    console.log("Current radioOptions state:", this.state.radioOptions);
     let options = this.state.radioOptions.map((opt, optIndex) => {
       if (optIndex === index) {
         return {
@@ -12873,12 +12834,10 @@ var RadioOptionTemplate = class extends BaseView_default {
         isChecked: false
       };
     });
-    console.log("New options after mapping:", options);
     this.setState({
       radioOptions: options,
       selectedItem: options[index]
     }, () => {
-      console.log("State updated. New radioOptions:", this.state.radioOptions);
       this.forceUpdate();
     });
   };
@@ -12894,7 +12853,6 @@ var RadioOptionTemplate = class extends BaseView_default {
         style: styles39.radio_main
       },
       radioOptions.map((item, index) => {
-        console.log(`Rendering radio ${index}: isChecked=${item?.isChecked}, title=${item?.title}`);
         return /* @__PURE__ */ React55.createElement(
           RadioButton,
           {
@@ -12907,7 +12865,6 @@ var RadioOptionTemplate = class extends BaseView_default {
 ${item?.value}`,
             selected: !!item?.isChecked,
             onPress: (id) => {
-              console.log(`Radio option ${index} pressed for id: ${id}, current isChecked: ${item?.isChecked}`);
               this.onPressRadioButton(index);
             }
           }
@@ -13376,7 +13333,6 @@ var CustomSelectDropdown = class extends React57.Component {
     const isControlled = this.props.hasOwnProperty("value");
     const currentSelectedIndex = isControlled ? data.findIndex((item) => item === this.props.value || item?.value === this.props.value?.value || item?.title === this.props.value?.title) : selectedIndex;
     if (this.flatListRef.current && currentSelectedIndex >= 0 && currentSelectedIndex < data.length) {
-      console.log("Scrolling to selected item at index:", currentSelectedIndex);
       setTimeout(() => {
         try {
           this.flatListRef.current?.scrollToIndex({
@@ -13522,15 +13478,6 @@ var CustomSelectDropdown = class extends React57.Component {
       screenWidth2 - dropdownWidth - 10,
       buttonCenterX - dropdownWidth / 2
     ));
-    console.log("Dropdown positioning:", {
-      buttonLayout,
-      dropdownWidth,
-      buttonCenterX,
-      left,
-      top,
-      screenWidth: screenWidth2,
-      screenHeight: screenHeight2
-    });
     return {
       position: "absolute",
       top,
@@ -13616,7 +13563,6 @@ var CustomSelectDropdown = class extends React57.Component {
                 index
               }),
               onScrollToIndexFailed: (info) => {
-                console.log("ScrollToIndex failed:", info);
                 this.flatListRef.current?.scrollToOffset({
                   offset: info.index * 45,
                   animated: true
@@ -15190,7 +15136,6 @@ var AudioPlayer = ({ audioUrl }) => {
       setDuration(0);
       const sound = await createSound(audioUrl, "", (error) => {
         if (error) {
-          console.log("Failed to load sound", error);
           Toast.show({
             type: "error",
             text1: "Audio Error",
@@ -15245,9 +15190,7 @@ var AudioPlayer = ({ audioUrl }) => {
     } else {
       soundRef.current.play((success) => {
         if (success) {
-          console.log("Playback finished");
         } else {
-          console.log("Playback failed due to audio decoding errors");
           Toast.show({
             type: "error",
             text1: "Playback Failed",
@@ -15853,13 +15796,11 @@ var Attachements = class extends BaseView_default {
       showAppsSuggestions: true
     }).then(() => {
     }).catch((error) => {
-      console.log("Error opening the image:", error);
     });
   };
   renderAttachment = (payload) => {
     let attachments;
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    console.log("\u{1F4CE} Attachments - Processing payload:", JSON.stringify(payload, null, 2));
     let attachmentsList = null;
     if (payload?.payload?.attachments && Array.isArray(payload.payload.attachments)) {
       attachmentsList = payload.payload.attachments;
@@ -15868,10 +15809,8 @@ var Attachements = class extends BaseView_default {
     } else if (Array.isArray(payload)) {
       attachmentsList = payload;
     } else if (payload?.payload?.attachments === "attachments") {
-      console.log("\u{1F4CE} Attachments - Found attachment indicator but no actual attachment data");
       return null;
     }
-    console.log("\u{1F4CE} Attachments - Found attachments list:", JSON.stringify(attachmentsList, null, 2));
     if (attachmentsList && Array.isArray(attachmentsList) && attachmentsList.length > 0) {
       attachments = attachmentsList.map(
         (media, index) => {
@@ -16102,7 +16041,6 @@ var saveBase64File = async (base64Data, fileName) => {
       throw new Error(`Unsupported MIME type: ${mimeType}`);
     const path = `${RNFS3.DocumentDirectoryPath}/${fileName}.${extension}`;
     await RNFS3.writeFile(path, data, "base64");
-    console.log("Saved file path:", path);
     return path;
   } catch (error) {
     console.error("Error saving file:", error);
@@ -16193,13 +16131,11 @@ var Localization = class _Localization {
       });
       if (deviceLocale) {
         const langCode = deviceLocale.split(/[-_]/)[0];
-        console.log("Localization: Device locale from platform API:", deviceLocale, "\u2192", langCode);
         return langCode;
       }
     } catch (error) {
       console.warn("Localization: Platform locale detection failed:", error);
     }
-    console.log("Localization: No device locale detected, using English");
     return "en";
   }
   /**
@@ -16208,7 +16144,6 @@ var Localization = class _Localization {
    */
   setLocale(locale) {
     this.currentLocale = locale;
-    console.log("Localization: Current locale set to:", locale);
   }
   /**
    * Get the current locale
@@ -16225,10 +16160,8 @@ var Localization = class _Localization {
   initializeLocale(providedLocale, validateTranslations = true) {
     if (providedLocale === null || providedLocale === void 0) {
       const deviceLocale = this.getDeviceLocale();
-      console.log("Localization: No locale provided, auto-detecting:", deviceLocale);
       this.setLocale(deviceLocale);
     } else {
-      console.log("Localization: Using provided locale:", providedLocale);
       this.setLocale(providedLocale);
     }
     if (validateTranslations) {
@@ -16236,7 +16169,6 @@ var Localization = class _Localization {
       if (Object.keys(missingTranslations).length > 0) {
         console.warn("\u{1F6A8} Translation Validation Results:", missingTranslations);
       } else {
-        console.log("\u2705 All translations are complete!");
       }
     }
   }
@@ -16325,7 +16257,6 @@ var Localization = class _Localization {
     const existingStrings = LOCALIZED_STRINGS[locale];
     if (!existingStrings) {
       LOCALIZED_STRINGS[locale] = strings;
-      console.log(`Localization: Created new locale "${locale}" with ${Object.keys(strings).length} strings`);
     } else {
       LOCALIZED_STRINGS[locale] = {
         ...existingStrings,
@@ -16342,15 +16273,11 @@ var Localization = class _Localization {
           newKeys.push(key);
         }
       });
-      console.log(`Localization: Updated locale "${locale}"`);
       if (updatedKeys.length > 0) {
-        console.log(`  \u270F\uFE0F  Overridden keys: [${updatedKeys.join(", ")}]`);
       }
       if (newKeys.length > 0) {
-        console.log(`  \u2795 Added new keys: [${newKeys.join(", ")}]`);
       }
       const preservedCount = Object.keys(existingStrings).length - updatedKeys.length;
-      console.log(`  \u2705 Preserved ${preservedCount} existing keys`);
     }
   }
   /**
@@ -16728,7 +16655,6 @@ var OTPTemplate = class extends BaseView_default {
             color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR
           },
           onPress: () => {
-            console.log("Resend OTP clicked");
             if (this.props.onListItemClick) {
               this.props.onListItemClick(payload.template_type, {
                 title: payload.otpButtons[1].payload,
@@ -17003,8 +16929,6 @@ var LinkTemplate = class extends BaseView_default {
       inactive: bubbleTheme?.BUBBLE_LEFT_BG_COLOR || "gray"
     };
     const downloadFile = async (url, fileName) => {
-      console.log("url " + url);
-      console.log("fileName " + fileName);
       try {
         if (!fileName)
           fileName = url.split("/").pop() || "file";
@@ -17849,13 +17773,8 @@ var openOrSharePdf = async (filePath, fileName) => {
         showOpenWithDialog: true,
         showAppsSuggestions: true
       });
-      console.log("PdfDataResponseTemplate: PDF opened with FileViewer");
       return;
     } catch (openErr) {
-      console.log(
-        "PdfDataResponseTemplate: FileViewer.open error, falling back to Share:",
-        openErr
-      );
     }
   }
   try {
@@ -17874,7 +17793,6 @@ var openOrSharePdf = async (filePath, fileName) => {
       }
     );
   } catch (shareErr) {
-    console.log("PdfDataResponseTemplate: Share fallback error:", shareErr);
   }
 };
 function cleanBase64(raw) {
@@ -17946,7 +17864,6 @@ function extractPdfCards(payload) {
 }
 var downloadPdfDataResponse = async (payload, messageId, isHistory) => {
   if (isHistory === true || payload?.isHistory === true || payload?.isFromHistory === true || payload?.payload?.isHistory === true) {
-    console.log("PdfDataResponseTemplate: Skipping download on history");
     hidePdfDownloadLoader(false);
     return [];
   }
@@ -17972,16 +17889,11 @@ var downloadPdfDataResponse = async (payload, messageId, isHistory) => {
     }
     const dedupKey = messageId ? `${messageId}_${fileName}_${i}` : `${fileName}_${base64Data.slice(0, 40)}`;
     if (processedKeys.has(dedupKey)) {
-      console.log(
-        "PdfDataResponseTemplate: File already processed, skipping duplicate:",
-        fileName
-      );
       continue;
     }
     processedKeys.add(dedupKey);
     try {
       const filePath = `${destDir}/${fileName}`;
-      console.log("PdfDataResponseTemplate: Saving PDF file to:", filePath);
       const success = await writeBase64ToFile(filePath, base64Data);
       if (!success) {
         continue;
@@ -18503,7 +18415,6 @@ var DisplayClaimsTemplate = class extends BaseView_default {
           msgToSend
         );
       } catch (e) {
-        console.log("Error sending claimNumber via WebSocket:", e);
       }
     }
   };
@@ -19941,7 +19852,6 @@ var BotTemplate = class extends React86.Component {
       return null;
     }
     if (typeof text !== "string") {
-      console.log("value is not a string type   : ", text);
       return /* @__PURE__ */ React86.createElement(React86.Fragment, null);
     }
     return /* @__PURE__ */ React86.createElement(
@@ -20695,7 +20605,6 @@ var CustomVoiceRecognition = class {
       if (Platform15.OS === "android" && VoiceRecognitionModule) {
         this.eventEmitter = new NativeEventEmitter(VoiceRecognitionModule);
         this.isInitialized = true;
-        console.log("[CustomVoiceRecognition] Initialized successfully");
       } else {
         console.warn("[CustomVoiceRecognition] Module not available or not on Android");
       }
@@ -20711,7 +20620,6 @@ var CustomVoiceRecognition = class {
         return;
       }
       VoiceRecognitionModule.isAvailable().then((available) => {
-        console.log("[CustomVoiceRecognition] Availability check result:", available);
         resolve(available);
       }).catch((error) => {
         console.error("[CustomVoiceRecognition] Availability check failed:", error);
@@ -20725,9 +20633,7 @@ var CustomVoiceRecognition = class {
         reject(new Error("Voice recognition module not initialized"));
         return;
       }
-      console.log("[CustomVoiceRecognition] Starting voice recognition...");
       VoiceRecognitionModule.startListening().then((result) => {
-        console.log("[CustomVoiceRecognition] Started successfully:", result);
         resolve(result);
       }).catch((error) => {
         console.error("[CustomVoiceRecognition] Start failed:", error);
@@ -20741,9 +20647,7 @@ var CustomVoiceRecognition = class {
         reject(new Error("Voice recognition module not initialized"));
         return;
       }
-      console.log("[CustomVoiceRecognition] Stopping voice recognition...");
       VoiceRecognitionModule.stopListening().then((result) => {
-        console.log("[CustomVoiceRecognition] Stopped successfully:", result);
         resolve(result);
       }).catch((error) => {
         console.error("[CustomVoiceRecognition] Stop failed:", error);
@@ -20757,9 +20661,7 @@ var CustomVoiceRecognition = class {
         reject(new Error("Voice recognition module not initialized"));
         return;
       }
-      console.log("[CustomVoiceRecognition] Cancelling voice recognition...");
       VoiceRecognitionModule.cancelListening().then((result) => {
-        console.log("[CustomVoiceRecognition] Cancelled successfully:", result);
         resolve(result);
       }).catch((error) => {
         console.error("[CustomVoiceRecognition] Cancel failed:", error);
@@ -20773,10 +20675,8 @@ var CustomVoiceRecognition = class {
         resolve("Module not initialized");
         return;
       }
-      console.log("[CustomVoiceRecognition] Destroying voice recognition...");
       this.removeAllListeners();
       VoiceRecognitionModule.destroy().then((result) => {
-        console.log("[CustomVoiceRecognition] Destroyed successfully:", result);
         this.isInitialized = false;
         resolve(result);
       }).catch((error) => {
@@ -20812,7 +20712,6 @@ var CustomVoiceRecognition = class {
     if (events.onSpeechVolumeChanged) {
       this.listeners.onSpeechVolumeChanged = this.eventEmitter.addListener("onSpeechVolumeChanged", events.onSpeechVolumeChanged);
     }
-    console.log("[CustomVoiceRecognition] Event listeners set up");
   }
   removeAllListeners() {
     Object.keys(this.listeners).forEach((key) => {
@@ -20821,7 +20720,6 @@ var CustomVoiceRecognition = class {
       }
     });
     this.listeners = {};
-    console.log("[CustomVoiceRecognition] All listeners removed");
   }
   getModuleInfo() {
     return {
@@ -20928,7 +20826,6 @@ var VoiceHelper = class {
     if (this.Voice && this.isModulesLoaded) {
       try {
         if (this.isAndroid && this.Voice === CustomVoiceRecognition_default) {
-          console.log("[VoiceRecorder] Setting up CustomVoiceRecognition listeners for Android");
           this.Voice.setEventListeners({
             onSpeechStart,
             onSpeechRecognized,
@@ -20939,7 +20836,6 @@ var VoiceHelper = class {
             onSpeechVolumeChanged
           });
         } else if (this.isIOS) {
-          console.log("[VoiceRecorder] Setting up @react-native-voice/voice listeners for iOS");
           this.Voice.onSpeechStart = onSpeechStart;
           this.Voice.onSpeechRecognized = onSpeechRecognized;
           this.Voice.onSpeechEnd = onSpeechEnd;
@@ -21021,7 +20917,6 @@ var VoiceHelper = class {
     if (this.hasTestedAvailability) {
       return this.isVoiceRecognitionAvailable;
     }
-    console.log(`[VoiceRecorder] Testing speech recognition availability on ${this.isIOS ? "iOS" : "Android"}`);
     try {
       if (!this.Voice || !this.isModulesLoaded) {
         console.warn("[VoiceRecorder] Voice module or permissions not loaded");
@@ -21042,10 +20937,8 @@ var VoiceHelper = class {
           throw new Error("Voice module missing required methods");
         }
         if (this.isAndroid && this.Voice === CustomVoiceRecognition_default) {
-          console.log("[VoiceRecorder] Android: Checking CustomVoiceRecognition availability");
           try {
             const isAvailable = await this.Voice.isAvailable();
-            console.log("[VoiceRecorder] CustomVoiceRecognition available:", isAvailable);
             if (!isAvailable) {
               console.warn("[VoiceRecorder] CustomVoiceRecognition reported as unavailable, but proceeding anyway");
             }
@@ -21053,22 +20946,18 @@ var VoiceHelper = class {
             console.warn("[VoiceRecorder] CustomVoiceRecognition availability check failed, assuming available:", availabilityError);
           }
         } else if (this.isIOS) {
-          console.log("[VoiceRecorder] iOS: Checking @react-native-voice/voice availability");
           if (typeof this.Voice.isAvailable === "function") {
             const isAvailable = await this.Voice.isAvailable();
-            console.log("[VoiceRecorder] @react-native-voice/voice available:", isAvailable);
             if (!isAvailable) {
               throw new Error("@react-native-voice/voice not available on iOS device");
             }
           } else {
-            console.log("[VoiceRecorder] iOS: isAvailable method not found, assuming available");
           }
         } else {
           console.warn("[VoiceRecorder] Unknown platform or voice module configuration");
         }
         this.isVoiceRecognitionAvailable = true;
         this.hasTestedAvailability = true;
-        console.log("[VoiceRecorder] Speech recognition availability test passed");
         return true;
       } catch (methodError) {
         console.warn("[VoiceRecorder] Voice availability check failed:", methodError instanceof Error ? methodError.message : String(methodError));
@@ -21106,36 +20995,19 @@ var VoiceHelper = class {
     return { available: true };
   }
   async debugVoiceRecognition() {
-    console.log("[VoiceRecorder] === VOICE RECOGNITION DEBUG INFO ===");
-    console.log(`[VoiceRecorder] Platform: ${this.isIOS ? "iOS" : "Android"}`);
-    console.log(`[VoiceRecorder] Modules loaded: ${this.isModulesLoaded}`);
-    console.log(`[VoiceRecorder] Voice module available: ${!!this.Voice}`);
-    console.log(`[VoiceRecorder] Permissions module available: ${!!this.Permissions}`);
-    console.log(`[VoiceRecorder] Has tested availability: ${this.hasTestedAvailability}`);
-    console.log(`[VoiceRecorder] Voice recognition available: ${this.isVoiceRecognitionAvailable}`);
     if (this.Voice) {
-      console.log(`[VoiceRecorder] Voice methods available:`);
-      console.log(`  - start: ${typeof this.Voice.start}`);
-      console.log(`  - stop: ${typeof this.Voice.stop}`);
-      console.log(`  - cancel: ${typeof this.Voice.cancel}`);
-      console.log(`  - isAvailable: ${typeof this.Voice.isAvailable}`);
       try {
         const isAvailable = await this.Voice.isAvailable();
-        console.log(`[VoiceRecorder] Voice.isAvailable() result: ${isAvailable}`);
       } catch (error) {
-        console.log(`[VoiceRecorder] Voice.isAvailable() error: ${error}`);
       }
     }
     if (this.Permissions && !this.isIOS) {
       try {
         const permission = this.Permissions.PERMISSIONS.ANDROID.RECORD_AUDIO;
         const result = await this.Permissions.check(permission);
-        console.log(`[VoiceRecorder] Android RECORD_AUDIO permission: ${result}`);
       } catch (error) {
-        console.log(`[VoiceRecorder] Android permission check error: ${error}`);
       }
     }
-    console.log("[VoiceRecorder] === END DEBUG INFO ===");
   }
   resetVoiceState = async () => {
     try {
@@ -21156,7 +21028,6 @@ var VoiceHelper = class {
     }
   };
   startRecognizing = async () => {
-    console.log(`[VoiceRecorder] Starting voice recognition on ${this.isIOS ? "iOS" : "Android"}`);
     const isAvailable = await this.testSpeechRecognitionAvailability();
     if (!isAvailable) {
       console.warn("[VoiceRecorder] Voice recognition not available");
@@ -21203,11 +21074,9 @@ var VoiceHelper = class {
           EXTRA_WEB_SEARCH_ONLY: false
         };
       }
-      console.log(`[VoiceRecorder] Starting with options:`, voiceOptions);
       if (this.isAndroid && this.Voice === CustomVoiceRecognition_default) {
         try {
           const isServiceAvailable = await this.Voice.isAvailable();
-          console.log(`[VoiceRecorder] CustomVoiceRecognition service available:`, isServiceAvailable);
           if (!isServiceAvailable) {
             throw new Error("CustomVoiceRecognition service not available");
           }
@@ -21215,10 +21084,8 @@ var VoiceHelper = class {
           console.warn("[VoiceRecorder] CustomVoiceRecognition service check failed, proceeding anyway:", serviceError);
         }
       } else if (this.isIOS) {
-        console.log("[VoiceRecorder] iOS: Using @react-native-voice/voice");
       }
       await this.Voice.start("en-US", voiceOptions);
-      console.log("[VoiceRecorder] Voice recognition started successfully");
       if (this.isIOS) {
         if (!this.timer) {
           this.setTimer();
@@ -21269,7 +21136,6 @@ var VoiceHelper = class {
       console.error("Error stopping voice recognition:", e instanceof Error ? e.message : String(e));
       try {
         await this.Voice.cancel();
-        console.log("Voice recognition cancelled after stop failure");
       } catch (cancelError) {
         console.error("Failed to cancel voice recognition:", cancelError instanceof Error ? cancelError.message : String(cancelError));
       }
@@ -21706,7 +21572,6 @@ var InputToolbar = class extends React92.Component {
       isRecordingstart: false,
       recordState: this.state.STT_value?.length > 0 ? RECORD_STATE.onSpeechEnd : RECORD_STATE.onSpeechStop
     });
-    console.log("onSpeechError --->:", e?.error);
     try {
       await this.voiceHelper?.resetVoiceState();
     } catch (resetError) {
@@ -22261,7 +22126,6 @@ var Bubble = class extends React95.Component {
       return;
     }
     let textComponent = this.getTextComponent();
-    console.log("---->: onLongPress clicked <----:");
     if (!textComponent) {
       return;
     }
@@ -22286,7 +22150,6 @@ var Bubble = class extends React95.Component {
           }
         }
       } catch (error) {
-        console.log("CustomClipboard Error -->:", error);
       }
     }
   };
@@ -22334,12 +22197,8 @@ var Bubble = class extends React95.Component {
       return null;
     }
     if (typeof text !== "string") {
-      console.log("\u26A0\uFE0F  Bot text value is not a string type:", text);
-      console.log("\u26A0\uFE0F  Type of text:", typeof text);
-      console.log("\u26A0\uFE0F  Full message data:", JSON.stringify(this.props.currentMessage, null, 2));
       return /* @__PURE__ */ React95.createElement(React95.Fragment, null);
     }
-    console.log("\u2705 Rendering bot text:", text);
     const theme = this.context;
     return /* @__PURE__ */ React95.createElement(
       BotText,
@@ -22499,8 +22358,6 @@ var Bubble = class extends React95.Component {
             }
           );
         } catch (error) {
-          console.log("templateType :", templateType);
-          console.log("CustomView  error:", error);
         }
       }
     }
@@ -23329,7 +23186,6 @@ var MessageContainer = class extends PureComponent {
         (response) => {
           this.setState({ loadingHistory: false });
           if (response == null) {
-            console.log("BotHistory null");
             return;
           }
           this.setState({ hasMoreHististory: response.data.moreAvailable });
@@ -23443,11 +23299,57 @@ import KoreBotClient4, {
 function applyKoreBotClientPatches() {
   try {
     const clientInstance = KoreBotClient4.getInstance();
+    const patchClientSend = (target) => {
+      if (!target || typeof target.send !== "function" || target.send.__hasSendPatch) {
+        return;
+      }
+      const originalSend = target.send;
+      const wrappedSend = function(message) {
+        if (message) {
+          const customData = this.botInfo?.customData || this.customData || this.botConfig?.customData;
+          if (customData && typeof customData === "object") {
+            if (this.botInfo) {
+              this.botInfo.customData = {
+                ...this.botInfo.customData || {},
+                ...customData
+              };
+            }
+            if (message.botInfo) {
+              message.botInfo.customData = {
+                ...message.botInfo.customData || {},
+                ...customData
+              };
+            }
+            if (message.message) {
+              message.message.customData = {
+                ...message.message.customData || {},
+                ...customData
+              };
+            }
+          }
+          if (message.type !== "ping") {
+            console.log("\u{1F4E4} [WebSocket Sent]:", JSON.stringify(message, null, 2));
+          }
+        }
+        return originalSend.call(this, message);
+      };
+      wrappedSend.__hasSendPatch = true;
+      target.send = wrappedSend;
+    };
+    patchClientSend(clientInstance);
     const proto = Object.getPrototypeOf(clientInstance);
     if (!proto || proto.__hasJwtPatchV2) {
       return;
     }
     proto.__hasJwtPatchV2 = true;
+    const originalGetInstance = KoreBotClient4.getInstance?.bind(KoreBotClient4);
+    if (typeof originalGetInstance === "function") {
+      KoreBotClient4.getInstance = function() {
+        const instance = originalGetInstance();
+        patchClientSend(instance);
+        return instance;
+      };
+    }
     const ensureBotInfo = (client, config) => {
       const cfg = config || client?.botConfig;
       if (!cfg)
@@ -23603,36 +23505,7 @@ function applyKoreBotClientPatches() {
     proto.getCustomData = function() {
       return this.botInfo?.customData || this.customData || {};
     };
-    const originalSend = proto.send;
-    proto.send = function(message) {
-      if (message) {
-        const customData = this.botInfo?.customData || this.customData || this.botConfig?.customData;
-        if (customData && typeof customData === "object") {
-          if (this.botInfo) {
-            this.botInfo.customData = {
-              ...this.botInfo.customData || {},
-              ...customData
-            };
-          }
-          if (message.botInfo) {
-            message.botInfo.customData = {
-              ...message.botInfo.customData || {},
-              ...customData
-            };
-          }
-          if (message.message) {
-            message.message.customData = {
-              ...message.message.customData || {},
-              ...customData
-            };
-          }
-        }
-        if (message.type !== "ping") {
-          console.log("\u{1F4E4} [WebSocket Sent]:", JSON.stringify(message, null, 2));
-        }
-      }
-      return originalSend.call(this, message);
-    };
+    patchClientSend(proto);
     const originalOnMessage = proto.onMessage;
     proto.onMessage = function(messageData, isJsonObj = false) {
       try {
@@ -24939,7 +24812,6 @@ var FileUploadOnprem = class {
     this._processFile();
   };
   onError = (msg) => {
-    console.log(msg);
   };
   stopLoading = () => {
     this.isStopLoading = true;
@@ -25028,11 +24900,9 @@ var FileUploadOnprem = class {
       return cleanExtension;
     }
     if (mimeType && mimeToExtension[mimeType]) {
-      console.log(`Using extension '${mimeToExtension[mimeType]}' derived from MIME type '${mimeType}'`);
       return mimeToExtension[mimeType];
     }
     if (mimeType && mimeType.startsWith("image/")) {
-      console.log("Defaulting to jpg for unknown image type");
       return "jpg";
     }
     if (cleanExtension) {
@@ -25043,7 +24913,6 @@ var FileUploadOnprem = class {
       if (cleanExtension === "htm")
         return "html";
       if (cleanExtension.length <= 5 && cleanExtension.match(/^[a-z0-9]+$/)) {
-        console.log(`Using unrecognized but valid-looking extension: ${cleanExtension}`);
         return cleanExtension;
       }
     }
@@ -25068,7 +24937,6 @@ var FileUploadOnprem = class {
     }
     const finalFileName = `${sanitized}.${extension}`;
     if (finalFileName !== fileName) {
-      console.log(`Sanitized filename from '${fileName}' to '${finalFileName}'`);
     }
     return finalFileName;
   };
@@ -25085,19 +24953,8 @@ var FileUploadOnprem = class {
         this.onError("INVALID_FILE_SIZE");
         return;
       }
-      console.log("FileUploadOnprem: File size determined as:", fileSize, "from file object:", {
-        size: this.file.size,
-        fileSize: this.file.fileSize,
-        processedSize: fileSize
-      });
       const rawExtension = this.file.name.split(".").pop()?.toLowerCase() || "";
       const validatedExtension = this.validateAndNormalizeExtension(rawExtension, this.file.type);
-      console.log("FileUploadOnprem: Extension processing", {
-        fileName: this.file.name,
-        rawExtension,
-        validatedExtension,
-        mimeType: this.file.type
-      });
       const sanitizedFileName = this.sanitizeFileName(this.file.name, validatedExtension);
       this.fileInfo = {
         fileName: sanitizedFileName,
@@ -25129,7 +24986,6 @@ var FileUploadOnprem = class {
     try {
       userAgent = getUserAgent() || "RNApp/1.0";
     } catch (error) {
-      console.log("getUserAgent error:", error);
       userAgent = "RNApp/1.0";
     }
     const auth = KoreBotClient5.getInstance().getAuthorization();
@@ -25161,23 +25017,12 @@ var FileUploadOnprem = class {
     const _self = this;
     const totalChunks = this.fileInfo.totalChunks;
     const chunkSize = this.CHUNK_SIZE;
-    console.log(
-      "Id " + _self.file?.id + "   this.currentChunk -------->:" + this.currentChunk + "/" + (totalChunks - 1)
-    );
     const start = Math.floor(this.currentChunk * chunkSize);
     const fileSize = this.fileInfo.fileSize;
     const end = this.currentChunk === totalChunks - 1 ? Math.floor(fileSize) : Math.floor((this.currentChunk + 1) * chunkSize);
     const remainingBytes = Math.floor(fileSize) - start;
     const actualLength = Math.max(0, Math.min(chunkSize, remainingBytes));
     if (actualLength <= 0) {
-      console.log("_initChunkUpload: No more data to read", {
-        currentChunk: this.currentChunk,
-        totalChunks,
-        start,
-        fileSize,
-        remainingBytes,
-        actualLength
-      });
       return;
     }
     const progress = Math.floor((this.currentChunk + 1) / totalChunks * 100);
@@ -25189,11 +25034,9 @@ var FileUploadOnprem = class {
       if (chunk) {
         this.uploadChunk(chunk, this.currentChunk);
       } else {
-        console.log("readChunkData: No chunk data returned");
         this.onError("No chunk data returned");
       }
     }).catch((error) => {
-      console.log("readChunkData error --->:", error);
       this.onError("readChunkData error: " + error.message);
     });
   };
@@ -25201,17 +25044,14 @@ var FileUploadOnprem = class {
     const rawLength = Number(length);
     const rawPosition = Number(position);
     if (isNaN(rawLength) || isNaN(rawPosition)) {
-      console.log("readChunkData: Invalid numeric inputs", { length, position });
       return Promise.reject(new Error("Invalid numeric inputs"));
     }
     const lengthInt = Math.max(0, Math.min(1048576, parseInt(rawLength, 10)));
     const positionInt = Math.max(0, parseInt(rawPosition, 10));
     if (lengthInt <= 0) {
-      console.log("readChunkData: Invalid length after conversion", { original: length, converted: lengthInt });
       return Promise.reject(new Error("Invalid read length"));
     }
     if (positionInt < 0) {
-      console.log("readChunkData: Invalid position after conversion", { original: position, converted: positionInt });
       return Promise.reject(new Error("Invalid read position"));
     }
     const blobUtilResult = await this.readChunkDataWithBlobUtil(filePath, lengthInt, positionInt);
@@ -25228,22 +25068,18 @@ var FileUploadOnprem = class {
       }
       const cleanFilePath = decodeURI(filePath);
       if (!this.fileDataCache || this.cacheFilePath !== cleanFilePath) {
-        console.log("readChunkData: Reading file into cache with RNBlobUtil");
         this.fileDataCache = await RNBlobUtil2.fs.readFile(cleanFilePath, "base64");
         this.cacheFilePath = cleanFilePath;
       }
       const byteArray = this.base64ToByteArray(this.fileDataCache);
       const endPosition = Math.min(position + length, byteArray.length);
       if (position >= byteArray.length) {
-        console.log("readChunkData: Position beyond file size", { position, fileSize: byteArray.length });
         return Promise.reject(new Error("Position beyond file size"));
       }
       const chunkArray = byteArray.slice(position, endPosition);
       const chunkBase64 = this.byteArrayToBase64(chunkArray);
-      console.log(`readChunkData: Successfully read chunk of ${chunkArray.length} bytes using RNBlobUtil`);
       return chunkBase64;
     } catch (error) {
-      console.log("readChunkData: RNBlobUtil failed:", error.message);
       return null;
     }
   };
@@ -25251,28 +25087,22 @@ var FileUploadOnprem = class {
     try {
       const RNFS5 = __require("react-native-fs");
       if (!RNFS5 || !RNFS5.readFile) {
-        console.log("readChunkData: RNFS.readFile not available");
         return Promise.reject(new Error("RNFS not available"));
       }
       const cleanFilePath = decodeURI(filePath);
-      console.log(`readChunkData: Using RNFS.readFile for ${length} bytes from position ${position}`);
       if (!this.fileDataCache || this.cacheFilePath !== cleanFilePath) {
-        console.log("readChunkData: Reading file with RNFS.readFile (avoiding RNFS.read NSInteger issue)");
         this.fileDataCache = await RNFS5.readFile(cleanFilePath, "base64");
         this.cacheFilePath = cleanFilePath;
       }
       const byteArray = this.base64ToByteArray(this.fileDataCache);
       const endPosition = Math.min(position + length, byteArray.length);
       if (position >= byteArray.length) {
-        console.log("readChunkData: Position beyond file size", { position, fileSize: byteArray.length });
         return Promise.reject(new Error("Position beyond file size"));
       }
       const chunkArray = byteArray.slice(position, endPosition);
       const chunkBase64 = this.byteArrayToBase64(chunkArray);
-      console.log(`readChunkData: RNFS.readFile successfully read chunk of ${chunkArray.length} bytes`);
       return chunkBase64;
     } catch (error) {
-      console.log("readChunkData: RNFS.readFile failed:", error.message);
       return Promise.reject(new Error("File reading failed: " + error.message));
     }
   };
@@ -25303,7 +25133,6 @@ var FileUploadOnprem = class {
     try {
       agent = getUserAgent() || "RNApp/1.0";
     } catch (error) {
-      console.log("getUserAgent error:", error);
       agent = "RNApp/1.0";
     }
     const formData = new MultipartData_default();
@@ -25314,7 +25143,6 @@ var FileUploadOnprem = class {
       data: chunk,
       fileName: _self.fileInfo.fileName
     });
-    console.log(`uploadChunk: Uploading chunk ${chunkNumber}/${_self.fileInfo.totalChunks - 1} for file ${_self.fileInfo.fileName}`);
     let url = this.baseUrl + "/api/1.1/users/" + this.userId + "/file/" + this.fileInfo.fileToken + "/chunk";
     const auth = KoreBotClient5.getInstance().getAuthorization();
     axios({
@@ -25346,10 +25174,6 @@ var FileUploadOnprem = class {
   _commitFile = () => {
     const _self = this;
     if (_self.isStopLoading) {
-      console.log(
-        "_commitFile stop loading fileToken :",
-        _self.fileInfo.fileToken
-      );
       _self.onError(
         "_commitFile stop loading fileToken :" + _self.fileInfo.fileToken
       );
@@ -25360,7 +25184,6 @@ var FileUploadOnprem = class {
     try {
       agent = getUserAgent() || "RNApp/1.0";
     } catch (error) {
-      console.log("getUserAgent error:", error);
       agent = "RNApp/1.0";
     }
     const formData = new MultipartData_default();
@@ -25377,29 +25200,6 @@ var FileUploadOnprem = class {
       formData.append("fileContentType", _self.file.type);
     }
     let url = this.baseUrl + "/api/1.1/users/" + _self.userId + "/file/" + _self.fileInfo.fileToken;
-    console.log("_commitFile: Making commit request", {
-      url,
-      fileInfo: _self.fileInfo,
-      fileContext: _self.fileContext,
-      userId: _self.userId,
-      originalFile: {
-        name: _self.file?.name,
-        type: _self.file?.type,
-        size: _self.file?.size || _self.file?.fileSize
-      },
-      formDataFields: {
-        totalChunks: _self.fileInfo.totalChunks,
-        fileToken: _self.fileInfo.fileToken,
-        fileExtension: _self.fileInfo.fileType,
-        // This is the extension being sent
-        filename: _self.fileInfo.fileName,
-        fileContext: _self.fileContext,
-        fileSize: _self.fileInfo.fileSize,
-        fileType: _self.fileInfo.type,
-        fileContentType: _self.file?.type
-      }
-    });
-    console.log("_commitFile: Sending extension to server:", _self.fileInfo.fileType);
     axios({
       url,
       data: formData.toString(),
@@ -25414,7 +25214,6 @@ var FileUploadOnprem = class {
         _self.onError("_commitFile stop loading : " + _self.file?.id);
         return;
       }
-      console.log("_commitFile: Upload successful", data.data);
       const response = {
         type: _self.fileInfo.type,
         fileName: _self.fileInfo.fileName,
@@ -25486,7 +25285,6 @@ var FileUploadQueue = class {
         await this.uploadFile(file);
         this.uploadNext();
       } catch (error) {
-        console.log("File upload failed:", error);
         this.uploadNext();
       }
     } else {
@@ -25521,7 +25319,6 @@ var FileUploadQueue = class {
         this.sendSignal(modifiedResult);
       },
       (onError) => {
-        console.log("error in file upload", onError);
         let item = { status: false };
         this.sendSignal(item);
       }
@@ -26583,7 +26380,6 @@ var TemplateBottomSheet = class extends PureComponent2 {
   }
   renderSlideTemplates = (templateType, payload) => {
     let theme = this.context;
-    console.log("this.props?.templateInjection " + this.props?.templateInjection);
     if (this.props?.templateInjection) {
       let templateInjection = this.props?.templateInjection;
       let CustomView = templateInjection?.get?.(templateType);
@@ -26808,7 +26604,6 @@ var KoreChat = class _KoreChat extends React114.Component {
       }, 5e3);
       return;
     }
-    console.log("this.props.botConfig ------>:", this.props.botConfig);
     const botClient = KoreBotClient6.getInstance();
     botClient.setAppState(APP_STATE2.ACTIVE);
     botClient.once(RTM_EVENT2.CONNECTING, () => {
@@ -26835,7 +26630,6 @@ var KoreChat = class _KoreChat extends React114.Component {
       return;
     });
     botClient.on(RTM_EVENT2.ON_OPEN, (data) => {
-      console.log("-----> SUCCESS TO KORA BOT CONNECTED <------:", data);
       if (isMinimizedWindow) {
         if (!this.state.messages || this.state.messages.length === 0) {
           this.loadHistory();
@@ -26863,7 +26657,6 @@ var KoreChat = class _KoreChat extends React114.Component {
     });
     const isAlreadyConnected = typeof botClient.getConnectionState === "function" && botClient.getConnectionState() === CONNECTION_STATE.CONNECTED;
     if (isAlreadyConnected) {
-      console.log("-----> KORA BOT ALREADY CONNECTED (RESUMING SESSION) <------");
       this.setState({
         showLoader: false,
         isThemeLoaded: true
@@ -26898,14 +26691,11 @@ var KoreChat = class _KoreChat extends React114.Component {
     try {
       if (!data || data?.length === 0) {
         await AsyncStorage3.removeItem(BRANDING_RESPONSE_FILE);
-        console.log("KoreChat ============>>> Removed ThemeData Done");
       } else {
         const strData = JSON.stringify(data);
         await AsyncStorage3.setItem(BRANDING_RESPONSE_FILE, strData);
-        console.log("KoreChat ============>>> saveThemeData Done");
       }
     } catch (error) {
-      console.log("KoreChat saveThemeData error --->:", error);
     }
     const preTheme = this.state.activetheme;
     this.setState(
@@ -27009,6 +26799,7 @@ var KoreChat = class _KoreChat extends React114.Component {
     botClient?.setMinimized?.(false);
     this.setState({ showBackButtonDialog: false });
     try {
+      botClient?.sendMessage?.("initSurveyFlow");
       if (isAgentConnect) {
         botClient?.sendEvent?.("close_agent_chat");
       } else {
@@ -27214,10 +27005,8 @@ var KoreChat = class _KoreChat extends React114.Component {
     });
     botClient?.on(RTM_EVENT2.ON_MESSAGE, (data) => {
       if (data) {
-        console.log("Bot Response Data ------->:", JSON.stringify(data, null, 2));
       }
       if (data.type === "ack") {
-        console.log("Received ACK message, setting loading state");
         this.setIsBotResponseLoading(true);
         return;
       }
@@ -28067,7 +27856,6 @@ var KoreChat = class _KoreChat extends React114.Component {
         if (!isFromViewMore) {
           this.computePostBack(item, template_type);
         } else {
-          console.log("item ------->:", item);
         }
         break;
       case TEMPLATE_TYPES.LIST_VIEW_TEMPLATE:
@@ -28142,7 +27930,6 @@ var KoreChat = class _KoreChat extends React114.Component {
     try {
       return item.startDate + " to " + item.endDate;
     } catch (error) {
-      console.log("getDateRangeText Error ----->:", error);
     }
     return void 0;
   }
@@ -28178,10 +27965,8 @@ var KoreChat = class _KoreChat extends React114.Component {
   onInputTextChanged = (text) => {
     if (isAgentConnect == true) {
       if (text.length == 0) {
-        console.log("stop_typing");
         KoreBotClient6.getInstance()?.sendEvent("stop_typing", false);
       } else {
-        console.log("typing");
         KoreBotClient6.getInstance()?.sendEvent("typing", false);
       }
     }
@@ -28360,7 +28145,6 @@ var KoreChat = class _KoreChat extends React114.Component {
         this.setState({ showAttachmentModal: true });
       },
       onMenuItemClick: (menuItems) => {
-        console.log("menuItems ------->:", menuItems);
         Keyboard9.dismiss();
         this.setState({
           menuItems
@@ -28791,7 +28575,6 @@ var KoreChat = class _KoreChat extends React114.Component {
     return new Promise((resolve) => {
       const { cameraPermission: cameraPermission2 } = (init_PermissionsUtils(), __toCommonJS(PermissionsUtils_exports));
       cameraPermission2((isSuccess) => {
-        console.log("Camera permission result:", isSuccess);
         resolve(isSuccess);
       });
     });
@@ -28823,7 +28606,6 @@ var KoreChat = class _KoreChat extends React114.Component {
                       },
                       (response) => {
                         if (response.didCancel) {
-                          console.log("User cancelled image picker");
                           return;
                         }
                         if (response.errorMessage) {
@@ -28892,12 +28674,10 @@ var KoreChat = class _KoreChat extends React114.Component {
     if (isIOS) {
       documentPickIOSPermission((isSuccess) => {
         this.pickDocument(types);
-        console.log("IOSPermission isSuccess ---->:", isSuccess);
       });
     } else {
       documentPickPermission((isSuccess) => {
         this.pickDocument(types);
-        console.log("android Permission isSuccess ---->:", isSuccess);
       });
     }
   }
@@ -29365,7 +29145,6 @@ var KoreChat = class _KoreChat extends React114.Component {
     newMessages = newMessages.filter(
       (item, index, self) => index === self.findIndex((m) => m.timeMillis === item.timeMillis)
     );
-    console.log("newMessages " + newMessages.length);
     this.setMessages(newMessages);
   };
   loadHistory = async () => {
@@ -29373,7 +29152,6 @@ var KoreChat = class _KoreChat extends React114.Component {
     const apiService = new ApiService3(this.props.botConfig.botUrl, KoreBotClient6.getInstance());
     await apiService.getBotHistory(0, limit, this.props.botConfig, (response) => {
       if (response == null || !response?.data?.botHistory) {
-        console.log("BotHistory null or empty");
         return;
       }
       this.onHistoryLoaded(response.data.botHistory);

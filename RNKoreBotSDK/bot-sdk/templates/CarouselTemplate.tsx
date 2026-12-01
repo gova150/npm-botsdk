@@ -330,7 +330,7 @@ export default class CarouselTemplate extends BaseView<
         mode="undefined"
         style={{ alignSelf: 'flex-start', overflow: 'visible', justifyContent: 'flex-start' }}
         //scrollAnimationDuration={5000}
-        onSnapToItem={(index: number) => console.log('parallax current index:', index)}
+        onSnapToItem={(index: number) => {}}
         renderItem={({item, index}: any) => (
           <View style={[{width: width*0.80}, styles.shadowContainer]}>
             {this.getSingleCarouselView(item, index)}

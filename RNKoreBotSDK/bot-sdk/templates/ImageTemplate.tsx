@@ -82,7 +82,6 @@ export default class ImageTemplate extends BaseView<ImageProps, ImageState> {
           <View style={styles.image_name_con} />
           <TouchableOpacity
             onPress={() => {
-              console.log('url ' + this.state.imageUri);
               if (this.props.onListItemClick) {
                 this.props.onListItemClick(
                   TEMPLATE_TYPES.IMAGE_MESSAGE,

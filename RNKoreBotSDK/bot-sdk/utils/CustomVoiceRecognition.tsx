@@ -26,7 +26,6 @@ class CustomVoiceRecognition {
       if (Platform.OS === 'android' && VoiceRecognitionModule) {
         this.eventEmitter = new NativeEventEmitter(VoiceRecognitionModule);
         this.isInitialized = true;
-        console.log('[CustomVoiceRecognition] Initialized successfully');
       } else {
         console.warn('[CustomVoiceRecognition] Module not available or not on Android');
       }
@@ -45,7 +44,6 @@ class CustomVoiceRecognition {
 
       VoiceRecognitionModule.isAvailable()
         .then((available: boolean) => {
-          console.log('[CustomVoiceRecognition] Availability check result:', available);
           resolve(available);
         })
         .catch((error: any) => {
@@ -62,11 +60,9 @@ class CustomVoiceRecognition {
         return;
       }
 
-      console.log('[CustomVoiceRecognition] Starting voice recognition...');
       
       VoiceRecognitionModule.startListening()
         .then((result: string) => {
-          console.log('[CustomVoiceRecognition] Started successfully:', result);
           resolve(result);
         })
         .catch((error: any) => {
@@ -83,11 +79,9 @@ class CustomVoiceRecognition {
         return;
       }
 
-      console.log('[CustomVoiceRecognition] Stopping voice recognition...');
       
       VoiceRecognitionModule.stopListening()
         .then((result: string) => {
-          console.log('[CustomVoiceRecognition] Stopped successfully:', result);
           resolve(result);
         })
         .catch((error: any) => {
@@ -104,11 +98,9 @@ class CustomVoiceRecognition {
         return;
       }
 
-      console.log('[CustomVoiceRecognition] Cancelling voice recognition...');
       
       VoiceRecognitionModule.cancelListening()
         .then((result: string) => {
-          console.log('[CustomVoiceRecognition] Cancelled successfully:', result);
           resolve(result);
         })
         .catch((error: any) => {
@@ -125,14 +117,12 @@ class CustomVoiceRecognition {
         return;
       }
 
-      console.log('[CustomVoiceRecognition] Destroying voice recognition...');
       
       // Remove all listeners first
       this.removeAllListeners();
       
       VoiceRecognitionModule.destroy()
         .then((result: string) => {
-          console.log('[CustomVoiceRecognition] Destroyed successfully:', result);
           this.isInitialized = false;
           resolve(result);
         })
@@ -175,7 +165,6 @@ class CustomVoiceRecognition {
       this.listeners.onSpeechVolumeChanged = this.eventEmitter.addListener('onSpeechVolumeChanged', events.onSpeechVolumeChanged);
     }
 
-    console.log('[CustomVoiceRecognition] Event listeners set up');
   }
 
   public removeAllListeners() {
@@ -185,7 +174,6 @@ class CustomVoiceRecognition {
       }
     });
     this.listeners = {};
-    console.log('[CustomVoiceRecognition] All listeners removed');
   }
 
   public getModuleInfo(): { available: boolean; initialized: boolean; platform: string } {

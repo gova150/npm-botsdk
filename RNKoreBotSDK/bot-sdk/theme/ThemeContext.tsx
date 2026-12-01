@@ -68,7 +68,6 @@ export class ThemeProvider extends Component<
         this.setState({theme: savedTheme});
       }
     } catch (error) {
-      console.log('Error fetching theme from local storage:', error);
     }
   };
 

@@ -129,7 +129,6 @@ class VoiceHelper {
       try {
         if (this.isAndroid && this.Voice === CustomVoiceRecognition) {
           // Android: Use CustomVoiceRecognition with setEventListeners
-          console.log('[VoiceRecorder] Setting up CustomVoiceRecognition listeners for Android');
           this.Voice.setEventListeners({
             onSpeechStart,
             onSpeechRecognized,
@@ -141,7 +140,6 @@ class VoiceHelper {
           });
         } else if (this.isIOS) {
           // iOS: Use @react-native-voice/voice with direct property assignment
-          console.log('[VoiceRecorder] Setting up @react-native-voice/voice listeners for iOS');
           this.Voice.onSpeechStart = onSpeechStart;
           this.Voice.onSpeechRecognized = onSpeechRecognized;
           this.Voice.onSpeechEnd = onSpeechEnd;
@@ -238,7 +236,6 @@ class VoiceHelper {
       return this.isVoiceRecognitionAvailable;
     }
 
-    console.log(`[VoiceRecorder] Testing speech recognition availability on ${this.isIOS ? 'iOS' : 'Android'}`);
 
     try {
       if (!this.Voice || !this.isModulesLoaded) {
@@ -268,10 +265,8 @@ class VoiceHelper {
         
         if (this.isAndroid && this.Voice === CustomVoiceRecognition) {
           // Android: Use CustomVoiceRecognition
-          console.log('[VoiceRecorder] Android: Checking CustomVoiceRecognition availability');
           try {
             const isAvailable = await this.Voice.isAvailable();  
-            console.log('[VoiceRecorder] CustomVoiceRecognition available:', isAvailable);
             
             if (!isAvailable) {
               console.warn('[VoiceRecorder] CustomVoiceRecognition reported as unavailable, but proceeding anyway');
@@ -284,15 +279,12 @@ class VoiceHelper {
           }
         } else if (this.isIOS) {
           // iOS: Use @react-native-voice/voice
-          console.log('[VoiceRecorder] iOS: Checking @react-native-voice/voice availability');
           if (typeof this.Voice.isAvailable === 'function') {
             const isAvailable = await this.Voice.isAvailable();
-            console.log('[VoiceRecorder] @react-native-voice/voice available:', isAvailable);
             if (!isAvailable) {
               throw new Error('@react-native-voice/voice not available on iOS device');
             }
           } else {
-            console.log('[VoiceRecorder] iOS: isAvailable method not found, assuming available');
           }
         } else {
           console.warn('[VoiceRecorder] Unknown platform or voice module configuration');
@@ -300,7 +292,6 @@ class VoiceHelper {
         
         this.isVoiceRecognitionAvailable = true;
         this.hasTestedAvailability = true;
-        console.log('[VoiceRecorder] Speech recognition availability test passed');
         return true;
         
       } catch (methodError) {
@@ -345,26 +336,12 @@ class VoiceHelper {
   }
 
   public async debugVoiceRecognition(): Promise<void> {
-    console.log('[VoiceRecorder] === VOICE RECOGNITION DEBUG INFO ===');
-    console.log(`[VoiceRecorder] Platform: ${this.isIOS ? 'iOS' : 'Android'}`);
-    console.log(`[VoiceRecorder] Modules loaded: ${this.isModulesLoaded}`);
-    console.log(`[VoiceRecorder] Voice module available: ${!!this.Voice}`);
-    console.log(`[VoiceRecorder] Permissions module available: ${!!this.Permissions}`);
-    console.log(`[VoiceRecorder] Has tested availability: ${this.hasTestedAvailability}`);
-    console.log(`[VoiceRecorder] Voice recognition available: ${this.isVoiceRecognitionAvailable}`);
     
     if (this.Voice) {
-      console.log(`[VoiceRecorder] Voice methods available:`);
-      console.log(`  - start: ${typeof this.Voice.start}`);
-      console.log(`  - stop: ${typeof this.Voice.stop}`);
-      console.log(`  - cancel: ${typeof this.Voice.cancel}`);
-      console.log(`  - isAvailable: ${typeof this.Voice.isAvailable}`);
       
       try {
         const isAvailable = await this.Voice.isAvailable();
-        console.log(`[VoiceRecorder] Voice.isAvailable() result: ${isAvailable}`);
       } catch (error) {
-        console.log(`[VoiceRecorder] Voice.isAvailable() error: ${error}`);
       }
     }
     
@@ -372,13 +349,10 @@ class VoiceHelper {
       try {
         const permission = this.Permissions.PERMISSIONS.ANDROID.RECORD_AUDIO;
         const result = await this.Permissions.check(permission);
-        console.log(`[VoiceRecorder] Android RECORD_AUDIO permission: ${result}`);
       } catch (error) {
-        console.log(`[VoiceRecorder] Android permission check error: ${error}`);
       }
     }
     
-    console.log('[VoiceRecorder] === END DEBUG INFO ===');
   }
 
   public resetVoiceState = async (): Promise<void> => {
@@ -403,7 +377,6 @@ class VoiceHelper {
   };
 
   startRecognizing = async () => {
-    console.log(`[VoiceRecorder] Starting voice recognition on ${this.isIOS ? 'iOS' : 'Android'}`);
     
     const isAvailable = await this.testSpeechRecognitionAvailability();
     if (!isAvailable) {
@@ -459,14 +432,12 @@ class VoiceHelper {
         };
       }
 
-      console.log(`[VoiceRecorder] Starting with options:`, voiceOptions);
       
       // Platform-specific pre-start checks
       if (this.isAndroid && this.Voice === CustomVoiceRecognition) {
         try {
           // Check if CustomVoiceRecognition service is available
           const isServiceAvailable = await this.Voice.isAvailable();
-          console.log(`[VoiceRecorder] CustomVoiceRecognition service available:`, isServiceAvailable);
           
           if (!isServiceAvailable) {
             throw new Error('CustomVoiceRecognition service not available');
@@ -476,11 +447,9 @@ class VoiceHelper {
         }
       } else if (this.isIOS) {
         // iOS: @react-native-voice/voice doesn't need additional service check
-        console.log('[VoiceRecorder] iOS: Using @react-native-voice/voice');
       }
       
       await this.Voice.start('en-US', voiceOptions);
-      console.log('[VoiceRecorder] Voice recognition started successfully');
       
       if (this.isIOS) {
         if (!this.timer) {
@@ -547,7 +516,6 @@ class VoiceHelper {
       
       try {
         await this.Voice.cancel();
-        console.log('Voice recognition cancelled after stop failure');
       } catch (cancelError) {
         console.error('Failed to cancel voice recognition:', cancelError instanceof Error ? cancelError.message : String(cancelError));
       }

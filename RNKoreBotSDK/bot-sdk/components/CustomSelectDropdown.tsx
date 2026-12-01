@@ -113,7 +113,6 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
       : selectedIndex;
     
     if (this.flatListRef.current && currentSelectedIndex >= 0 && currentSelectedIndex < data.length) {
-      console.log('Scrolling to selected item at index:', currentSelectedIndex);
       // Use setTimeout to ensure the FlatList is fully rendered
       setTimeout(() => {
         try {
@@ -281,15 +280,6 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
       buttonCenterX - (dropdownWidth / 2)
     ));
     
-    console.log('Dropdown positioning:', {
-      buttonLayout,
-      dropdownWidth,
-      buttonCenterX,
-      left,
-      top,
-      screenWidth,
-      screenHeight
-    });
     
     return {
       position: 'absolute' as const,
@@ -374,7 +364,6 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
                   index,
                 })}
                 onScrollToIndexFailed={(info) => {
-                  console.log('ScrollToIndex failed:', info);
                   // Fallback: scroll to approximate position
                   this.flatListRef.current?.scrollToOffset({
                     offset: info.index * 45,

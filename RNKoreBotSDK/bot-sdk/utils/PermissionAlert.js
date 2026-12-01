@@ -10,7 +10,7 @@ export function showPermissionsAlert(title, on) {
   Alert.alert(isAndroid ? '' : message, isAndroid ? message : '', [
     {
       text: 'Cancel',
-      onPress: () => console.log('Cancel Pressed'),
+      onPress: () => {},
       style: 'Cancel',
     },
     {text: 'Settings', onPress: () => Linking.openSettings()},

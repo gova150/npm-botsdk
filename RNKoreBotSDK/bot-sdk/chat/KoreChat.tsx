@@ -526,7 +526,6 @@ export default class KoreChat extends React.Component<
       }, 5000);
       return;
     }
-    console.log('this.props.botConfig ------>:', this.props.botConfig);
     const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
 
     botClient.setAppState(APP_STATE.ACTIVE);
@@ -563,7 +562,6 @@ export default class KoreChat extends React.Component<
       });
     botClient
       .on(RTM_EVENT.ON_OPEN, (data: any) => {
-        console.log('-----> SUCCESS TO KORA BOT CONNECTED <------:', data);
         if (isMinimizedWindow) {
           if (!this.state.messages || this.state.messages.length === 0) {
             this.loadHistory();
@@ -597,7 +595,6 @@ export default class KoreChat extends React.Component<
       botClient.getConnectionState() === CONNECTION_STATE.CONNECTED;
 
     if (isAlreadyConnected) {
-      console.log('-----> KORA BOT ALREADY CONNECTED (RESUMING SESSION) <------');
       this.setState({
         showLoader: false,
         isThemeLoaded: true,
@@ -634,14 +631,11 @@ export default class KoreChat extends React.Component<
     try {
       if (!data || data?.length === 0) {
         await AsyncStorage.removeItem(BRANDING_RESPONSE_FILE);
-        console.log('KoreChat ============>>> Removed ThemeData Done');
       } else {
         const strData = JSON.stringify(data);
         await AsyncStorage.setItem(BRANDING_RESPONSE_FILE, strData);
-        console.log('KoreChat ============>>> saveThemeData Done');
       }
     } catch (error) {
-      console.log('KoreChat saveThemeData error --->:', error);
     }
 
     const preTheme = this.state.activetheme;
@@ -753,6 +747,7 @@ export default class KoreChat extends React.Component<
     botClient?.setMinimized?.(false);
     this.setState({ showBackButtonDialog: false });
     try {
+      botClient?.sendMessage?.('initSurveyFlow');
       if (isAgentConnect) {
         botClient?.sendEvent?.('close_agent_chat');
       } else {
@@ -994,10 +989,8 @@ export default class KoreChat extends React.Component<
     botClient
       ?.on(RTM_EVENT.ON_MESSAGE, (data: any) => {
         if (data) {
-          console.log('Bot Response Data ------->:', JSON.stringify(data, null, 2));
         }
         if (data.type === 'ack') {
-          console.log('Received ACK message, setting loading state');
           this.setIsBotResponseLoading(true);
           return;
         }
@@ -2077,7 +2070,6 @@ export default class KoreChat extends React.Component<
         if (!isFromViewMore) {
           this.computePostBack(item, template_type);
         } else {
-          console.log('item ------->:', item);
         }
 
         break;
@@ -2162,7 +2154,6 @@ export default class KoreChat extends React.Component<
     try {
       return item.startDate + ' to ' + item.endDate;
     } catch (error) {
-      console.log('getDateRangeText Error ----->:', error);
     }
 
     return undefined;
@@ -2207,10 +2198,8 @@ export default class KoreChat extends React.Component<
 
     if (isAgentConnect == true){
       if (text.length == 0){
-        console.log('stop_typing')
         KoreBotClient.getInstance()?.sendEvent('stop_typing',false);
       }else{
-        console.log('typing')
         KoreBotClient.getInstance()?.sendEvent('typing',false);
       }
     }
@@ -2444,7 +2433,6 @@ export default class KoreChat extends React.Component<
         this.setState({ showAttachmentModal: true });
       },
       onMenuItemClick: (menuItems: any) => {
-        console.log('menuItems ------->:', menuItems);
         Keyboard.dismiss();
         this.setState({
           menuItems,
@@ -2923,7 +2911,6 @@ export default class KoreChat extends React.Component<
     return new Promise((resolve) => {
       const { cameraPermission } = require('../utils/PermissionsUtils');
       cameraPermission((isSuccess: boolean) => {
-        console.log('Camera permission result:', isSuccess);
         resolve(isSuccess);
       });
     });
@@ -2960,7 +2947,6 @@ export default class KoreChat extends React.Component<
                         (response: any) => {
                           
                           if (response.didCancel) {
-                            console.log('User cancelled image picker');
                             return;
                           }
                           
@@ -3038,12 +3024,10 @@ export default class KoreChat extends React.Component<
     if (isIOS) {
       documentPickIOSPermission((isSuccess: any) => {
         this.pickDocument(types);
-        console.log('IOSPermission isSuccess ---->:', isSuccess);
       });
     } else {
       documentPickPermission((isSuccess: any) => {
         this.pickDocument(types);
-        console.log('android Permission isSuccess ---->:', isSuccess);
       });
     }
   }
@@ -3619,7 +3603,6 @@ export default class KoreChat extends React.Component<
       (item, index, self) =>
         index === self.findIndex(m => m.timeMillis === item.timeMillis),
     );
-    console.log('newMessages ' + newMessages.length);
     this.setMessages(newMessages);
   };
 
@@ -3629,7 +3612,6 @@ export default class KoreChat extends React.Component<
       await apiService.getBotHistory(0, limit, this.props.botConfig, (response: any) => {
 
         if (response == null || !response?.data?.botHistory) {
-          console.log('BotHistory null or empty');
           return;
         }
         this.onHistoryLoaded(response.data.botHistory);

@@ -60,7 +60,6 @@ class FileUploadQueue {
         // Continue with the next file in the queue
         this.uploadNext();
       } catch (error) {
-        console.log('File upload failed:', error);
         // Handle the error, and you might want to retry or skip to the next file
         this.uploadNext();
       }
@@ -102,7 +101,6 @@ class FileUploadQueue {
         this.sendSignal(modifiedResult);
       },
       (onError: any) => {
-        console.log('error in file upload', onError);
         let item = {status: false};
         this.sendSignal(item);
       },

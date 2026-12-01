@@ -17,11 +17,71 @@ import KoreBotClient, {
 export function applyKoreBotClientPatches() {
   try {
     const clientInstance = KoreBotClient.getInstance();
+
+    const patchClientSend = (target: any) => {
+      if (
+        !target ||
+        typeof target.send !== 'function' ||
+        (target.send as any).__hasSendPatch
+      ) {
+        return;
+      }
+      const originalSend = target.send;
+      const wrappedSend = function (this: any, message: any) {
+        if (message) {
+          // Ensure customData is synchronized onto outgoing message payload and botInfo
+          const customData =
+            this.botInfo?.customData ||
+            this.customData ||
+            this.botConfig?.customData;
+
+          if (customData && typeof customData === 'object') {
+            if (this.botInfo) {
+              this.botInfo.customData = {
+                ...(this.botInfo.customData || {}),
+                ...customData,
+              };
+            }
+            if (message.botInfo) {
+              message.botInfo.customData = {
+                ...(message.botInfo.customData || {}),
+                ...customData,
+              };
+            }
+            if (message.message) {
+              message.message.customData = {
+                ...(message.message.customData || {}),
+                ...customData,
+              };
+            }
+          }
+
+          if (message.type !== 'ping') {
+            console.log('📤 [WebSocket Sent]:', JSON.stringify(message, null, 2));
+          }
+        }
+        return originalSend.call(this, message);
+      };
+      (wrappedSend as any).__hasSendPatch = true;
+      target.send = wrappedSend;
+    };
+
+    patchClientSend(clientInstance);
+
     const proto = Object.getPrototypeOf(clientInstance);
     if (!proto || proto.__hasJwtPatchV2) {
       return;
     }
     proto.__hasJwtPatchV2 = true;
+
+    const originalGetInstance = KoreBotClient.getInstance?.bind(KoreBotClient);
+    if (typeof originalGetInstance === 'function') {
+      KoreBotClient.getInstance = function () {
+        const instance = originalGetInstance();
+        patchClientSend(instance);
+        return instance;
+      };
+    }
 
     // Helper to safely populate botInfo on the KoreBotClient instance
     const ensureBotInfo = (client: any, config?: any) => {
@@ -236,43 +296,8 @@ export function applyKoreBotClientPatches() {
       return this.botInfo?.customData || this.customData || {};
     };
 
-    // 5. Log all outgoing and incoming WebSocket messages and ensure customData is attached to messages
-    const originalSend = proto.send;
-    proto.send = function (message: any) {
-      if (message) {
-        // Ensure customData is synchronized onto outgoing message payload and botInfo
-        const customData =
-          this.botInfo?.customData ||
-          this.customData ||
-          this.botConfig?.customData;
-
-        if (customData && typeof customData === 'object') {
-          if (this.botInfo) {
-            this.botInfo.customData = {
-              ...(this.botInfo.customData || {}),
-              ...customData,
-            };
-          }
-          if (message.botInfo) {
-            message.botInfo.customData = {
-              ...(message.botInfo.customData || {}),
-              ...customData,
-            };
-          }
-          if (message.message) {
-            message.message.customData = {
-              ...(message.message.customData || {}),
-              ...customData,
-            };
-          }
-        }
-
-        if (message.type !== 'ping') {
-          console.log('📤 [WebSocket Sent]:', JSON.stringify(message, null, 2));
-        }
-      }
-      return originalSend.call(this, message);
-    };
+    // 5. Log all incoming WebSocket messages and patch prototype send if present
+    patchClientSend(proto);
 
     const originalOnMessage = proto.onMessage;
     proto.onMessage = function (messageData: any, isJsonObj: boolean = false) {

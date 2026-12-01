@@ -362,7 +362,7 @@ export function getParseList(theme?: any, customLinkColor?: string): any[] {
     }
 
     Linking.openURL(url)
-      .then(() => console.log('Email client opened successfully'))
+      .then(() => {})
       .catch(err => {
         console.error('Error opening email client:', err);
         Alert.alert('Error', `An error occurred: ${err.message}`);
@@ -380,7 +380,6 @@ export function getParseList(theme?: any, customLinkColor?: string): any[] {
   };
 
   const onEmailPress = (email: string) => {
-    console.log('email ------------>:', email);
     //Communications.email([email], null, null, null, null);
     sendEmail(email);
   };

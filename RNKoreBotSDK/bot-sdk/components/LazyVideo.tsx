@@ -284,7 +284,6 @@ export const FallbackVideo: React.FC<VideoProps> = ({
   const handlePress = () => {
     if (typeof source === 'object' && source.uri) {
       // Could potentially open in external player or browser
-      console.log('Would open video:', source.uri);
     }
   };
 

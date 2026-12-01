@@ -525,7 +525,6 @@ export default class InputToolbar extends React.Component<
           ? RECORD_STATE.onSpeechEnd
           : RECORD_STATE.onSpeechStop,
     });
-    console.log('onSpeechError --->:', e?.error);
     
     try {
       await this.voiceHelper?.resetVoiceState();

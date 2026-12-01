@@ -416,7 +416,6 @@ export default class BotTemplate extends React.Component<
       return null;
     }
     if (typeof text !== 'string') {
-      console.log('value is not a string type   : ', text);
       return <></>;
     }
     return (

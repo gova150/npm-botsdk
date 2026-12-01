@@ -51,7 +51,6 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioUrl }) => {
       
       const sound = await createSound(audioUrl, "", (error) => {
         if (error) {
-          console.log("Failed to load sound", error);
           Toast.show({
             type: 'error',
             text1: 'Audio Error',
@@ -110,9 +109,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ audioUrl }) => {
     } else {
       soundRef.current.play((success) => {
         if (success) {
-          console.log("Playback finished");
         } else {
-          console.log("Playback failed due to audio decoding errors");
           Toast.show({
             type: 'error',
             text1: 'Playback Failed',

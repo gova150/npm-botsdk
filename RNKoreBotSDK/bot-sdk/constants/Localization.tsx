@@ -131,14 +131,12 @@ export class Localization {
       
       if (deviceLocale) {
         const langCode = deviceLocale.split(/[-_]/)[0];
-        console.log('Localization: Device locale from platform API:', deviceLocale, '→', langCode);
         return langCode;
       }
     } catch (error) {
       console.warn('Localization: Platform locale detection failed:', error);
     }
 
-    console.log('Localization: No device locale detected, using English');
     return 'en';
   }
 
@@ -148,7 +146,6 @@ export class Localization {
    */
   public setLocale(locale: string): void {
     this.currentLocale = locale;
-    console.log('Localization: Current locale set to:', locale);
   }
 
   /**
@@ -168,11 +165,9 @@ export class Localization {
     if (providedLocale === null || providedLocale === undefined) {
       // No locale provided, auto-detect device locale
       const deviceLocale = this.getDeviceLocale();
-      console.log('Localization: No locale provided, auto-detecting:', deviceLocale);
       this.setLocale(deviceLocale);
     } else {
       // Locale provided, use it
-      console.log('Localization: Using provided locale:', providedLocale);
       this.setLocale(providedLocale);
     }
 
@@ -182,7 +177,6 @@ export class Localization {
       if (Object.keys(missingTranslations).length > 0) {
         console.warn('🚨 Translation Validation Results:', missingTranslations);
       } else {
-        console.log('✅ All translations are complete!');
       }
     }
   }
@@ -295,7 +289,6 @@ export class Localization {
     if (!existingStrings) {
       // Create new locale
       (LOCALIZED_STRINGS as any)[locale] = strings;
-      console.log(`Localization: Created new locale "${locale}" with ${Object.keys(strings).length} strings`);
     } else {
       // Smart merge: override existing keys, add new keys, preserve untouched keys
       (LOCALIZED_STRINGS as any)[locale] = {
@@ -315,16 +308,12 @@ export class Localization {
         }
       });
       
-      console.log(`Localization: Updated locale "${locale}"`);
       if (updatedKeys.length > 0) {
-        console.log(`  ✏️  Overridden keys: [${updatedKeys.join(', ')}]`);
       }
       if (newKeys.length > 0) {
-        console.log(`  ➕ Added new keys: [${newKeys.join(', ')}]`);
       }
       
       const preservedCount = Object.keys(existingStrings).length - updatedKeys.length;
-      console.log(`  ✅ Preserved ${preservedCount} existing keys`);
     }
   }
 

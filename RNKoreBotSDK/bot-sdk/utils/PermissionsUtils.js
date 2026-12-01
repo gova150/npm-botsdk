@@ -33,11 +33,9 @@ export function documentPickPermission(callback = isSuccess => {}) {
     permissions = [PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
   }
 
-  console.log('Requesting Android permissions:', permissions, 'for API level:', androidVersion);
 
   PermissionsAndroid.requestMultiple(permissions)
     .then(result => {
-      console.log('Permission request result:', result);
       
       let allGranted = true;
       let hasBlockedPermissions = false;
@@ -54,10 +52,8 @@ export function documentPickPermission(callback = isSuccess => {}) {
       }
       
       if (allGranted) {
-        console.log('All Android permissions granted');
         callback(true);
       } else {
-        console.log('Some Android permissions denied');
         callback(false);
         
         if (hasBlockedPermissions) {
@@ -99,18 +95,14 @@ export function documentPickIOSPermission(callback = isSuccess => {}) {
 
   const permission = PERMISSIONS.IOS.PHOTO_LIBRARY;
   
-  console.log('Checking iOS photo library permission');
   
   // First check current permission status
   check(permission)
     .then(result => {
-      console.log('iOS permission check result:', result);
       
       if (result === RESULTS.GRANTED || result === RESULTS.LIMITED) {
-        console.log('iOS photo library permission already granted');
         callback(true);
       } else if (result === RESULTS.DENIED) {
-        console.log('iOS photo library permission denied, requesting...');
         // Permission denied, request it
         return request(permission);
       } else if (result === RESULTS.UNAVAILABLE) {
@@ -119,20 +111,16 @@ export function documentPickIOSPermission(callback = isSuccess => {}) {
         tryIOSNativePermission(callback);
         return;
       } else {
-        console.log('iOS photo library permission blocked:', result);
         callback(false);
         showPermissionBlockedAlert();
       }
     })
     .then(requestResult => {
       if (requestResult) {
-        console.log('iOS permission request result:', requestResult);
         
         if (requestResult === RESULTS.GRANTED || requestResult === RESULTS.LIMITED) {
-          console.log('iOS photo library permission granted after request');
           callback(true);
         } else {
-          console.log('iOS photo library permission denied after request');
           callback(false);
           
           if (requestResult === RESULTS.BLOCKED) {
@@ -150,7 +138,6 @@ export function documentPickIOSPermission(callback = isSuccess => {}) {
 
 // Fallback function for iOS when react-native-permissions fails
 async function tryIOSNativePermission(callback) {
-  console.log('Trying iOS native permission fallback');
   
   // For iOS, we can try using react-native-image-picker's built-in permission handling
   // Since it handles permissions automatically
@@ -161,7 +148,6 @@ async function tryIOSNativePermission(callback) {
     if (ImagePicker && ImagePicker.requestMediaLibraryPermission) {
       ImagePicker.requestMediaLibraryPermission()
         .then(granted => {
-          console.log('iOS native permission result:', granted);
           callback(granted);
         })
         .catch(error => {
@@ -170,7 +156,6 @@ async function tryIOSNativePermission(callback) {
         });
     } else {
       // If no native fallback, just proceed and let image picker handle it
-      console.log('No native permission fallback available, proceeding...');
       callback(true);
     }
   } catch (error) {
@@ -210,30 +195,25 @@ export function cameraPermission(callback = isSuccess => {}) {
     return;
   }
 
-  console.log('Checking camera permission');
   
   check(permission)
     .then(result => {
-      console.log('Camera permission check result:', result);
       
       if (result === RESULTS.GRANTED) {
         callback(true);
       } else if (result === RESULTS.DENIED) {
-        console.log('Camera permission denied, requesting...');
         return request(permission);
       } else if (result === RESULTS.UNAVAILABLE) {
         console.error('Camera permission unavailable - trying native fallback');
         tryNativeCameraPermission(callback);
         return;
       } else {
-        console.log('Camera permission blocked or unavailable:', result);
         callback(false);
         showCameraPermissionBlockedAlert();
       }
     })
     .then(requestResult => {
       if (requestResult) {
-        console.log('Camera permission request result:', requestResult);
         
         if (requestResult === RESULTS.GRANTED) {
           callback(true);
@@ -252,7 +232,6 @@ export function cameraPermission(callback = isSuccess => {}) {
 }
 
 async function tryNativeCameraPermission(callback) {
-  console.log('Trying native camera permission fallback');
   
   try {
     // Use dynamic import for lazy loading
@@ -261,7 +240,6 @@ async function tryNativeCameraPermission(callback) {
     if (ImagePicker && ImagePicker.requestCameraPermission) {
       ImagePicker.requestCameraPermission()
         .then(granted => {
-          console.log('Native camera permission result:', granted);
           callback(granted);
         })
         .catch(error => {
@@ -270,7 +248,6 @@ async function tryNativeCameraPermission(callback) {
         });
     } else {
       // If no native fallback, just proceed
-      console.log('No native camera permission fallback available, proceeding...');
       callback(true);
     }
   } catch (error) {

@@ -38,16 +38,12 @@ export default class RadioOptionTemplate extends BaseView<
       isChecked: option.isChecked || false, // Ensure isChecked property exists
     })) || [];
     
-    console.log('Initial radioOptions from payload:', this.props.payload.radioOptions);
-    console.log('Processed initial options:', initialOptions);
     
     this.setState({
       radioOptions: initialOptions,
     });
   }
   private onPressRadioButton = (index: number) => {
-    console.log(`onPressRadioButton called for index: ${index}`);
-    console.log('Current radioOptions state:', this.state.radioOptions);
     
     let options = this.state.radioOptions.map((opt: any, optIndex: number) => {
       if (optIndex === index) {
@@ -62,13 +58,11 @@ export default class RadioOptionTemplate extends BaseView<
       };
     });
 
-    console.log('New options after mapping:', options);
 
     this.setState({
       radioOptions: options,
       selectedItem: options[index],
     }, () => {
-      console.log('State updated. New radioOptions:', this.state.radioOptions);
       this.forceUpdate(); // Force re-render to ensure UI updates
     });
   };
@@ -82,7 +76,6 @@ export default class RadioOptionTemplate extends BaseView<
         pointerEvents={this.isViewDisable() ? 'none' : 'auto'}
         style={styles.radio_main}>
         {radioOptions.map((item: any, index: number) => {
-          console.log(`Rendering radio ${index}: isChecked=${item?.isChecked}, title=${item?.title}`);
           return (
             <RadioButton
               color={btheme?.BUBBLE_RIGHT_BG_COLOR}
@@ -93,7 +86,6 @@ export default class RadioOptionTemplate extends BaseView<
               label={`${item?.title}\n${item?.value}`}
               selected={!!item?.isChecked}
               onPress={(id: string) => {
-                console.log(`Radio option ${index} pressed for id: ${id}, current isChecked: ${item?.isChecked}`);
                 this.onPressRadioButton(index);
               }}
             />

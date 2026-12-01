@@ -216,7 +216,6 @@ export default class Attachements extends BaseView<
       })
       .catch((error: any) => {
         // error
-        console.log('Error opening the image:', error);
       });
   };
 
@@ -225,7 +224,6 @@ export default class Attachements extends BaseView<
 
     const bubbleTheme = getBubbleTheme(this.props?.theme);
 
-    console.log('📎 Attachments - Processing payload:', JSON.stringify(payload, null, 2));
 
     // Check multiple possible attachment locations
     // The actual attachment data might be in different places depending on the message structure
@@ -247,11 +245,9 @@ export default class Attachements extends BaseView<
     else if (payload?.payload?.attachments === "attachments") {
       // This indicates attachments were sent but the actual data might be elsewhere
       // For now, we'll show the text content
-      console.log('📎 Attachments - Found attachment indicator but no actual attachment data');
       return null;
     }
 
-    console.log('📎 Attachments - Found attachments list:', JSON.stringify(attachmentsList, null, 2));
 
     if (attachmentsList && Array.isArray(attachmentsList) && attachmentsList.length > 0) {
       attachments = attachmentsList.map(

@@ -70,7 +70,6 @@ export const saveBase64File = async (base64Data: string, fileName: string) => {
     // Save base64 to file
     await RNFS.writeFile(path, data, 'base64');
 
-    console.log('Saved file path:', path);
     return path;
   } catch (error) {
     console.error('Error saving file:', error);

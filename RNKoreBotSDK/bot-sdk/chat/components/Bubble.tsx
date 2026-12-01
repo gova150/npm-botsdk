@@ -178,7 +178,6 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
     }
     //let {currentMessage} = this.props;
     let textComponent = this.getTextComponent();
-    console.log('---->: onLongPress clicked <----:');
     if (!textComponent) {
       return;
     }
@@ -204,7 +203,6 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
           }
         }
       } catch (error) {
-        console.log('CustomClipboard Error -->:', error);
       }
     }
   };
@@ -271,13 +269,9 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
       return null;
     }
     if (typeof text !== 'string') {
-      console.log('⚠️  Bot text value is not a string type:', text);
-      console.log('⚠️  Type of text:', typeof text);
-      console.log('⚠️  Full message data:', JSON.stringify(this.props.currentMessage, null, 2));
       return <></>;
     }
     
-    console.log('✅ Rendering bot text:', text);
     const theme = this.context as ThemeType;
     return (
       <BotText
@@ -550,8 +544,6 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
             />
           );
         } catch (error) {
-          console.log('templateType :', templateType);
-          console.log('CustomView  error:', error);
         }
       }
     }

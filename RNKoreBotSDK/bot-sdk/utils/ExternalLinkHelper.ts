@@ -73,11 +73,6 @@ export function handleExternalLinkPress(
     return false;
   }
 
-  console.log(
-    '🔗 [Link Clicked]:',
-    targetUrl,
-    rawUrl !== targetUrl ? `(original: "${rawUrl}")` : '',
-  );
 
   if (activeExternalLinkHandler) {
     try {
