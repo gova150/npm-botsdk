@@ -29,8 +29,7 @@
         "react-native.config.js",
         "react-native-rn-kore-bot-sdk.podspec",
         "README.md",
-        "package.json",
-        "bot-sdk/assets"
+        "package.json"
     ],
     "scripts": {
         "android": "react-native run-android",

@@ -15,28 +15,29 @@ import {
   RightSolid,
   Right,
 } from '../assets/boticons';
-import {
-  Speed,
-  Soundmixer,
-  Playlist,
-  Settings,
-  PPlay,
-  Quality,
-  PPause,
-  MuteSound,
-  Increase10Seconds,
-  FullSound,
-  FullScreen,
-  Eye,
-  Expand,
-  ExitFullScreen,
-  Error,
-  Dot,
-  Decrease10Seconds,
-  Close,
-  Back,
-  Blur,
-} from '../assets/playerIcons';
+
+const PLAYER_ICON_NAMES = new Set([
+  'Speed',
+  'Soundmixer',
+  'Playlist',
+  'Settings',
+  'PPlay',
+  'Quality',
+  'PPause',
+  'MuteSound',
+  'Increase10Seconds',
+  'FullSound',
+  'FullScreen',
+  'Eye',
+  'Expand',
+  'ExitFullScreen',
+  'Error',
+  'Dot',
+  'Decrease10Seconds',
+  'Close',
+  'Back',
+  'Blur',
+]);
 
 import {
   HeaderHelp,
@@ -83,6 +84,14 @@ export class SvgIcon extends React.Component {
 
   render() {
     const {name, width, height, color = 'black', style = {}} = this.props;
+    if (PLAYER_ICON_NAMES.has(name)) {
+      const PlayerIcons = require('../assets/playerIcons');
+      const PlayerIconComponent = PlayerIcons?.[name];
+      return PlayerIconComponent ? (
+        <PlayerIconComponent width={width} height={height} color={color} />
+      ) : null;
+    }
+
     const iconsMap = {
       DownSolid: (
         <RightSolid
@@ -102,33 +111,6 @@ export class SvgIcon extends React.Component {
       Play: <Play width={width} height={height} color={color} />,
       Pause: <Pause width={width} height={height} color={color} />,
       ThreeDots: <ThreeDots width={width} height={height} color={color} />,
-
-      Speed: <Speed width={width} height={height} color={color} />,
-      Soundmixer: <Soundmixer width={width} height={height} color={color} />,
-      Playlist: <Playlist width={width} height={height} color={color} />,
-      Settings: <Settings width={width} height={height} color={color} />,
-      PPlay: <PPlay width={width} height={height} color={color} />,
-      Quality: <Quality width={width} height={height} color={color} />,
-      PPause: <PPause width={width} height={height} color={color} />,
-      MuteSound: <MuteSound width={width} height={height} color={color} />,
-      Increase10Seconds: (
-        <Increase10Seconds width={width} height={height} color={color} />
-      ),
-      FullSound: <FullSound width={width} height={height} color={color} />,
-      FullScreen: <FullScreen width={width} height={height} color={color} />,
-      Eye: <Eye width={width} height={height} color={color} />,
-      Expand: <Expand width={width} height={height} color={color} />,
-      ExitFullScreen: (
-        <ExitFullScreen width={width} height={height} color={color} />
-      ),
-      Error: <Error width={width} height={height} color={color} />,
-      Dot: <Dot width={width} height={height} color={color} />,
-      Decrease10Seconds: (
-        <Decrease10Seconds width={width} height={height} color={color} />
-      ),
-      Close: <Close width={width} height={height} color={color} />,
-      Back: <Back width={width} height={height} color={color} />,
-      Blur: <Blur width={width} height={height} color={color} />,
       HeaderHelp: (
         <HeaderHelp
           width={width}

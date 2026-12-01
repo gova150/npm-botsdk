@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Icon from 'react-native-vector-icons/FontAwesome';
+import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import {normalize} from './helpers';
 
 interface FileIconProps {
@@ -9,26 +9,26 @@ interface FileIconProps {
 
 interface FileIconState {}
 
-const iconMappings: any = {
-  txt: 'file-text-o',
-  pdf: 'file-pdf-o',
-  doc: 'file-word-o',
-  docx: 'file-word-o',
-  xls: 'file-excel-o',
-  xlsx: 'file-excel-o',
-  ppt: 'file-powerpoint-o',
-  pptx: 'file-powerpoint-o',
-  jpg: 'file-image-o',
-  jpeg: 'file-image-o',
-  png: 'file-image-o',
-  gif: 'file-image-o',
-  mp3: 'file-audio-o',
-  mp4: 'file-video-o',
-  avi: 'file-video-o',
-  mov: 'file-video-o',
-  zip: 'file-zip-o',
-  rar: 'file-zip-o',
-  default: 'file-o', // Default icon for unknown file types
+const iconMappings: Record<string, string> = {
+  txt: 'file-lines',
+  pdf: 'file-pdf',
+  doc: 'file-word',
+  docx: 'file-word',
+  xls: 'file-excel',
+  xlsx: 'file-excel',
+  ppt: 'file-powerpoint',
+  pptx: 'file-powerpoint',
+  jpg: 'file-image',
+  jpeg: 'file-image',
+  png: 'file-image',
+  gif: 'file-image',
+  mp3: 'file-audio',
+  mp4: 'file-video',
+  avi: 'file-video',
+  mov: 'file-video',
+  zip: 'file-zipper',
+  rar: 'file-zipper',
+  default: 'file', // Default icon for unknown file types
 };
 
 export default class FileIcon extends React.Component<
@@ -75,7 +75,7 @@ export default class FileIcon extends React.Component<
     const iconName = iconMappings[fileType] || iconMappings.default;
     const color = this.getColor(fileType);
 
-    return <Icon name={iconName} size={normalize(size)} color={color} />;
+    return <FontAwesome6 name={iconName} size={normalize(size)} color={color} />;
   };
 
   render() {
