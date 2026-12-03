@@ -78,6 +78,12 @@ type ExtendedKoreBotClient = ReturnType<typeof KoreBotClient.getInstance> & {
   clearMinimizeState?(): void;
   resetSession?(): void;
   onSessionReset?(listener: () => void): () => void;
+  // Raw socket frame sender (marked private in the lib's typings, available at runtime).
+  send?(message: any): void;
+  getBotAccessToken?(): any;
+  getAccessToken?(): any;
+  getUserId?(): any;
+  getBotInfo?(): any;
 };
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {
@@ -739,6 +745,29 @@ export default class KoreChat extends React.Component<
     this.allowNavigation = false; // Reset navigation flag
   };
 
+  // Silent client event sent alongside 'initSurveyFlow' when the user confirms closing the chat.
+  // Mirrors the sendMessage frame, with resourceid '/bot.clientEvent' plus customEvent and message.type.
+  private sendAbandonedInteractionEvent = (botClient: ExtendedKoreBotClient) => {
+    const clientMessageId = Date.now();
+    botClient?.send?.({
+      clientMessageId,
+      message: {
+        body: 'ABANDONED_INTERACTION',
+        type: 'text',
+        customData: {
+          botToken: botClient?.getBotAccessToken?.(),
+          kmToken: botClient?.getAccessToken?.(),
+          kmUId: botClient?.getUserId?.(),
+        },
+      },
+      customEvent: {event: 'ABANDONED_INTERACTION'},
+      resourceid: '/bot.clientEvent',
+      botInfo: botClient?.getBotInfo?.(),
+      id: clientMessageId,
+      client: Platform.OS,
+    });
+  };
+
   private handleDialogClose = () => {
     isMinimizedWindow = false;
     cachedChatMessages = [];
@@ -748,6 +777,7 @@ export default class KoreChat extends React.Component<
     this.setState({ showBackButtonDialog: false });
     try {
       botClient?.sendMessage?.('initSurveyFlow');
+      this.sendAbandonedInteractionEvent(botClient);
       if (isAgentConnect) {
         botClient?.sendEvent?.('close_agent_chat');
       } else {
@@ -2019,6 +2049,18 @@ export default class KoreChat extends React.Component<
       case TEMPLATE_TYPES.DIGITALFORM_TEMPLATE:
         if (!isFromViewMore) {
           this.computePostBack(item, template_type);
+        }
+
+        break;
+      case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
+        if (!isFromViewMore) {
+          // Sent silently (like 'initSurveyFlow'); not shown in the chat.
+          const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+          try {
+            botClient?.sendMessage?.(item?.payload || 'skip');
+          } catch (error) {
+            console.warn('Unable to send the survey skip message:', error);
+          }
         }
 
         break;

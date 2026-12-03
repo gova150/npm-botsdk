@@ -132,6 +132,7 @@ export const TEMPLATE_TYPES = {
   LIST_VIEW_TEMPLATE: 'listView',
   DROPDOWN_TEMPLATE: 'dropdown_template',
   FEEDBACK_TEMPLATE: 'feedbackTemplate',
+  FEEDBACK_SURVEY_TEMPLATE: 'feedback_template_survey',
   FORM_TEMPLATE: 'form_template',
   CLOCK_TEMPLATE: 'clockTemplate',
   LISTWIDGET_TEMPLATE: 'listWidget',

@@ -25,6 +25,7 @@ import RadioOptionTemplate from './RadioOptionTemplate';
 import ListViewTemplate from './ListViewTemplate';
 import DropdownTemplate from './DropdownTemplate';
 import FeedbackTemplate from './FeedbackTemplate';
+import FeedbackSurveyTemplate from './FeedbackSurveyTemplate';
 import FormTemplate from './FormTemplate';
 import ClockTemplate from './ClockTemplate';
 import ListWidgetTemplate from './ListWidgetTemplate';
@@ -210,6 +211,8 @@ export default class BotTemplate extends React.Component<
         return <DropdownTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.FEEDBACK_TEMPLATE:
         return <FeedbackTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
+      case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
+        return <FeedbackSurveyTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.FORM_TEMPLATE:
         return <FormTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.CLOCK_TEMPLATE:

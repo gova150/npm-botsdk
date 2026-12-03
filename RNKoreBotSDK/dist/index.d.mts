@@ -79,6 +79,7 @@ declare const TEMPLATE_TYPES: {
     LIST_VIEW_TEMPLATE: string;
     DROPDOWN_TEMPLATE: string;
     FEEDBACK_TEMPLATE: string;
+    FEEDBACK_SURVEY_TEMPLATE: string;
     FORM_TEMPLATE: string;
     CLOCK_TEMPLATE: string;
     LISTWIDGET_TEMPLATE: string;
@@ -982,6 +983,7 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     minimizeChat: () => void;
     private handleBackPress;
     private handleDialogCancel;
+    private sendAbandonedInteractionEvent;
     private handleDialogClose;
     private handleDialogMinimize;
     private externalLinkHandler;

@@ -10,7 +10,13 @@ import {
 import Color from '../theme/Color';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getBubbleTheme} from '../theme/themeHelper';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Line, Path, Polyline } from 'react-native-svg';
+import SurveySkipButton, {
+  SURVEY_DISABLED_BG_COLOR,
+  SURVEY_DISABLED_TEXT_COLOR,
+  SurveyBubble,
+  sendSurveySkip,
+} from './SurveySkipButton';
 import {CustomRatingBar as RatingBar} from '../components/CustomRatingBar';
 import {SvgIcon} from '../utils/SvgIcon';
 import {normalize} from '../utils/helpers';
@@ -22,7 +28,16 @@ interface FeedbackProps extends BaseViewProps {}
 interface FeedbackState extends BaseViewState {
   rating?: any;
   selectedThumbIndex?: number;
+  /** NPS: a number was chosen or Skip was pressed. */
+  isNpsAnswered?: boolean;
+  isSkipClicked?: boolean;
+  /** NPS: index of the tapped number, -1 if none. */
+  selectedNpsIndex?: number;
 }
+
+const NPS_ARROW_COLOR = '#98A5B5';
+const NPS_NEGATIVE_COLOR = '#EE1725';
+const NPS_POSITIVE_COLOR = '#00AE42';
 
 const FeedbackTypes = {
   star: 'star',
@@ -52,6 +67,14 @@ export default class FeedbackTemplate extends BaseView<
     this.state = {
       rating: 0,
       selectedThumbIndex: -1,
+      isSkipClicked: props?.payload?.isSkipClicked === true,
+      selectedNpsIndex:
+        typeof props?.payload?.selectedNpsIndex === 'number'
+          ? props.payload.selectedNpsIndex
+          : -1,
+      isNpsAnswered:
+        props?.payload?.isNpsAnswered === true ||
+        props?.payload?.isSkipClicked === true,
     };
     if (this.props.onBottomSheetClose) {
       width = windowWidth * 0.90;
@@ -117,6 +140,8 @@ export default class FeedbackTemplate extends BaseView<
         return this.renderEmojiViewFeedback();
       case FeedbackTypes.THUMBS_UP_DOWN:
         return this.renderThumbsUpDownFeedback();
+      case FeedbackTypes.NPS:
+        return this.renderNpsFeedback();
       default:
         return this.renderPendingFeedback(viewType);
     }
@@ -318,6 +343,171 @@ export default class FeedbackTemplate extends BaseView<
     );
   };
 
+  // Marks the NPS view answered and persists it on the payload so it stays disabled on re-mount.
+  private markNpsAnswered = (extra: Partial<FeedbackState> = {}) => {
+    this.setState({isNpsAnswered: true, ...extra});
+    if (this.props.payload) {
+      this.props.payload.isNpsAnswered = true;
+      if (extra.isSkipClicked) {
+        this.props.payload.isSkipClicked = true;
+      }
+      if (typeof extra.selectedNpsIndex === 'number') {
+        this.props.payload.selectedNpsIndex = extra.selectedNpsIndex;
+      }
+    }
+  };
+
+  private onNpsNumberPress = (item: any, index: number) => {
+    if (this.state.isNpsAnswered || this.isViewDisable()) {
+      return;
+    }
+    this.markNpsAnswered({selectedNpsIndex: index});
+    this.props.onListItemClick?.(this.props.payload?.template_type, {
+      title: item?.value + '',
+      type: 'postback',
+    });
+    if (this.props.onBottomSheetClose) {
+      this.props.onBottomSheetClose();
+    }
+  };
+
+  private onNpsSkipPress = (skipText: string) => {
+    if (this.state.isNpsAnswered || this.isViewDisable()) {
+      return;
+    }
+    this.markNpsAnswered({isSkipClicked: true});
+    sendSurveySkip(this.props.onListItemClick, skipText);
+  };
+
+  // Dashed line with a chevron at each end: ‹- - - - ›
+  private renderNpsArrow = () => (
+    <View style={styles.nps_arrow}>
+      <Svg width={8} height={12} viewBox="0 0 8 12">
+        <Polyline
+          points="7,1 2,6 7,11"
+          fill="none"
+          stroke={NPS_ARROW_COLOR}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+      <View style={styles.nps_arrow_line}>
+        <Svg width="100%" height={12}>
+          <Line
+            x1="0"
+            y1="6"
+            x2="100%"
+            y2="6"
+            stroke={NPS_ARROW_COLOR}
+            strokeWidth={2}
+            strokeDasharray="4,4"
+          />
+        </Svg>
+      </View>
+      <Svg width={8} height={12} viewBox="0 0 8 12">
+        <Polyline
+          points="1,1 6,6 1,11"
+          fill="none"
+          stroke={NPS_ARROW_COLOR}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    </View>
+  );
+
+  private renderNpsFeedback = () => {
+    const payload = this.props.payload || {};
+    const theme = this.props?.theme as any;
+    const bubbleTheme = getBubbleTheme(theme);
+    const fontFamily = theme?.v3?.body?.font?.family || 'Inter';
+    const numbers: any[] = Array.isArray(payload?.numbersArrays)
+      ? payload.numbersArrays
+      : [];
+    const labelNps = payload?.labelNps;
+    const skipText =
+      typeof payload?.skipBtn_text === 'string'
+        ? payload.skipBtn_text.trim()
+        : '';
+    const isLocked = this.state.isNpsAnswered || this.isViewDisable();
+
+    return (
+      <View>
+        <SurveyBubble theme={theme} isDisabled={isLocked}>
+            {!!payload?.text && (
+              <Text
+                style={[
+                  styles.nps_text,
+                  {color: bubbleTheme.BUBBLE_LEFT_TEXT_COLOR, fontFamily},
+                ]}>
+                {payload.text}
+              </Text>
+            )}
+            <View style={styles.nps_numbers_row}>
+              {numbers.map((item: any, index: number) => {
+                const itemColor =
+                  item?.color || bubbleTheme.BUBBLE_LEFT_TEXT_COLOR;
+                const isSelected = this.state.selectedNpsIndex === index;
+                // Selected: filled with its own color. Other locked numbers: default disabled style.
+                const boxBg = isSelected
+                  ? itemColor
+                  : isLocked
+                  ? SURVEY_DISABLED_BG_COLOR
+                  : '#ffffff';
+                const textColor = isSelected
+                  ? '#ffffff'
+                  : isLocked
+                  ? SURVEY_DISABLED_TEXT_COLOR
+                  : itemColor;
+                return (
+                  <TouchableOpacity
+                    key={`nps-${item?.numberId ?? index}`}
+                    activeOpacity={0.7}
+                    disabled={isLocked}
+                    accessibilityRole="button"
+                    accessibilityLabel={item?.value + ''}
+                    accessibilityState={{disabled: isLocked, selected: isSelected}}
+                    onPress={() => this.onNpsNumberPress(item, index)}
+                    style={[styles.nps_number_box, {backgroundColor: boxBg}]}>
+                    <Text
+                      style={[
+                        styles.nps_number_text,
+                        {color: textColor, fontFamily},
+                      ]}>
+                      {item?.value}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+            {labelNps?.enable === true && (
+              <View style={styles.nps_label_row}>
+                <Text
+                  style={[styles.nps_label_text, {color: NPS_NEGATIVE_COLOR, fontFamily}]}>
+                  {labelNps?.negative}
+                </Text>
+                {this.renderNpsArrow()}
+                <Text
+                  style={[styles.nps_label_text, {color: NPS_POSITIVE_COLOR, fontFamily}]}>
+                  {labelNps?.positive}
+                </Text>
+              </View>
+            )}
+        </SurveyBubble>
+        {!!skipText && (
+          <SurveySkipButton
+            text={skipText}
+            theme={theme}
+            isDisabled={isLocked}
+            onPress={() => this.onNpsSkipPress(skipText)}
+          />
+        )}
+      </View>
+    );
+  };
+
   render() {
     let viewType = this.props.payload?.view;
     return (
@@ -329,6 +519,51 @@ export default class FeedbackTemplate extends BaseView<
 }
 
 const styles = StyleSheet.create({
+  nps_text: {
+    fontStyle: 'normal',
+    fontSize: 14,
+    fontWeight: '400',
+    lineHeight: 20,
+    marginBottom: 12,
+  },
+  nps_numbers_row: {
+    flexDirection: 'row',
+    marginBottom: 8,
+    gap: 8,
+  },
+  nps_number_box: {
+    flex: 1,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nps_number_text: {
+    fontStyle: 'normal',
+    fontSize: 16,
+    fontWeight: '700',
+    lineHeight: 30,
+  },
+  nps_label_row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  nps_label_text: {
+    fontStyle: 'normal',
+    fontSize: 13,
+    fontWeight: '600',
+    lineHeight: 32,
+  },
+  nps_arrow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 12,
+    marginHorizontal: 8,
+  },
+  nps_arrow_line: {
+    flex: 1,
+    height: 12,
+  },
   thumb_text: {
     fontSize: normalize(12),
     marginLeft: 2,

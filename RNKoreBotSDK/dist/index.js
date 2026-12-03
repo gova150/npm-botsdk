@@ -144,6 +144,7 @@ var init_Constant = __esm({
       LIST_VIEW_TEMPLATE: "listView",
       DROPDOWN_TEMPLATE: "dropdown_template",
       FEEDBACK_TEMPLATE: "feedbackTemplate",
+      FEEDBACK_SURVEY_TEMPLATE: "feedback_template_survey",
       FORM_TEMPLATE: "form_template",
       CLOCK_TEMPLATE: "clockTemplate",
       LISTWIDGET_TEMPLATE: "listWidget",
@@ -1604,21 +1605,21 @@ var init_LazyCommunications = __esm({
 // bot-sdk/utils/PermissionAlert.js
 function showPermissionsAlert(title, on) {
   let message = "It seems you denied the access for " + title + " earlier, To enable access tap Settings and turn on " + on;
-  import_react_native102.Alert.alert(isAndroid ? "" : message, isAndroid ? message : "", [
+  import_react_native104.Alert.alert(isAndroid ? "" : message, isAndroid ? message : "", [
     {
       text: "Cancel",
       onPress: () => {
       },
       style: "Cancel"
     },
-    { text: "Settings", onPress: () => import_react_native102.Linking.openSettings() }
+    { text: "Settings", onPress: () => import_react_native104.Linking.openSettings() }
   ]);
 }
-var import_react_native102;
+var import_react_native104;
 var init_PermissionAlert = __esm({
   "bot-sdk/utils/PermissionAlert.js"() {
     init_cjs_shims();
-    import_react_native102 = require("react-native");
+    import_react_native104 = require("react-native");
     init_PlatformCheck();
   }
 });
@@ -1632,28 +1633,28 @@ __export(PermissionsUtils_exports, {
 });
 function documentPickPermission(callback = (isSuccess) => {
 }) {
-  if (import_react_native103.Platform.OS !== "android") {
+  if (import_react_native105.Platform.OS !== "android") {
     callback(false);
     return;
   }
-  const androidVersion = import_react_native103.Platform.Version;
+  const androidVersion = import_react_native105.Platform.Version;
   let permissions = [];
   if (androidVersion >= 33) {
     permissions = [
-      import_react_native103.PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
-      import_react_native103.PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+      import_react_native105.PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES,
+      import_react_native105.PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
     ];
   } else {
-    permissions = [import_react_native103.PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
+    permissions = [import_react_native105.PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE];
   }
-  import_react_native103.PermissionsAndroid.requestMultiple(permissions).then((result) => {
+  import_react_native105.PermissionsAndroid.requestMultiple(permissions).then((result) => {
     let allGranted = true;
     let hasBlockedPermissions = false;
     for (const permission of permissions) {
       const status = result[permission];
-      if (status !== import_react_native103.PermissionsAndroid.RESULTS.GRANTED) {
+      if (status !== import_react_native105.PermissionsAndroid.RESULTS.GRANTED) {
         allGranted = false;
-        if (status === import_react_native103.PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
+        if (status === import_react_native105.PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
           hasBlockedPermissions = true;
         }
       }
@@ -1663,12 +1664,12 @@ function documentPickPermission(callback = (isSuccess) => {
     } else {
       callback(false);
       if (hasBlockedPermissions) {
-        import_react_native103.Alert.alert(
+        import_react_native105.Alert.alert(
           "Permission Required",
           "This app needs access to your photos and media files to upload images. Please enable the permissions in your device settings.",
           [
             { text: "Cancel", style: "cancel" },
-            { text: "Settings", onPress: () => import_react_native103.Linking.openSettings() }
+            { text: "Settings", onPress: () => import_react_native105.Linking.openSettings() }
           ]
         );
       } else {
@@ -1684,7 +1685,7 @@ function documentPickPermission(callback = (isSuccess) => {
 }
 function documentPickIOSPermission(callback = (isSuccess) => {
 }) {
-  if (import_react_native103.Platform.OS !== "ios") {
+  if (import_react_native105.Platform.OS !== "ios") {
     callback(false);
     return;
   }
@@ -1742,12 +1743,12 @@ async function tryIOSNativePermission(callback) {
   }
 }
 function showPermissionBlockedAlert() {
-  import_react_native103.Alert.alert(
+  import_react_native105.Alert.alert(
     "Permission Required",
     "This app needs access to your photo library to select and share images. Please enable photo library access in your device settings.",
     [
       { text: "Cancel", style: "cancel" },
-      { text: "Settings", onPress: () => import_react_native103.Linking.openSettings() }
+      { text: "Settings", onPress: () => import_react_native105.Linking.openSettings() }
     ]
   );
 }
@@ -1758,7 +1759,7 @@ function cameraPermission(callback = (isSuccess) => {
     tryNativeCameraPermission(callback);
     return;
   }
-  const permission = import_react_native103.Platform.select({
+  const permission = import_react_native105.Platform.select({
     android: import_react_native_permissions.PERMISSIONS.ANDROID.CAMERA,
     ios: import_react_native_permissions.PERMISSIONS.IOS.CAMERA
   });
@@ -1815,20 +1816,20 @@ async function tryNativeCameraPermission(callback) {
   }
 }
 function showCameraPermissionBlockedAlert() {
-  import_react_native103.Alert.alert(
+  import_react_native105.Alert.alert(
     "Camera Permission Required",
     "This app needs camera access to take photos. Please enable camera permission in your device settings.",
     [
       { text: "Cancel", style: "cancel" },
-      { text: "Settings", onPress: () => import_react_native103.Linking.openSettings() }
+      { text: "Settings", onPress: () => import_react_native105.Linking.openSettings() }
     ]
   );
 }
-var import_react_native103, import_react_native_permissions;
+var import_react_native105, import_react_native_permissions;
 var init_PermissionsUtils = __esm({
   "bot-sdk/utils/PermissionsUtils.js"() {
     init_cjs_shims();
-    import_react_native103 = require("react-native");
+    import_react_native105 = require("react-native");
     init_PermissionAlert();
     import_react_native_permissions = require("react-native-permissions");
   }
@@ -1908,7 +1909,7 @@ init_cjs_shims();
 
 // bot-sdk/templates/BotTemplate.tsx
 init_cjs_shims();
-var React88 = __toESM(require("react"));
+var React90 = __toESM(require("react"));
 init_Constant();
 
 // bot-sdk/templates/AdvancedListTemplate.tsx
@@ -14162,15 +14163,114 @@ var styles44 = import_react_native55.StyleSheet.create({
 
 // bot-sdk/templates/FeedbackTemplate.tsx
 init_cjs_shims();
-var React62 = __toESM(require("react"));
-var import_react_native57 = require("react-native");
+var React63 = __toESM(require("react"));
+var import_react_native58 = require("react-native");
 init_Color();
 var import_react_native_svg10 = __toESM(require("react-native-svg"));
+
+// bot-sdk/templates/SurveySkipButton.tsx
+init_cjs_shims();
+var React61 = __toESM(require("react"));
+var import_react_native56 = require("react-native");
+init_Constant();
+var DEFAULT_BTN_COLOR = "#2574BB";
+var SURVEY_DISABLED_BG_COLOR = "#DDDDDD";
+var SURVEY_DISABLED_TEXT_COLOR = "#7D7D7D";
+var SURVEY_SKIP_MESSAGE = "skip";
+var SURVEY_BUBBLE_WIDTH = import_react_native56.Dimensions.get("window").width * 0.9;
+var sendSurveySkip = (onListItemClick, skipText) => {
+  onListItemClick?.(TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE, {
+    title: skipText,
+    payload: SURVEY_SKIP_MESSAGE
+  });
+};
+var SurveyBubble = ({ theme, isDisabled, children }) => {
+  const bubbleTheme = getBubbleTheme(theme);
+  return /* @__PURE__ */ React61.createElement(
+    import_react_native56.View,
+    {
+      pointerEvents: isDisabled ? "none" : "auto",
+      style: [
+        styles45.bubble,
+        { backgroundColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR },
+        leftBubbleStyles[theme?.v3?.body?.bubble_style || "balloon"]?.bubble_style
+      ]
+    },
+    children
+  );
+};
+var SurveySkipButton = ({
+  text,
+  theme,
+  isDisabled,
+  onPress
+}) => {
+  const btnColor = theme?.v3?.body?.buttons?.bg_color || DEFAULT_BTN_COLOR;
+  return /* @__PURE__ */ React61.createElement(import_react_native56.View, { style: styles45.skipContainer }, /* @__PURE__ */ React61.createElement(
+    import_react_native56.TouchableOpacity,
+    {
+      activeOpacity: 0.7,
+      disabled: isDisabled,
+      accessibilityRole: "button",
+      accessibilityLabel: text,
+      accessibilityState: { disabled: isDisabled },
+      onPress,
+      style: [
+        styles45.skipButton,
+        {
+          borderColor: isDisabled ? SURVEY_DISABLED_BG_COLOR : btnColor,
+          backgroundColor: isDisabled ? SURVEY_DISABLED_BG_COLOR : "transparent"
+        }
+      ]
+    },
+    /* @__PURE__ */ React61.createElement(
+      import_react_native56.Text,
+      {
+        style: [
+          styles45.skipText,
+          {
+            color: isDisabled ? SURVEY_DISABLED_TEXT_COLOR : btnColor,
+            fontFamily: theme?.v3?.body?.font?.family || "Inter"
+          }
+        ]
+      },
+      text
+    )
+  ));
+};
+var SurveySkipButton_default = SurveySkipButton;
+var styles45 = import_react_native56.StyleSheet.create({
+  bubble: {
+    width: SURVEY_BUBBLE_WIDTH,
+    marginBottom: 5,
+    paddingVertical: 12,
+    paddingHorizontal: 16
+  },
+  skipContainer: {
+    alignSelf: "stretch",
+    alignItems: "flex-end",
+    marginTop: 14
+  },
+  skipButton: {
+    borderWidth: 2,
+    borderRadius: 11,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  skipText: {
+    fontStyle: "normal",
+    fontSize: 13,
+    fontWeight: "400",
+    lineHeight: 20
+  }
+});
 
 // bot-sdk/components/CustomRatingBar.tsx
 init_cjs_shims();
 var import_react26 = __toESM(require("react"));
-var import_react_native56 = require("react-native");
+var import_react_native57 = require("react-native");
 var CustomRatingBar = ({
   initialRating = 0,
   direction = "horizontal",
@@ -14190,11 +14290,11 @@ var CustomRatingBar = ({
   const renderRatingItem = (index) => {
     if (itemBuilder) {
       return /* @__PURE__ */ import_react26.default.createElement(
-        import_react_native56.TouchableOpacity,
+        import_react_native57.TouchableOpacity,
         {
           key: index,
           onPress: () => handlePress(index),
-          style: [styles45.itemContainer, { padding: itemPadding }]
+          style: [styles46.itemContainer, { padding: itemPadding }]
         },
         itemBuilder(index)
       );
@@ -14209,11 +14309,11 @@ var CustomRatingBar = ({
         element = ratingElement.half;
       }
       return /* @__PURE__ */ import_react26.default.createElement(
-        import_react_native56.TouchableOpacity,
+        import_react_native57.TouchableOpacity,
         {
           key: index,
           onPress: () => handlePress(index),
-          style: [styles45.itemContainer, { padding: itemPadding }]
+          style: [styles46.itemContainer, { padding: itemPadding }]
         },
         element
       );
@@ -14221,17 +14321,17 @@ var CustomRatingBar = ({
     return null;
   };
   return /* @__PURE__ */ import_react26.default.createElement(
-    import_react_native56.View,
+    import_react_native57.View,
     {
       style: [
-        styles45.container,
-        direction === "vertical" ? styles45.vertical : styles45.horizontal
+        styles46.container,
+        direction === "vertical" ? styles46.vertical : styles46.horizontal
       ]
     },
     Array.from({ length: itemCount }, (_, index) => renderRatingItem(index))
   );
 };
-var styles45 = import_react_native56.StyleSheet.create({
+var styles46 = import_react_native57.StyleSheet.create({
   container: {
     alignItems: "center"
   },
@@ -14249,8 +14349,11 @@ var styles45 = import_react_native56.StyleSheet.create({
 
 // bot-sdk/templates/FeedbackTemplate.tsx
 init_helpers();
-var windowWidth17 = import_react_native57.Dimensions.get("window").width;
+var windowWidth17 = import_react_native58.Dimensions.get("window").width;
 var width4 = windowWidth17 * 0.8;
+var NPS_ARROW_COLOR = "#98A5B5";
+var NPS_NEGATIVE_COLOR = "#EE1725";
+var NPS_POSITIVE_COLOR = "#00AE42";
 var FeedbackTypes = {
   star: "star",
   CSAT: "CSAT",
@@ -14274,7 +14377,10 @@ var FeedbackTemplate = class extends BaseView_default {
     super(props);
     this.state = {
       rating: 0,
-      selectedThumbIndex: -1
+      selectedThumbIndex: -1,
+      isSkipClicked: props?.payload?.isSkipClicked === true,
+      selectedNpsIndex: typeof props?.payload?.selectedNpsIndex === "number" ? props.payload.selectedNpsIndex : -1,
+      isNpsAnswered: props?.payload?.isNpsAnswered === true || props?.payload?.isSkipClicked === true
     };
     if (this.props.onBottomSheetClose) {
       width4 = windowWidth17 * 0.9;
@@ -14283,14 +14389,14 @@ var FeedbackTemplate = class extends BaseView_default {
     }
   }
   // SVG Star Components
-  renderFullStar = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React62.createElement(
+  renderFullStar = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React63.createElement(
     import_react_native_svg10.Path,
     {
       d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
       fill: color
     }
   ));
-  renderHalfStar = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React62.createElement(
+  renderHalfStar = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React63.createElement(
     import_react_native_svg10.Path,
     {
       d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
@@ -14298,14 +14404,14 @@ var FeedbackTemplate = class extends BaseView_default {
       stroke: color,
       strokeWidth: "2"
     }
-  ), /* @__PURE__ */ React62.createElement(
+  ), /* @__PURE__ */ React63.createElement(
     import_react_native_svg10.Path,
     {
       d: "M12 2v15.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
       fill: color
     }
   ));
-  renderEmptyStar = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React62.createElement(
+  renderEmptyStar = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: size, height: size, viewBox: "0 0 24 24" }, /* @__PURE__ */ React63.createElement(
     import_react_native_svg10.Path,
     {
       d: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
@@ -14315,9 +14421,9 @@ var FeedbackTemplate = class extends BaseView_default {
     }
   ));
   // SVG Emoji Components  
-  renderSadFace = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: size, color } }, "\u{1F61E}");
-  renderNeutralFace = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: size, color } }, "\u{1F610}");
-  renderHappyFace = (size, color) => /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: size, color } }, "\u{1F60A}");
+  renderSadFace = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: size, color } }, "\u{1F61E}");
+  renderNeutralFace = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: size, color } }, "\u{1F610}");
+  renderHappyFace = (size, color) => /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: size, color } }, "\u{1F60A}");
   renderFeedbackView = (viewType) => {
     switch (viewType) {
       case FeedbackTypes.star:
@@ -14326,32 +14432,34 @@ var FeedbackTemplate = class extends BaseView_default {
         return this.renderEmojiViewFeedback();
       case FeedbackTypes.THUMBS_UP_DOWN:
         return this.renderThumbsUpDownFeedback();
+      case FeedbackTypes.NPS:
+        return this.renderNpsFeedback();
       default:
         return this.renderPendingFeedback(viewType);
     }
   };
   renderPendingFeedback = (viewType) => {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    return /* @__PURE__ */ React62.createElement(
-      import_react_native57.View,
+    return /* @__PURE__ */ React63.createElement(
+      import_react_native58.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles46.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
+        style: [styles47.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
       },
-      this.props.payload?.text && /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: styles46.title }, this.props.payload?.text),
-      /* @__PURE__ */ React62.createElement(import_react_native57.View, { style: { marginTop: 10, marginBottom: 10 } }, /* @__PURE__ */ React62.createElement(import_react_native57.View, null, /* @__PURE__ */ React62.createElement(import_react_native57.Text, null, 'The feedback template view type "' + viewType + '" is pending')))
+      this.props.payload?.text && /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: styles47.title }, this.props.payload?.text),
+      /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: { marginTop: 10, marginBottom: 10 } }, /* @__PURE__ */ React63.createElement(import_react_native58.View, null, /* @__PURE__ */ React63.createElement(import_react_native58.Text, null, 'The feedback template view type "' + viewType + '" is pending')))
     );
   };
   renderEmojiViewFeedback = () => {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    return /* @__PURE__ */ React62.createElement(
-      import_react_native57.View,
+    return /* @__PURE__ */ React63.createElement(
+      import_react_native58.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles46.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
+        style: [styles47.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
       },
-      /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: styles46.title }, this.props.payload?.text),
-      /* @__PURE__ */ React62.createElement(import_react_native57.View, { style: { marginTop: 10, marginBottom: 10 } }, /* @__PURE__ */ React62.createElement(
+      /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: styles47.title }, this.props.payload?.text),
+      /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: { marginTop: 10, marginBottom: 10 } }, /* @__PURE__ */ React63.createElement(
         CustomRatingBar,
         {
           initialRating: 0,
@@ -14360,17 +14468,17 @@ var FeedbackTemplate = class extends BaseView_default {
           itemBuilder: (index) => {
             switch (index) {
               case 0:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: 40 } }, "\u{1F621}");
+                return /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: 40 } }, "\u{1F621}");
               case 1:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: 40 } }, "\u{1F61E}");
+                return /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: 40 } }, "\u{1F61E}");
               case 2:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: 40 } }, "\u{1F610}");
+                return /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: 40 } }, "\u{1F610}");
               case 3:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: 40 } }, "\u{1F60A}");
+                return /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: 40 } }, "\u{1F60A}");
               case 4:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: { fontSize: 40 } }, "\u{1F60D}");
+                return /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { fontSize: 40 } }, "\u{1F60D}");
               default:
-                return /* @__PURE__ */ React62.createElement(import_react_native57.View, null);
+                return /* @__PURE__ */ React63.createElement(import_react_native58.View, null);
             }
           },
           onRatingUpdate: (value) => {
@@ -14402,14 +14510,14 @@ var FeedbackTemplate = class extends BaseView_default {
   renderStarViewFeedback = () => {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
     let paddingHorizontal = this.props.onBottomSheetClose ? normalize(35) : normalize(25);
-    return /* @__PURE__ */ React62.createElement(
-      import_react_native57.View,
+    return /* @__PURE__ */ React63.createElement(
+      import_react_native58.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles46.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
+        style: [styles47.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
       },
-      /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: styles46.title }, this.props.payload?.text),
-      /* @__PURE__ */ React62.createElement(import_react_native57.View, { style: [styles46.rating_container, { paddingHorizontal }] }, /* @__PURE__ */ React62.createElement(
+      /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: styles47.title }, this.props.payload?.text),
+      /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: [styles47.rating_container, { paddingHorizontal }] }, /* @__PURE__ */ React63.createElement(
         CustomRatingBar,
         {
           initialRating: 0,
@@ -14450,18 +14558,18 @@ var FeedbackTemplate = class extends BaseView_default {
   };
   renderThumbsUpDownFeedback = () => {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    return /* @__PURE__ */ React62.createElement(
-      import_react_native57.View,
+    return /* @__PURE__ */ React63.createElement(
+      import_react_native58.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles46.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
+        style: [styles47.container, { width: width4, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color_default.black }]
       },
-      /* @__PURE__ */ React62.createElement(import_react_native57.Text, { style: [styles46.title1, {}] }, this.props.payload?.text),
-      /* @__PURE__ */ React62.createElement(import_react_native57.View, { style: styles46.thumb_main }, this.props.payload?.thumpsUpDownArrays.map(
+      /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: [styles47.title1, {}] }, this.props.payload?.text),
+      /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: styles47.thumb_main }, this.props.payload?.thumpsUpDownArrays.map(
         (item, index) => {
           const isLiked = this.state.selectedThumbIndex === index;
-          return /* @__PURE__ */ React62.createElement(
-            import_react_native57.TouchableOpacity,
+          return /* @__PURE__ */ React63.createElement(
+            import_react_native58.TouchableOpacity,
             {
               onPress: () => {
                 this.setState({ selectedThumbIndex: index });
@@ -14479,17 +14587,17 @@ var FeedbackTemplate = class extends BaseView_default {
                   this.props.onBottomSheetClose();
                 }
               },
-              style: styles46.thumb_item_main
+              style: styles47.thumb_item_main
             },
-            /* @__PURE__ */ React62.createElement(
-              import_react_native57.View,
+            /* @__PURE__ */ React63.createElement(
+              import_react_native58.View,
               {
                 style: [
-                  styles46.thumb_item,
+                  styles47.thumb_item,
                   { backgroundColor: isLiked ? ThumbsUpDown[index % 2].color : ThumbsUpDown[index % 2].bg }
                 ]
               },
-              /* @__PURE__ */ React62.createElement(
+              /* @__PURE__ */ React63.createElement(
                 SvgIcon,
                 {
                   name: ThumbsUpDown[index % 2].icon,
@@ -14498,11 +14606,11 @@ var FeedbackTemplate = class extends BaseView_default {
                   color: isLiked ? "#ffffff" : ThumbsUpDown[index % 2].color
                 }
               ),
-              /* @__PURE__ */ React62.createElement(
-                import_react_native57.Text,
+              /* @__PURE__ */ React63.createElement(
+                import_react_native58.Text,
                 {
                   style: [
-                    styles46.thumb_text,
+                    styles47.thumb_text,
                     { color: isLiked ? "#ffffff" : ThumbsUpDown[index % 2].color }
                   ]
                 },
@@ -14514,12 +14622,191 @@ var FeedbackTemplate = class extends BaseView_default {
       ))
     );
   };
+  // Marks the NPS view answered and persists it on the payload so it stays disabled on re-mount.
+  markNpsAnswered = (extra = {}) => {
+    this.setState({ isNpsAnswered: true, ...extra });
+    if (this.props.payload) {
+      this.props.payload.isNpsAnswered = true;
+      if (extra.isSkipClicked) {
+        this.props.payload.isSkipClicked = true;
+      }
+      if (typeof extra.selectedNpsIndex === "number") {
+        this.props.payload.selectedNpsIndex = extra.selectedNpsIndex;
+      }
+    }
+  };
+  onNpsNumberPress = (item, index) => {
+    if (this.state.isNpsAnswered || this.isViewDisable()) {
+      return;
+    }
+    this.markNpsAnswered({ selectedNpsIndex: index });
+    this.props.onListItemClick?.(this.props.payload?.template_type, {
+      title: item?.value + "",
+      type: "postback"
+    });
+    if (this.props.onBottomSheetClose) {
+      this.props.onBottomSheetClose();
+    }
+  };
+  onNpsSkipPress = (skipText) => {
+    if (this.state.isNpsAnswered || this.isViewDisable()) {
+      return;
+    }
+    this.markNpsAnswered({ isSkipClicked: true });
+    sendSurveySkip(this.props.onListItemClick, skipText);
+  };
+  // Dashed line with a chevron at each end: ‹- - - - ›
+  renderNpsArrow = () => /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: styles47.nps_arrow }, /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: 8, height: 12, viewBox: "0 0 8 12" }, /* @__PURE__ */ React63.createElement(
+    import_react_native_svg10.Polyline,
+    {
+      points: "7,1 2,6 7,11",
+      fill: "none",
+      stroke: NPS_ARROW_COLOR,
+      strokeWidth: 2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }
+  )), /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: styles47.nps_arrow_line }, /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: "100%", height: 12 }, /* @__PURE__ */ React63.createElement(
+    import_react_native_svg10.Line,
+    {
+      x1: "0",
+      y1: "6",
+      x2: "100%",
+      y2: "6",
+      stroke: NPS_ARROW_COLOR,
+      strokeWidth: 2,
+      strokeDasharray: "4,4"
+    }
+  ))), /* @__PURE__ */ React63.createElement(import_react_native_svg10.default, { width: 8, height: 12, viewBox: "0 0 8 12" }, /* @__PURE__ */ React63.createElement(
+    import_react_native_svg10.Polyline,
+    {
+      points: "1,1 6,6 1,11",
+      fill: "none",
+      stroke: NPS_ARROW_COLOR,
+      strokeWidth: 2,
+      strokeLinecap: "round",
+      strokeLinejoin: "round"
+    }
+  )));
+  renderNpsFeedback = () => {
+    const payload = this.props.payload || {};
+    const theme = this.props?.theme;
+    const bubbleTheme = getBubbleTheme(theme);
+    const fontFamily = theme?.v3?.body?.font?.family || "Inter";
+    const numbers = Array.isArray(payload?.numbersArrays) ? payload.numbersArrays : [];
+    const labelNps = payload?.labelNps;
+    const skipText = typeof payload?.skipBtn_text === "string" ? payload.skipBtn_text.trim() : "";
+    const isLocked = this.state.isNpsAnswered || this.isViewDisable();
+    return /* @__PURE__ */ React63.createElement(import_react_native58.View, null, /* @__PURE__ */ React63.createElement(SurveyBubble, { theme, isDisabled: isLocked }, !!payload?.text && /* @__PURE__ */ React63.createElement(
+      import_react_native58.Text,
+      {
+        style: [
+          styles47.nps_text,
+          { color: bubbleTheme.BUBBLE_LEFT_TEXT_COLOR, fontFamily }
+        ]
+      },
+      payload.text
+    ), /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: styles47.nps_numbers_row }, numbers.map((item, index) => {
+      const itemColor = item?.color || bubbleTheme.BUBBLE_LEFT_TEXT_COLOR;
+      const isSelected = this.state.selectedNpsIndex === index;
+      const boxBg = isSelected ? itemColor : isLocked ? SURVEY_DISABLED_BG_COLOR : "#ffffff";
+      const textColor = isSelected ? "#ffffff" : isLocked ? SURVEY_DISABLED_TEXT_COLOR : itemColor;
+      return /* @__PURE__ */ React63.createElement(
+        import_react_native58.TouchableOpacity,
+        {
+          key: `nps-${item?.numberId ?? index}`,
+          activeOpacity: 0.7,
+          disabled: isLocked,
+          accessibilityRole: "button",
+          accessibilityLabel: item?.value + "",
+          accessibilityState: { disabled: isLocked, selected: isSelected },
+          onPress: () => this.onNpsNumberPress(item, index),
+          style: [styles47.nps_number_box, { backgroundColor: boxBg }]
+        },
+        /* @__PURE__ */ React63.createElement(
+          import_react_native58.Text,
+          {
+            style: [
+              styles47.nps_number_text,
+              { color: textColor, fontFamily }
+            ]
+          },
+          item?.value
+        )
+      );
+    })), labelNps?.enable === true && /* @__PURE__ */ React63.createElement(import_react_native58.View, { style: styles47.nps_label_row }, /* @__PURE__ */ React63.createElement(
+      import_react_native58.Text,
+      {
+        style: [styles47.nps_label_text, { color: NPS_NEGATIVE_COLOR, fontFamily }]
+      },
+      labelNps?.negative
+    ), this.renderNpsArrow(), /* @__PURE__ */ React63.createElement(
+      import_react_native58.Text,
+      {
+        style: [styles47.nps_label_text, { color: NPS_POSITIVE_COLOR, fontFamily }]
+      },
+      labelNps?.positive
+    ))), !!skipText && /* @__PURE__ */ React63.createElement(
+      SurveySkipButton_default,
+      {
+        text: skipText,
+        theme,
+        isDisabled: isLocked,
+        onPress: () => this.onNpsSkipPress(skipText)
+      }
+    ));
+  };
   render() {
     let viewType = this.props.payload?.view;
-    return /* @__PURE__ */ React62.createElement(import_react_native57.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, this.renderFeedbackView(viewType));
+    return /* @__PURE__ */ React63.createElement(import_react_native58.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, this.renderFeedbackView(viewType));
   }
 };
-var styles46 = import_react_native57.StyleSheet.create({
+var styles47 = import_react_native58.StyleSheet.create({
+  nps_text: {
+    fontStyle: "normal",
+    fontSize: 14,
+    fontWeight: "400",
+    lineHeight: 20,
+    marginBottom: 12
+  },
+  nps_numbers_row: {
+    flexDirection: "row",
+    marginBottom: 8,
+    gap: 8
+  },
+  nps_number_box: {
+    flex: 1,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  nps_number_text: {
+    fontStyle: "normal",
+    fontSize: 16,
+    fontWeight: "700",
+    lineHeight: 30
+  },
+  nps_label_row: {
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  nps_label_text: {
+    fontStyle: "normal",
+    fontSize: 13,
+    fontWeight: "600",
+    lineHeight: 32
+  },
+  nps_arrow: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    height: 12,
+    marginHorizontal: 8
+  },
+  nps_arrow_line: {
+    flex: 1,
+    height: 12
+  },
   thumb_text: {
     fontSize: normalize(12),
     marginLeft: 2,
@@ -14568,17 +14855,80 @@ var styles46 = import_react_native57.StyleSheet.create({
     marginBottom: 10,
     padding: 10,
     borderRadius: 6,
-    borderWidth: import_react_native57.StyleSheet.hairlineWidth
+    borderWidth: import_react_native58.StyleSheet.hairlineWidth
     // borderColor removed - will be applied dynamically
+  }
+});
+
+// bot-sdk/templates/FeedbackSurveyTemplate.tsx
+init_cjs_shims();
+var React64 = __toESM(require("react"));
+var import_react_native59 = require("react-native");
+var FeedbackSurveyTemplate = class extends BaseView_default {
+  constructor(props) {
+    super(props);
+    this.state = {
+      isSkipClicked: props?.payload?.isSkipClicked === true
+    };
+  }
+  onSkipPress = (skipText) => {
+    if (this.state.isSkipClicked || this.isViewDisable()) {
+      return;
+    }
+    this.setState({ isSkipClicked: true });
+    if (this.props.payload) {
+      this.props.payload.isSkipClicked = true;
+    }
+    sendSurveySkip(this.props.onListItemClick, skipText);
+  };
+  render() {
+    const payload = this.props.payload;
+    if (!payload) {
+      return null;
+    }
+    const text = typeof payload?.text === "string" ? payload.text.trim() : "";
+    const skipText = typeof payload?.skipBtn_text === "string" ? payload.skipBtn_text.trim() : "";
+    const theme = this.props?.theme;
+    const bubbleTheme = getBubbleTheme(theme);
+    const isDisabled = this.state.isSkipClicked || this.isViewDisable();
+    return /* @__PURE__ */ React64.createElement(import_react_native59.View, null, !!text && /* @__PURE__ */ React64.createElement(SurveyBubble, { theme, isDisabled }, /* @__PURE__ */ React64.createElement(
+      import_react_native59.Text,
+      {
+        style: [
+          styles48.text,
+          {
+            color: bubbleTheme.BUBBLE_LEFT_TEXT_COLOR,
+            fontFamily: theme?.v3?.body?.font?.family || "Inter"
+          }
+        ]
+      },
+      text
+    )), !!skipText && /* @__PURE__ */ React64.createElement(
+      SurveySkipButton_default,
+      {
+        text: skipText,
+        theme: this.props.theme,
+        isDisabled,
+        onPress: () => this.onSkipPress(skipText)
+      }
+    ));
+  }
+};
+var styles48 = import_react_native59.StyleSheet.create({
+  text: {
+    fontStyle: "normal",
+    fontSize: 14,
+    fontWeight: "400",
+    lineHeight: 20
   }
 });
 
 // bot-sdk/templates/FormTemplate.tsx
 init_cjs_shims();
-var React63 = __toESM(require("react"));
-var import_react_native58 = require("react-native");
+var React65 = __toESM(require("react"));
+var import_react_native60 = require("react-native");
 init_Color();
-var windowWidth18 = import_react_native58.Dimensions.get("window").width;
+var windowWidth18 = import_react_native60.Dimensions.get("window").width;
 var FormTemplate = class extends BaseView_default {
   constructor(props) {
     super(props);
@@ -14588,13 +14938,13 @@ var FormTemplate = class extends BaseView_default {
   }
   renderFormFields = (formFields) => {
     if (!formFields || formFields?.length === 0) {
-      return /* @__PURE__ */ React63.createElement(React63.Fragment, null);
+      return /* @__PURE__ */ React65.createElement(React65.Fragment, null);
     }
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    const Wrapper = this.state.inputText ? import_react_native58.TouchableOpacity : import_react_native58.View;
-    return /* @__PURE__ */ React63.createElement(import_react_native58.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, formFields.map((form) => {
-      return /* @__PURE__ */ React63.createElement(import_react_native58.View, null, /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: styles47.lable }, form?.label), /* @__PURE__ */ React63.createElement(
-        import_react_native58.TextInput,
+    const Wrapper = this.state.inputText ? import_react_native60.TouchableOpacity : import_react_native60.View;
+    return /* @__PURE__ */ React65.createElement(import_react_native60.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, formFields.map((form) => {
+      return /* @__PURE__ */ React65.createElement(import_react_native60.View, null, /* @__PURE__ */ React65.createElement(import_react_native60.Text, { style: styles49.lable }, form?.label), /* @__PURE__ */ React65.createElement(
+        import_react_native60.TextInput,
         {
           editable: !this.isViewDisable(),
           maxLength: 50,
@@ -14602,7 +14952,7 @@ var FormTemplate = class extends BaseView_default {
           textContentType: form?.type === "text" ? "none" : "password",
           secureTextEntry: form?.type !== "text",
           autoCorrect: false,
-          style: [styles47.input, {}],
+          style: [styles49.input, {}],
           placeholder: form?.placeholder,
           placeholderTextColor: "#e4e5eb",
           autoCapitalize: "none",
@@ -14618,7 +14968,7 @@ var FormTemplate = class extends BaseView_default {
             }
           }
         }
-      ), form?.fieldButton && /* @__PURE__ */ React63.createElement(
+      ), form?.fieldButton && /* @__PURE__ */ React65.createElement(
         Wrapper,
         {
           onPress: () => {
@@ -14643,30 +14993,30 @@ var FormTemplate = class extends BaseView_default {
             );
           },
           style: [
-            styles47.button,
+            styles49.button,
             {
               backgroundColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR || Color_default.button_blue
             }
           ]
         },
-        /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: { color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR || Color_default.white } }, form?.fieldButton?.title)
+        /* @__PURE__ */ React65.createElement(import_react_native60.Text, { style: { color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR || Color_default.white } }, form?.fieldButton?.title)
       ));
     }));
   };
   render() {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    return this.props?.payload?.formFields ? /* @__PURE__ */ React63.createElement(
-      import_react_native58.View,
+    return this.props?.payload?.formFields ? /* @__PURE__ */ React65.createElement(
+      import_react_native60.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles47.container, { backgroundColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || "#e4e5eb" }]
+        style: [styles49.container, { backgroundColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || "#e4e5eb" }]
       },
-      /* @__PURE__ */ React63.createElement(import_react_native58.Text, { style: styles47.heading }, this.props?.payload?.heading),
+      /* @__PURE__ */ React65.createElement(import_react_native60.Text, { style: styles49.heading }, this.props?.payload?.heading),
       this.renderFormFields(this.props?.payload?.formFields)
-    ) : /* @__PURE__ */ React63.createElement(React63.Fragment, null);
+    ) : /* @__PURE__ */ React65.createElement(React65.Fragment, null);
   }
 };
-var styles47 = import_react_native58.StyleSheet.create({
+var styles49 = import_react_native60.StyleSheet.create({
   button: {
     marginHorizontal: 10,
     marginBottom: 15,
@@ -14713,8 +15063,8 @@ var styles47 = import_react_native58.StyleSheet.create({
 
 // bot-sdk/templates/ClockTemplate.tsx
 init_cjs_shims();
-var React64 = __toESM(require("react"));
-var import_react_native59 = require("react-native");
+var React66 = __toESM(require("react"));
+var import_react_native61 = require("react-native");
 init_Color();
 init_helpers();
 var ClockTemplate = class extends BaseView_default {
@@ -14770,7 +15120,7 @@ var ClockTemplate = class extends BaseView_default {
   };
   render() {
     const btheme = getButtonTheme(this.props?.theme);
-    return /* @__PURE__ */ React64.createElement(import_react_native59.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, this.props.payload && /* @__PURE__ */ React64.createElement(import_react_native59.View, null, this.props.payload?.title && /* @__PURE__ */ React64.createElement(
+    return /* @__PURE__ */ React66.createElement(import_react_native61.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, this.props.payload && /* @__PURE__ */ React66.createElement(import_react_native61.View, null, this.props.payload?.title && /* @__PURE__ */ React66.createElement(
       BotText,
       {
         text: this.props.payload?.title?.trim(),
@@ -14778,12 +15128,12 @@ var ClockTemplate = class extends BaseView_default {
         isLastMsz: !this.isViewDisable(),
         theme: this.props.theme
       }
-    ), this.state.isClickCancel && /* @__PURE__ */ React64.createElement(import_react_native59.View, null, /* @__PURE__ */ React64.createElement(
-      import_react_native59.TouchableOpacity,
+    ), this.state.isClickCancel && /* @__PURE__ */ React66.createElement(import_react_native61.View, null, /* @__PURE__ */ React66.createElement(
+      import_react_native61.TouchableOpacity,
       {
         disabled: this.isViewDisable(),
         style: [
-          styles48.btn_main,
+          styles50.btn_main,
           this.isViewDisable() && {
             backgroundColor: btheme?.INACTIVE_BG_COLOR
           }
@@ -14794,8 +15144,8 @@ var ClockTemplate = class extends BaseView_default {
           });
         }
       },
-      /* @__PURE__ */ React64.createElement(
-        import_react_native59.Text,
+      /* @__PURE__ */ React66.createElement(
+        import_react_native61.Text,
         {
           style: [
             { padding: 8 },
@@ -14807,7 +15157,7 @@ var ClockTemplate = class extends BaseView_default {
         },
         "Open clock"
       )
-    )), /* @__PURE__ */ React64.createElement(
+    )), /* @__PURE__ */ React66.createElement(
       CustomDateTimePickerModal_default,
       {
         isVisible: this.state.isShowTime,
@@ -14820,7 +15170,7 @@ var ClockTemplate = class extends BaseView_default {
     )));
   }
 };
-var styles48 = import_react_native59.StyleSheet.create({
+var styles50 = import_react_native61.StyleSheet.create({
   btn_main: {
     backgroundColor: Color_default.button_blue,
     width: normalize(100),
@@ -14831,15 +15181,15 @@ var styles48 = import_react_native59.StyleSheet.create({
 
 // bot-sdk/templates/ListWidgetTemplate.tsx
 init_cjs_shims();
-var React66 = __toESM(require("react"));
-var import_react_native61 = require("react-native");
+var React68 = __toESM(require("react"));
+var import_react_native63 = require("react-native");
 init_helpers();
 init_Color();
 
 // bot-sdk/components/ListWidgetButtonsView.tsx
 init_cjs_shims();
 var import_react27 = __toESM(require("react"));
-var import_react_native60 = require("react-native");
+var import_react_native62 = require("react-native");
 init_RenderImage();
 init_helpers();
 var ListWidgetButtonsView = class extends import_react27.default.Component {
@@ -14866,16 +15216,16 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
       ];
     }
     return /* @__PURE__ */ import_react27.default.createElement(
-      import_react_native60.View,
+      import_react_native62.View,
       {
         style: [
           { marginBottom: 5 },
-          bStyle !== "fitToWidth" && styles49.btn_main2
+          bStyle !== "fitToWidth" && styles51.btn_main2
         ]
       },
       dButtons.map((btn, index) => {
         return /* @__PURE__ */ import_react27.default.createElement(
-          import_react_native60.View,
+          import_react_native62.View,
           {
             style: [bStyle !== "fitToWidth" && { marginEnd: 10 }],
             key: index + "_" + index
@@ -14888,9 +15238,9 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
   renderMoreButton = (buttons, index) => {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
     return /* @__PURE__ */ import_react27.default.createElement(import_react27.default.Fragment, null, /* @__PURE__ */ import_react27.default.createElement(
-      import_react_native60.TouchableOpacity,
+      import_react_native62.TouchableOpacity,
       {
-        style: [styles49.popover_main],
+        style: [styles51.popover_main],
         onPress: () => {
           this.setState({
             showBtnPopover: true
@@ -14898,10 +15248,10 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
         }
       },
       /* @__PURE__ */ import_react27.default.createElement(
-        import_react_native60.Text,
+        import_react_native62.Text,
         {
           style: [
-            styles49.more_text,
+            styles51.more_text,
             {
               color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR,
               fontFamily: this.props.theme?.v3?.body?.font?.family || "Inter"
@@ -14911,7 +15261,7 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
         "...More"
       )
     ), /* @__PURE__ */ import_react27.default.createElement(
-      import_react_native60.Modal,
+      import_react_native62.Modal,
       {
         visible: this.state.showBtnPopover,
         transparent: true,
@@ -14922,9 +15272,9 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
         }
       },
       /* @__PURE__ */ import_react27.default.createElement(
-        import_react_native60.TouchableOpacity,
+        import_react_native62.TouchableOpacity,
         {
-          style: styles49.modalBackdrop,
+          style: styles51.modalBackdrop,
           onPress: () => {
             this.setState({
               showBtnPopover: false
@@ -14932,8 +15282,8 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
           },
           activeOpacity: 1
         },
-        /* @__PURE__ */ import_react27.default.createElement(import_react_native60.View, { style: styles49.modalContent }, buttons.map((btn, index2) => {
-          return /* @__PURE__ */ import_react27.default.createElement(import_react_native60.View, { style: {}, key: index2 + "_" + index2 }, this.renderButtonView(btn, () => {
+        /* @__PURE__ */ import_react27.default.createElement(import_react_native62.View, { style: styles51.modalContent }, buttons.map((btn, index2) => {
+          return /* @__PURE__ */ import_react27.default.createElement(import_react_native62.View, { style: {}, key: index2 + "_" + index2 }, this.renderButtonView(btn, () => {
             this.setState({
               showBtnPopover: false
             });
@@ -14948,7 +15298,7 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
     }
     const bubbleTheme = getBubbleTheme(this.props?.theme);
     return /* @__PURE__ */ import_react27.default.createElement(
-      import_react_native60.TouchableOpacity,
+      import_react_native62.TouchableOpacity,
       {
         onPress: () => {
           onBtnPress?.();
@@ -14959,9 +15309,9 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
             );
           }
         },
-        style: styles49.btn_sub
+        style: styles51.btn_sub
       },
-      /* @__PURE__ */ import_react27.default.createElement(import_react_native60.View, { style: styles49.btn_sub2 }, /* @__PURE__ */ import_react27.default.createElement(import_react_native60.View, { style: { marginRight: 5 } }, /* @__PURE__ */ import_react27.default.createElement(
+      /* @__PURE__ */ import_react27.default.createElement(import_react_native62.View, { style: styles51.btn_sub2 }, /* @__PURE__ */ import_react27.default.createElement(import_react_native62.View, { style: { marginRight: 5 } }, /* @__PURE__ */ import_react27.default.createElement(
         RenderImage_default,
         {
           image: btn?.image?.image_src,
@@ -14969,10 +15319,10 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
           height: 15
         }
       )), /* @__PURE__ */ import_react27.default.createElement(
-        import_react_native60.Text,
+        import_react_native62.Text,
         {
           style: [
-            styles49.btn_title,
+            styles51.btn_title,
             {
               color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR,
               fontFamily: this.props.theme?.v3?.body?.font?.family || "Inter"
@@ -14987,7 +15337,7 @@ var ListWidgetButtonsView = class extends import_react27.default.Component {
     return this.renderButtonsView(this.props.buttonsLayout, this.props.buttons);
   }
 };
-var styles49 = import_react_native60.StyleSheet.create({
+var styles51 = import_react_native62.StyleSheet.create({
   btn_title: {
     color: "#4741fa",
     fontSize: normalize(13)
@@ -15077,7 +15427,7 @@ var styles49 = import_react_native60.StyleSheet.create({
 
 // bot-sdk/templates/ListWidgetTemplate.tsx
 init_assets();
-var windowWidth19 = import_react_native61.Dimensions.get("window").width;
+var windowWidth19 = import_react_native63.Dimensions.get("window").width;
 var ValueTypes = {
   BUTTON: "button",
   MENU: "menu",
@@ -15100,16 +15450,16 @@ var ListWidgetTemplate = class extends BaseView_default {
   }
   renderValueTypeComponent = (value, index, buttonsLayout) => {
     if (!value || !value?.type) {
-      return /* @__PURE__ */ React66.createElement(React66.Fragment, null);
+      return /* @__PURE__ */ React68.createElement(React68.Fragment, null);
     }
     const type = value?.type;
     switch (type) {
       case ValueTypes.BUTTON:
-        return /* @__PURE__ */ React66.createElement(import_react_native61.View, null, /* @__PURE__ */ React66.createElement(import_react_native61.TouchableOpacity, { style: styles50.values_btn_main }, /* @__PURE__ */ React66.createElement(
-          import_react_native61.Text,
+        return /* @__PURE__ */ React68.createElement(import_react_native63.View, null, /* @__PURE__ */ React68.createElement(import_react_native63.TouchableOpacity, { style: styles52.values_btn_main }, /* @__PURE__ */ React68.createElement(
+          import_react_native63.Text,
           {
             style: [
-              styles50.values_btn_title,
+              styles52.values_btn_title,
               {
                 fontFamily: this.props.theme?.v3?.body?.font?.family || "Inter"
               }
@@ -15126,7 +15476,7 @@ var ListWidgetTemplate = class extends BaseView_default {
             }
           };
         }
-        return /* @__PURE__ */ React66.createElement(
+        return /* @__PURE__ */ React68.createElement(
           LazyPopover_default,
           {
             key: index + " " + index,
@@ -15137,17 +15487,17 @@ var ListWidgetTemplate = class extends BaseView_default {
               });
             },
             isVisible: this.state.showPopover,
-            from: /* @__PURE__ */ React66.createElement(
-              import_react_native61.TouchableOpacity,
+            from: /* @__PURE__ */ React68.createElement(
+              import_react_native63.TouchableOpacity,
               {
-                style: styles50.popover_main,
+                style: styles52.popover_main,
                 onPress: () => {
                   this.setState({
                     showPopover: true
                   });
                 }
               },
-              /* @__PURE__ */ React66.createElement(
+              /* @__PURE__ */ React68.createElement(
                 SvgIcon,
                 {
                   name: "ThreeDots",
@@ -15157,7 +15507,7 @@ var ListWidgetTemplate = class extends BaseView_default {
               )
             )
           },
-          /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { margin: 10 } }, /* @__PURE__ */ React66.createElement(
+          /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { margin: 10 } }, /* @__PURE__ */ React68.createElement(
             ListWidgetButtonsView,
             {
               buttonsLayout,
@@ -15169,8 +15519,8 @@ var ListWidgetTemplate = class extends BaseView_default {
           ))
         );
       case ValueTypes.TEXT:
-        return /* @__PURE__ */ React66.createElement(import_react_native61.View, null, /* @__PURE__ */ React66.createElement(
-          import_react_native61.Text,
+        return /* @__PURE__ */ React68.createElement(import_react_native63.View, null, /* @__PURE__ */ React68.createElement(
+          import_react_native63.Text,
           {
             style: {
               color: Color_default.text_color,
@@ -15181,11 +15531,11 @@ var ListWidgetTemplate = class extends BaseView_default {
           value?.title || value?.text
         ));
       case ValueTypes.URL:
-        return /* @__PURE__ */ React66.createElement(import_react_native61.View, null, /* @__PURE__ */ React66.createElement(import_react_native61.TouchableOpacity, { style: styles50.url_main }, /* @__PURE__ */ React66.createElement(
-          import_react_native61.Text,
+        return /* @__PURE__ */ React68.createElement(import_react_native63.View, null, /* @__PURE__ */ React68.createElement(import_react_native63.TouchableOpacity, { style: styles52.url_main }, /* @__PURE__ */ React68.createElement(
+          import_react_native63.Text,
           {
             style: [
-              styles50.url_text,
+              styles52.url_text,
               {
                 fontFamily: this.props.theme?.v3?.body?.font?.family || "Inter"
               }
@@ -15194,33 +15544,33 @@ var ListWidgetTemplate = class extends BaseView_default {
           value?.title || value?.text
         )));
       case ValueTypes.IMAGE:
-        return /* @__PURE__ */ React66.createElement(import_react_native61.View, null, /* @__PURE__ */ React66.createElement(
-          import_react_native61.Image,
+        return /* @__PURE__ */ React68.createElement(import_react_native63.View, null, /* @__PURE__ */ React68.createElement(
+          import_react_native63.Image,
           {
             source: { uri: value?.image?.image_src },
-            style: styles50.value_image,
+            style: styles52.value_image,
             onError: this.handleImageError
           }
         ));
     }
-    return /* @__PURE__ */ React66.createElement(React66.Fragment, null);
+    return /* @__PURE__ */ React68.createElement(React68.Fragment, null);
   };
   handleImageError = () => {
   };
   renderDetailsView = (details) => {
     if (!details || details?.length === 0) {
-      return /* @__PURE__ */ React66.createElement(React66.Fragment, null);
+      return /* @__PURE__ */ React68.createElement(React68.Fragment, null);
     }
-    return /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { marginTop: 5, marginBottom: 5 } }, details?.map((item, _index) => {
-      return /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { flexDirection: "row", marginBottom: 10 } }, /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { marginRight: 5 } }, /* @__PURE__ */ React66.createElement(
-        import_react_native61.Image,
+    return /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { marginTop: 5, marginBottom: 5 } }, details?.map((item, _index) => {
+      return /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { flexDirection: "row", marginBottom: 10 } }, /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { marginRight: 5 } }, /* @__PURE__ */ React68.createElement(
+        import_react_native63.Image,
         {
           source: { uri: item?.image?.image_src },
-          style: styles50.value_image,
+          style: styles52.value_image,
           onError: this.handleImageError
         }
-      )), /* @__PURE__ */ React66.createElement(
-        import_react_native61.Text,
+      )), /* @__PURE__ */ React68.createElement(
+        import_react_native63.Text,
         {
           style: {
             color: this.btheme?.ACTIVE_TXT_COLOR,
@@ -15235,35 +15585,35 @@ var ListWidgetTemplate = class extends BaseView_default {
   };
   renderElements = (elements) => {
     if (!elements || elements?.length === 0) {
-      return /* @__PURE__ */ React66.createElement(React66.Fragment, null);
+      return /* @__PURE__ */ React68.createElement(React68.Fragment, null);
     }
-    return /* @__PURE__ */ React66.createElement(import_react_native61.View, null, elements?.map((item, index) => {
-      return /* @__PURE__ */ React66.createElement(import_react_native61.View, { key: index + "__" }, /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: styles50.ele_main }), /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { flexDirection: "row" } }, item?.image?.image_src && /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { marginRight: 10 } }, /* @__PURE__ */ React66.createElement(
-        import_react_native61.ImageBackground,
+    return /* @__PURE__ */ React68.createElement(import_react_native63.View, null, elements?.map((item, index) => {
+      return /* @__PURE__ */ React68.createElement(import_react_native63.View, { key: index + "__" }, /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: styles52.ele_main }), /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { flexDirection: "row" } }, item?.image?.image_src && /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { marginRight: 10 } }, /* @__PURE__ */ React68.createElement(
+        import_react_native63.ImageBackground,
         {
-          style: styles50.image_view,
+          style: styles52.image_view,
           source: this.placeholderImage
         },
-        /* @__PURE__ */ React66.createElement(
-          import_react_native61.Image,
+        /* @__PURE__ */ React68.createElement(
+          import_react_native63.Image,
           {
             source: { uri: item?.image?.image_src },
-            style: styles50.image,
+            style: styles52.image,
             onError: this.handleImageError
           }
         )
-      )), /* @__PURE__ */ React66.createElement(
-        import_react_native61.View,
+      )), /* @__PURE__ */ React68.createElement(
+        import_react_native63.View,
         {
           style: [
-            styles50.title_main,
+            styles52.title_main,
             item?.value?.layout?.align && {
               alignItems: item?.value?.layout?.align
             }
           ]
         },
-        /* @__PURE__ */ React66.createElement(
-          import_react_native61.Text,
+        /* @__PURE__ */ React68.createElement(
+          import_react_native63.Text,
           {
             style: [
               {
@@ -15275,8 +15625,8 @@ var ListWidgetTemplate = class extends BaseView_default {
           },
           item?.title
         ),
-        /* @__PURE__ */ React66.createElement(
-          import_react_native61.Text,
+        /* @__PURE__ */ React68.createElement(
+          import_react_native63.Text,
           {
             style: [
               {
@@ -15292,7 +15642,7 @@ var ListWidgetTemplate = class extends BaseView_default {
         item?.value,
         index,
         item?.buttonsLayout
-      )), this.renderDetailsView(item?.details), item?.buttons && /* @__PURE__ */ React66.createElement(
+      )), this.renderDetailsView(item?.details), item?.buttons && /* @__PURE__ */ React68.createElement(
         ListWidgetButtonsView,
         {
           buttonsLayout: item?.buttonsLayout,
@@ -15305,17 +15655,17 @@ var ListWidgetTemplate = class extends BaseView_default {
     }));
   };
   render() {
-    return /* @__PURE__ */ React66.createElement(
-      import_react_native61.View,
+    return /* @__PURE__ */ React68.createElement(
+      import_react_native63.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: styles50.mainContainer
+        style: styles52.mainContainer
       },
-      /* @__PURE__ */ React66.createElement(import_react_native61.View, { style: { marginBottom: 5 } }, this.props.payload?.title && /* @__PURE__ */ React66.createElement(
-        import_react_native61.Text,
+      /* @__PURE__ */ React68.createElement(import_react_native63.View, { style: { marginBottom: 5 } }, this.props.payload?.title && /* @__PURE__ */ React68.createElement(
+        import_react_native63.Text,
         {
           style: [
-            styles50.main_title,
+            styles52.main_title,
             {
               color: this.btheme?.ACTIVE_TXT_COLOR,
               fontFamily: this.props.theme?.v3?.body?.font?.family || "Inter"
@@ -15323,8 +15673,8 @@ var ListWidgetTemplate = class extends BaseView_default {
           ]
         },
         this.props.payload?.title
-      ), this.props.payload?.description && /* @__PURE__ */ React66.createElement(
-        import_react_native61.Text,
+      ), this.props.payload?.description && /* @__PURE__ */ React68.createElement(
+        import_react_native63.Text,
         {
           style: [
             {
@@ -15340,7 +15690,7 @@ var ListWidgetTemplate = class extends BaseView_default {
     );
   }
 };
-var styles50 = import_react_native61.StyleSheet.create({
+var styles52 = import_react_native63.StyleSheet.create({
   main_title: {
     fontSize: normalize(17),
     fontWeight: "bold",
@@ -15423,7 +15773,7 @@ var styles50 = import_react_native61.StyleSheet.create({
     backgroundColor: "transparent",
     width: windowWidth19 / 4 * 3.2,
     borderRadius: 10,
-    borderWidth: import_react_native61.StyleSheet.hairlineWidth,
+    borderWidth: import_react_native63.StyleSheet.hairlineWidth,
     padding: 10,
     borderColor: TEMPLATE_STYLE_VALUES.BORDER_COLOR
   }
@@ -15432,12 +15782,12 @@ var styles50 = import_react_native61.StyleSheet.create({
 // bot-sdk/templates/AudioTemplate.tsx
 init_cjs_shims();
 var import_react29 = __toESM(require("react"));
-var import_react_native63 = require("react-native");
+var import_react_native65 = require("react-native");
 
 // bot-sdk/components/AudioPlayer.tsx
 init_cjs_shims();
 var import_react28 = __toESM(require("react"));
-var import_react_native62 = require("react-native");
+var import_react_native64 = require("react-native");
 var import_react_native_fs = __toESM(require("react-native-fs"));
 init_helpers();
 var import_react_native_toast_message = __toESM(require("react-native-toast-message"));
@@ -15591,7 +15941,7 @@ var AudioPlayer = ({ audioUrl }) => {
         isVisible: showMenu,
         onRequestClose: () => setShowMenu(false),
         backgroundStyle: { backgroundColor: "rgba(0,0,0,0.1)" },
-        from: /* @__PURE__ */ import_react28.default.createElement(import_react_native62.TouchableOpacity, { onPress: () => setShowMenu(true) }, /* @__PURE__ */ import_react28.default.createElement(
+        from: /* @__PURE__ */ import_react28.default.createElement(import_react_native64.TouchableOpacity, { onPress: () => setShowMenu(true) }, /* @__PURE__ */ import_react28.default.createElement(
           SvgIcon,
           {
             name: "ThreeDots",
@@ -15599,7 +15949,7 @@ var AudioPlayer = ({ audioUrl }) => {
             height: normalize(18)
           }
         )),
-        fallbackComponent: () => /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(import_react_native62.TouchableOpacity, { onPress: () => setShowMenu(true) }, /* @__PURE__ */ import_react28.default.createElement(
+        fallbackComponent: () => /* @__PURE__ */ import_react28.default.createElement(import_react28.default.Fragment, null, /* @__PURE__ */ import_react28.default.createElement(import_react_native64.TouchableOpacity, { onPress: () => setShowMenu(true) }, /* @__PURE__ */ import_react28.default.createElement(
           SvgIcon,
           {
             name: "ThreeDots",
@@ -15607,7 +15957,7 @@ var AudioPlayer = ({ audioUrl }) => {
             height: normalize(18)
           }
         )), showMenu && /* @__PURE__ */ import_react28.default.createElement(
-          import_react_native62.Modal,
+          import_react_native64.Modal,
           {
             visible: showMenu,
             transparent: true,
@@ -15615,56 +15965,56 @@ var AudioPlayer = ({ audioUrl }) => {
             animationType: "fade"
           },
           /* @__PURE__ */ import_react28.default.createElement(
-            import_react_native62.TouchableOpacity,
+            import_react_native64.TouchableOpacity,
             {
-              style: styles51.modalBackdrop,
+              style: styles53.modalBackdrop,
               onPress: () => setShowMenu(false),
               activeOpacity: 1
             },
-            /* @__PURE__ */ import_react28.default.createElement(import_react_native62.View, { style: styles51.menuContainer }, /* @__PURE__ */ import_react28.default.createElement(
-              import_react_native62.TouchableOpacity,
+            /* @__PURE__ */ import_react28.default.createElement(import_react_native64.View, { style: styles53.menuContainer }, /* @__PURE__ */ import_react28.default.createElement(
+              import_react_native64.TouchableOpacity,
               {
-                style: styles51.menuItem,
+                style: styles53.menuItem,
                 onPress: () => {
                   setShowMenu(false);
                   downloadFile();
                 }
               },
-              /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: styles51.menuItemText }, "Download")
+              /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: styles53.menuItemText }, "Download")
             ))
           )
         ))
       },
       /* @__PURE__ */ import_react28.default.createElement(
-        import_react_native62.TouchableOpacity,
+        import_react_native64.TouchableOpacity,
         {
-          style: styles51.menuItem,
+          style: styles53.menuItem,
           onPress: () => {
             setShowMenu(false);
             downloadFile();
           }
         },
-        /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: styles51.menuItemText }, "Download")
+        /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: styles53.menuItemText }, "Download")
       )
     );
   };
   if (soundLoading) {
-    return /* @__PURE__ */ import_react28.default.createElement(import_react_native62.View, { style: styles51.loadingContainer }, /* @__PURE__ */ import_react28.default.createElement(import_react_native62.ActivityIndicator, { size: "small", color: "#4ECDC4" }), /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: styles51.loadingText }, "Loading audio..."));
+    return /* @__PURE__ */ import_react28.default.createElement(import_react_native64.View, { style: styles53.loadingContainer }, /* @__PURE__ */ import_react28.default.createElement(import_react_native64.ActivityIndicator, { size: "small", color: "#4ECDC4" }), /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: styles53.loadingText }, "Loading audio..."));
   }
   if (loadError) {
-    return /* @__PURE__ */ import_react28.default.createElement(import_react_native62.View, { style: styles51.errorContainer }, /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: styles51.errorText }, "Audio unavailable"), /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: styles51.errorSubText }, loadError));
+    return /* @__PURE__ */ import_react28.default.createElement(import_react_native64.View, { style: styles53.errorContainer }, /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: styles53.errorText }, "Audio unavailable"), /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: styles53.errorSubText }, loadError));
   }
-  return /* @__PURE__ */ import_react28.default.createElement(import_react_native62.View, { style: { flex: 1, padding: 4 } }, /* @__PURE__ */ import_react28.default.createElement(import_react_native62.View, { style: styles51.container }, /* @__PURE__ */ import_react28.default.createElement(
-    import_react_native62.TouchableOpacity,
+  return /* @__PURE__ */ import_react28.default.createElement(import_react_native64.View, { style: { flex: 1, padding: 4 } }, /* @__PURE__ */ import_react28.default.createElement(import_react_native64.View, { style: styles53.container }, /* @__PURE__ */ import_react28.default.createElement(
+    import_react_native64.TouchableOpacity,
     {
       onPress: togglePlayPause,
       disabled: !soundReady || soundLoading,
       style: [
-        styles51.playButton,
-        (!soundReady || soundLoading) && styles51.playButtonDisabled
+        styles53.playButton,
+        (!soundReady || soundLoading) && styles53.playButtonDisabled
       ]
     },
-    soundLoading ? /* @__PURE__ */ import_react28.default.createElement(import_react_native62.ActivityIndicator, { size: "small", color: "#4ECDC4" }) : /* @__PURE__ */ import_react28.default.createElement(
+    soundLoading ? /* @__PURE__ */ import_react28.default.createElement(import_react_native64.ActivityIndicator, { size: "small", color: "#4ECDC4" }) : /* @__PURE__ */ import_react28.default.createElement(
       SvgIcon,
       {
         name: isPlaying ? "Pause" : "Play",
@@ -15673,10 +16023,10 @@ var AudioPlayer = ({ audioUrl }) => {
         color: soundReady ? void 0 : "#CCCCCC"
       }
     )
-  ), /* @__PURE__ */ import_react28.default.createElement(import_react_native62.Text, { style: [styles51.timeText, !soundReady && styles51.textDisabled] }, formatTime(position), "/", formatTime(duration)), /* @__PURE__ */ import_react28.default.createElement(
+  ), /* @__PURE__ */ import_react28.default.createElement(import_react_native64.Text, { style: [styles53.timeText, !soundReady && styles53.textDisabled] }, formatTime(position), "/", formatTime(duration)), /* @__PURE__ */ import_react28.default.createElement(
     LazySlider,
     {
-      style: styles51.slider,
+      style: styles53.slider,
       minimumValue: 0,
       maximumValue: duration,
       value: position,
@@ -15687,7 +16037,7 @@ var AudioPlayer = ({ audioUrl }) => {
     }
   ), renderPopoverMenu()));
 };
-var styles51 = import_react_native62.StyleSheet.create({
+var styles53 = import_react_native64.StyleSheet.create({
   container: {
     padding: 16,
     backgroundColor: "#fff",
@@ -15773,7 +16123,7 @@ var styles51 = import_react_native62.StyleSheet.create({
 var AudioPlayer_default = AudioPlayer;
 
 // bot-sdk/templates/AudioTemplate.tsx
-var windowWidth20 = import_react_native63.Dimensions.get("window").width;
+var windowWidth20 = import_react_native65.Dimensions.get("window").width;
 var AudioTemplate = class extends BaseView_default {
   intervalId;
   constructor(props) {
@@ -15784,7 +16134,7 @@ var AudioTemplate = class extends BaseView_default {
     const url = this.props.payload?.audioUrl;
     const bubbleTheme = getBubbleTheme(this.props.theme);
     const isDisable = this.isViewDisable();
-    return /* @__PURE__ */ import_react29.default.createElement(import_react_native63.View, { pointerEvents: isDisable ? "none" : "auto" }, this.props.payload?.text && /* @__PURE__ */ import_react29.default.createElement(import_react_native63.View, { style: { marginBottom: 10 } }, /* @__PURE__ */ import_react29.default.createElement(
+    return /* @__PURE__ */ import_react29.default.createElement(import_react_native65.View, { pointerEvents: isDisable ? "none" : "auto" }, this.props.payload?.text && /* @__PURE__ */ import_react29.default.createElement(import_react_native65.View, { style: { marginBottom: 10 } }, /* @__PURE__ */ import_react29.default.createElement(
       BotText,
       {
         text: this.props.payload?.text?.trim(),
@@ -15792,7 +16142,7 @@ var AudioTemplate = class extends BaseView_default {
         isLastMsz: !this.isViewDisable(),
         theme: this.props.theme
       }
-    )), url && /* @__PURE__ */ import_react29.default.createElement(import_react_native63.View, { style: [styles52.container] }, /* @__PURE__ */ import_react29.default.createElement(
+    )), url && /* @__PURE__ */ import_react29.default.createElement(import_react_native65.View, { style: [styles54.container] }, /* @__PURE__ */ import_react29.default.createElement(
       AudioPlayer_default,
       {
         audioUrl: url
@@ -15800,7 +16150,7 @@ var AudioTemplate = class extends BaseView_default {
     )));
   }
 };
-var styles52 = import_react_native63.StyleSheet.create({
+var styles54 = import_react_native65.StyleSheet.create({
   container: {
     flexDirection: "row",
     width: windowWidth20 * 0.8,
@@ -15816,12 +16166,12 @@ var styles52 = import_react_native63.StyleSheet.create({
 
 // bot-sdk/templates/VideoTemplate.tsx
 init_cjs_shims();
-var React69 = __toESM(require("react"));
+var React71 = __toESM(require("react"));
 var import_react30 = require("react");
-var import_react_native64 = require("react-native");
+var import_react_native66 = require("react-native");
 init_helpers();
 var import_react_native_video = __toESM(require("react-native-video"));
-var WIDTH7 = import_react_native64.Dimensions.get("window").width;
+var WIDTH7 = import_react_native66.Dimensions.get("window").width;
 var VideoTemplate = class extends BaseView_default {
   videoRef = (0, import_react30.createRef)();
   dur;
@@ -15848,12 +16198,12 @@ var VideoTemplate = class extends BaseView_default {
     this.setState({ currentTime: data.currentTime });
   };
   renderPlayerView = () => {
-    return /* @__PURE__ */ React69.createElement(import_react_native64.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, /* @__PURE__ */ React69.createElement(
+    return /* @__PURE__ */ React71.createElement(import_react_native66.View, { pointerEvents: this.isViewDisable() ? "none" : "auto" }, /* @__PURE__ */ React71.createElement(
       import_react_native_video.default,
       {
         ref: this.videoRef,
         source: { uri: this.state.url },
-        style: styles53.video,
+        style: styles55.video,
         controls: true,
         resizeMode: "contain",
         onLoad: this.onLoad,
@@ -15862,7 +16212,7 @@ var VideoTemplate = class extends BaseView_default {
     ));
   };
   render() {
-    return /* @__PURE__ */ React69.createElement(import_react_native64.View, null, this.props.payload && /* @__PURE__ */ React69.createElement(import_react_native64.View, null, this.props.payload?.text && /* @__PURE__ */ React69.createElement(
+    return /* @__PURE__ */ React71.createElement(import_react_native66.View, null, this.props.payload && /* @__PURE__ */ React71.createElement(import_react_native66.View, null, this.props.payload?.text && /* @__PURE__ */ React71.createElement(
       BotText,
       {
         text: this.props.payload?.text?.trim(),
@@ -15873,11 +16223,11 @@ var VideoTemplate = class extends BaseView_default {
     ), this.renderPlayerView()));
   }
 };
-var styles53 = import_react_native64.StyleSheet.create({
+var styles55 = import_react_native66.StyleSheet.create({
   video: {
     width: WIDTH7 / 4 * 3.2,
     height: normalize(200),
-    marginTop: import_react_native64.Platform.OS === "ios" ? 30 : 0,
+    marginTop: import_react_native66.Platform.OS === "ios" ? 30 : 0,
     backgroundColor: "black"
   },
   timeText: {
@@ -15890,14 +16240,14 @@ var styles53 = import_react_native64.StyleSheet.create({
 
 // bot-sdk/templates/Attachemnts.tsx
 init_cjs_shims();
-var React71 = __toESM(require("react"));
-var import_react_native65 = require("react-native");
+var React73 = __toESM(require("react"));
+var import_react_native67 = require("react-native");
 init_Color();
 init_helpers();
 
 // bot-sdk/utils/FileIcon.tsx
 init_cjs_shims();
-var React70 = __toESM(require("react"));
+var React72 = __toESM(require("react"));
 var import_FontAwesome62 = __toESM(require("react-native-vector-icons/FontAwesome6"));
 init_helpers();
 var iconMappings = {
@@ -15922,7 +16272,7 @@ var iconMappings = {
   default: "file"
   // Default icon for unknown file types
 };
-var FileIcon = class extends React70.Component {
+var FileIcon = class extends React72.Component {
   getColor = (fileType) => {
     switch (fileType) {
       case "txt":
@@ -15961,7 +16311,7 @@ var FileIcon = class extends React70.Component {
     let size = this.props.size || 45;
     const iconName = iconMappings[fileType] || iconMappings.default;
     const color = this.getColor(fileType);
-    return /* @__PURE__ */ React70.createElement(import_FontAwesome62.default, { name: iconName, size: normalize(size), color });
+    return /* @__PURE__ */ React72.createElement(import_FontAwesome62.default, { name: iconName, size: normalize(size), color });
   };
   render() {
     return this.renderIcon(this.props.fileType);
@@ -15969,7 +16319,7 @@ var FileIcon = class extends React70.Component {
 };
 
 // bot-sdk/templates/Attachemnts.tsx
-var windowWidth21 = import_react_native65.Dimensions.get("window").width;
+var windowWidth21 = import_react_native67.Dimensions.get("window").width;
 var FileViewer = null;
 var RNFS2 = null;
 var RNBlobUtil = null;
@@ -16045,11 +16395,11 @@ var Attachements = class extends BaseView_default {
   };
   getMediaView = (media, fileType) => {
     if (!fileType) {
-      return /* @__PURE__ */ React71.createElement(React71.Fragment, null);
+      return /* @__PURE__ */ React73.createElement(React73.Fragment, null);
     }
     if (imageFilesTypes.includes(fileType)) {
-      return /* @__PURE__ */ React71.createElement(
-        import_react_native65.TouchableOpacity,
+      return /* @__PURE__ */ React73.createElement(
+        import_react_native67.TouchableOpacity,
         {
           onPress: () => {
             this.openFile(media?.uri);
@@ -16065,7 +16415,7 @@ var Attachements = class extends BaseView_default {
       );
     }
     if (videoTypes2.includes(fileType)) {
-      return /* @__PURE__ */ React71.createElement(
+      return /* @__PURE__ */ React73.createElement(
         VideoTemplate,
         {
           payload: { videoUrl: media?.uri, isLastMessage: true },
@@ -16074,7 +16424,7 @@ var Attachements = class extends BaseView_default {
       );
     }
     if (audioTypes.includes(fileType)) {
-      return /* @__PURE__ */ React71.createElement(
+      return /* @__PURE__ */ React73.createElement(
         AudioTemplate,
         {
           payload: { audioUrl: media?.uri, isLastMessage: true },
@@ -16082,14 +16432,14 @@ var Attachements = class extends BaseView_default {
         }
       );
     }
-    return /* @__PURE__ */ React71.createElement(
-      import_react_native65.TouchableOpacity,
+    return /* @__PURE__ */ React73.createElement(
+      import_react_native67.TouchableOpacity,
       {
         onPress: () => {
           this.handleOpenFile(media?.uri, fileType);
         }
       },
-      /* @__PURE__ */ React71.createElement(FileIcon, { fileType, size: 45 })
+      /* @__PURE__ */ React73.createElement(FileIcon, { fileType, size: 45 })
     );
   };
   handleOpenFile = async (fileUri, fileType) => {
@@ -16099,7 +16449,7 @@ var Attachements = class extends BaseView_default {
     }
     try {
       let localFilePath;
-      if (import_react_native65.Platform.OS === "android" && fileUri.startsWith("content://")) {
+      if (import_react_native67.Platform.OS === "android" && fileUri.startsWith("content://")) {
         const blob = await this.nativeModules.RNBlobUtil.fs.readFile(fileUri, "base64");
         let temp = (/* @__PURE__ */ new Date()).getTime() + "_file.";
         const filePath = `${this.nativeModules.RNFS.DocumentDirectoryPath}/` + temp + fileType;
@@ -16141,29 +16491,29 @@ var Attachements = class extends BaseView_default {
       attachments = attachmentsList.map(
         (media, index) => {
           let fileType = this.getFileType(media?.fileName);
-          return /* @__PURE__ */ React71.createElement(
-            import_react_native65.View,
+          return /* @__PURE__ */ React73.createElement(
+            import_react_native67.View,
             {
               key: "att_" + index,
               style: [
-                styles54.main,
+                styles56.main,
                 { borderColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR }
               ]
             },
-            /* @__PURE__ */ React71.createElement(import_react_native65.View, { style: styles54.main1 }, this.getMediaView(media, fileType)),
-            /* @__PURE__ */ React71.createElement(
-              import_react_native65.View,
+            /* @__PURE__ */ React73.createElement(import_react_native67.View, { style: styles56.main1 }, this.getMediaView(media, fileType)),
+            /* @__PURE__ */ React73.createElement(
+              import_react_native67.View,
               {
                 style: [
-                  styles54.main2,
+                  styles56.main2,
                   { backgroundColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR }
                 ]
               },
-              /* @__PURE__ */ React71.createElement(
-                import_react_native65.Text,
+              /* @__PURE__ */ React73.createElement(
+                import_react_native67.Text,
                 {
                   style: [
-                    styles54.fileName,
+                    styles56.fileName,
                     {
                       color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR
                     }
@@ -16186,7 +16536,7 @@ var Attachements = class extends BaseView_default {
     if (text && typeof text === "string" && text.trim()) {
       const cleanText = text.split("\n")[0].trim();
       if (cleanText && cleanText !== "") {
-        return /* @__PURE__ */ React71.createElement(import_react_native65.View, { style: styles54.textContainer }, /* @__PURE__ */ React71.createElement(import_react_native65.Text, { style: styles54.messageText }, cleanText));
+        return /* @__PURE__ */ React73.createElement(import_react_native67.View, { style: styles56.textContainer }, /* @__PURE__ */ React73.createElement(import_react_native67.Text, { style: styles56.messageText }, cleanText));
       }
     }
     return null;
@@ -16195,14 +16545,14 @@ var Attachements = class extends BaseView_default {
     try {
       const textView = this.renderMessageText();
       const attachmentView = this.renderAttachment(this.props.payload);
-      return /* @__PURE__ */ React71.createElement(import_react_native65.View, null, textView, attachmentView);
+      return /* @__PURE__ */ React73.createElement(import_react_native67.View, null, textView, attachmentView);
     } catch (error) {
       console.error("\u274C Attachments render error:", error);
-      return /* @__PURE__ */ React71.createElement(import_react_native65.View, { style: styles54.errorContainer }, /* @__PURE__ */ React71.createElement(import_react_native65.Text, { style: styles54.errorText }, "Unable to load attachments"));
+      return /* @__PURE__ */ React73.createElement(import_react_native67.View, { style: styles56.errorContainer }, /* @__PURE__ */ React73.createElement(import_react_native67.Text, { style: styles56.errorText }, "Unable to load attachments"));
     }
   }
 };
-var styles54 = import_react_native65.StyleSheet.create({
+var styles56 = import_react_native67.StyleSheet.create({
   main1: { padding: 10 },
   main2: {
     width: "100%",
@@ -16220,14 +16570,14 @@ var styles54 = import_react_native65.StyleSheet.create({
   player: {
     width: windowWidth21 / 4 * 3.2,
     height: normalize(200),
-    marginTop: import_react_native65.Platform.OS === "ios" ? 30 : 0,
+    marginTop: import_react_native67.Platform.OS === "ios" ? 30 : 0,
     backgroundColor: "green"
   },
   main: {
     margin: 6,
     alignItems: "center",
     borderRadius: 3,
-    borderWidth: import_react_native65.StyleSheet.hairlineWidth,
+    borderWidth: import_react_native67.StyleSheet.hairlineWidth,
     borderColor: Color_default.black
   },
   item_container: {
@@ -16303,15 +16653,15 @@ var styles54 = import_react_native65.StyleSheet.create({
 
 // bot-sdk/templates/ArticleTemplate.tsx
 init_cjs_shims();
-var React73 = __toESM(require("react"));
-var import_react_native68 = require("react-native");
+var React75 = __toESM(require("react"));
+var import_react_native70 = require("react-native");
 init_helpers();
 init_Color();
 
 // bot-sdk/utils/Base64Converter.tsx
 init_cjs_shims();
 var import_react31 = __toESM(require("react"));
-var import_react_native66 = require("react-native");
+var import_react_native68 = require("react-native");
 var import_react_native_svg11 = require("react-native-svg");
 var import_react_native_fs2 = __toESM(require("react-native-fs"));
 function Base64Image({ base64String, width: width8 = 100, height = 100, style }) {
@@ -16322,10 +16672,10 @@ function Base64Image({ base64String, width: width8 = 100, height = 100, style })
   if (isSvg) {
     const onlyBase64 = base64String.split("base64,")[1];
     const svgXml = global.atob ? global.atob(onlyBase64) : decodeBase64(onlyBase64);
-    return /* @__PURE__ */ import_react31.default.createElement(import_react_native66.View, { style }, /* @__PURE__ */ import_react31.default.createElement(import_react_native_svg11.SvgXml, { xml: svgXml, width: width8, height }));
+    return /* @__PURE__ */ import_react31.default.createElement(import_react_native68.View, { style }, /* @__PURE__ */ import_react31.default.createElement(import_react_native_svg11.SvgXml, { xml: svgXml, width: width8, height }));
   }
   return /* @__PURE__ */ import_react31.default.createElement(
-    import_react_native66.Image,
+    import_react_native68.Image,
     {
       source: { uri: base64String },
       style: [{ width: width8, height, resizeMode: "contain" }, style]
@@ -16369,7 +16719,7 @@ var saveBase64File = async (base64Data, fileName) => {
 
 // bot-sdk/constants/Localization.tsx
 init_cjs_shims();
-var import_react_native67 = require("react-native");
+var import_react_native69 = require("react-native");
 var LOCALIZED_STRINGS = {
   en: {
     back_dialog_title: "Would you like to close the conversation or minimize?",
@@ -16443,7 +16793,7 @@ var Localization = class _Localization {
       console.warn("Localization: Intl API locale detection failed:", error);
     }
     try {
-      const deviceLocale = import_react_native67.Platform.select({
+      const deviceLocale = import_react_native69.Platform.select({
         ios: require("react-native").NativeModules.SettingsManager?.settings?.AppleLanguages?.[0],
         android: require("react-native").NativeModules.I18nManager?.localeIdentifier,
         default: null
@@ -16621,7 +16971,7 @@ var LocalizationManager = Localization.getInstance();
 
 // bot-sdk/templates/ArticleTemplate.tsx
 init_assets();
-var windowWidth22 = import_react_native68.Dimensions.get("window").width;
+var windowWidth22 = import_react_native70.Dimensions.get("window").width;
 var width5 = windowWidth22 * 0.8;
 var ArticleTemplate = class extends BaseView_default {
   constructor(props) {
@@ -16636,24 +16986,24 @@ var ArticleTemplate = class extends BaseView_default {
     } else {
       width5 = windowWidth22 * 0.8;
     }
-    return this.props.payload ? /* @__PURE__ */ React73.createElement(import_react_native68.View, { style: styles55.main_container }, this.renderElementsView(this.props.payload?.elements, this.props.payload?.displayLimit)) : /* @__PURE__ */ React73.createElement(React73.Fragment, null);
+    return this.props.payload ? /* @__PURE__ */ React75.createElement(import_react_native70.View, { style: styles57.main_container }, this.renderElementsView(this.props.payload?.elements, this.props.payload?.displayLimit)) : /* @__PURE__ */ React75.createElement(React75.Fragment, null);
   }
   renderElementsView = (list, displayLimit) => {
     if (!list || list.length === 0) {
-      return /* @__PURE__ */ React73.createElement(React73.Fragment, null);
+      return /* @__PURE__ */ React75.createElement(React75.Fragment, null);
     }
     const bubbleTheme = getBubbleTheme(this.props?.theme);
     let limit = !this.props.onBottomSheetClose && displayLimit > 0 ? displayLimit : list.length;
-    return /* @__PURE__ */ React73.createElement(
-      import_react_native68.View,
+    return /* @__PURE__ */ React75.createElement(
+      import_react_native70.View,
       {
         style: [{ width: width5 }]
       },
       list?.slice(0, limit).map((item, index) => {
         return this.getSingleElementView(item, index, limit);
       }),
-      list.length > limit ? /* @__PURE__ */ React73.createElement(
-        import_react_native68.TouchableOpacity,
+      list.length > limit ? /* @__PURE__ */ React75.createElement(
+        import_react_native70.TouchableOpacity,
         {
           style: { alignSelf: "flex-end" },
           onPress: () => {
@@ -16666,32 +17016,32 @@ var ArticleTemplate = class extends BaseView_default {
             }
           }
         },
-        /* @__PURE__ */ React73.createElement(import_react_native68.Text, { style: { fontSize: normalize(14), marginVertical: normalize(2), color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR } }, this.getLocalizedString("view_more"))
-      ) : /* @__PURE__ */ React73.createElement(React73.Fragment, null)
+        /* @__PURE__ */ React75.createElement(import_react_native70.Text, { style: { fontSize: normalize(14), marginVertical: normalize(2), color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR } }, this.getLocalizedString("view_more"))
+      ) : /* @__PURE__ */ React75.createElement(React75.Fragment, null)
     );
   };
   getSingleElementView = (item, index, _size = 0) => {
     if (!item) {
-      return /* @__PURE__ */ React73.createElement(React73.Fragment, null);
+      return /* @__PURE__ */ React75.createElement(React75.Fragment, null);
     }
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    return /* @__PURE__ */ React73.createElement(
-      import_react_native68.View,
+    return /* @__PURE__ */ React75.createElement(
+      import_react_native70.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles55.item_container, { borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR, marginBottom: index < _size - 1 ? normalize(5) : 0 }]
+        style: [styles57.item_container, { borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR, marginBottom: index < _size - 1 ? normalize(5) : 0 }]
       },
-      /* @__PURE__ */ React73.createElement(import_react_native68.View, { style: { flexDirection: "row", marginBottom: normalize(5) } }, item.icon.includes("base64,") ? /* @__PURE__ */ React73.createElement(Base64Image, { width: 14, height: 14, base64String: item.icon, style: { alignSelf: "center" } }) : /* @__PURE__ */ React73.createElement(
-        import_react_native68.Image,
+      /* @__PURE__ */ React75.createElement(import_react_native70.View, { style: { flexDirection: "row", marginBottom: normalize(5) } }, item.icon.includes("base64,") ? /* @__PURE__ */ React75.createElement(Base64Image, { width: 14, height: 14, base64String: item.icon, style: { alignSelf: "center" } }) : /* @__PURE__ */ React75.createElement(
+        import_react_native70.Image,
         {
           source: { uri: item.icon },
           style: { width: 14, height: 14, alignSelf: "center" },
           resizeMode: "contain"
         }
-      ), /* @__PURE__ */ React73.createElement(import_react_native68.Text, { numberOfLines: 1, style: { marginStart: 5, flexShrink: 1, fontWeight: "bold", fontSize: normalize(14) } }, item.title)),
-      /* @__PURE__ */ React73.createElement(import_react_native68.Text, { numberOfLines: !this.props.onBottomSheetClose ? 3 : void 0, style: { flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5) } }, item.description),
-      /* @__PURE__ */ React73.createElement(import_react_native68.View, { style: { flexDirection: "row" } }, /* @__PURE__ */ React73.createElement(import_react_native68.Text, { style: { flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5) } }, item.createdOn + "\n" + item.updatedOn), item.button.title ? /* @__PURE__ */ React73.createElement(import_react_native68.View, { style: { flex: 1, justifyContent: "flex-end", alignSelf: "center", flexDirection: "row" } }, /* @__PURE__ */ React73.createElement(
-        import_react_native68.TouchableOpacity,
+      ), /* @__PURE__ */ React75.createElement(import_react_native70.Text, { numberOfLines: 1, style: { marginStart: 5, flexShrink: 1, fontWeight: "bold", fontSize: normalize(14) } }, item.title)),
+      /* @__PURE__ */ React75.createElement(import_react_native70.Text, { numberOfLines: !this.props.onBottomSheetClose ? 3 : void 0, style: { flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5) } }, item.description),
+      /* @__PURE__ */ React75.createElement(import_react_native70.View, { style: { flexDirection: "row" } }, /* @__PURE__ */ React75.createElement(import_react_native70.Text, { style: { flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5) } }, item.createdOn + "\n" + item.updatedOn), item.button.title ? /* @__PURE__ */ React75.createElement(import_react_native70.View, { style: { flex: 1, justifyContent: "flex-end", alignSelf: "center", flexDirection: "row" } }, /* @__PURE__ */ React75.createElement(
+        import_react_native70.TouchableOpacity,
         {
           style: { alignSelf: "center", flexDirection: "row", paddingVertical: normalize(5) },
           onPress: () => {
@@ -16704,13 +17054,13 @@ var ArticleTemplate = class extends BaseView_default {
             }
           }
         },
-        /* @__PURE__ */ React73.createElement(import_react_native68.Image, { style: { tintColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR, width: 10, height: 10, alignSelf: "center" }, source: images.article }),
-        /* @__PURE__ */ React73.createElement(import_react_native68.Text, { style: { flexShrink: 1, fontSize: 12, color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR, marginStart: normalize(3) } }, item.button.title)
-      )) : /* @__PURE__ */ React73.createElement(React73.Fragment, null))
+        /* @__PURE__ */ React75.createElement(import_react_native70.Image, { style: { tintColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR, width: 10, height: 10, alignSelf: "center" }, source: images.article }),
+        /* @__PURE__ */ React75.createElement(import_react_native70.Text, { style: { flexShrink: 1, fontSize: 12, color: bubbleTheme.BUBBLE_RIGHT_BG_COLOR, marginStart: normalize(3) } }, item.button.title)
+      )) : /* @__PURE__ */ React75.createElement(React75.Fragment, null))
     );
   };
 };
-var styles55 = import_react_native68.StyleSheet.create({
+var styles57 = import_react_native70.StyleSheet.create({
   main_container: {
     flexDirection: "column"
   },
@@ -16732,12 +17082,12 @@ var styles55 = import_react_native68.StyleSheet.create({
 
 // bot-sdk/templates/AnswerTemplate.tsx
 init_cjs_shims();
-var React74 = __toESM(require("react"));
-var import_react_native69 = require("react-native");
+var React76 = __toESM(require("react"));
+var import_react_native71 = require("react-native");
 init_helpers();
 init_Color();
 init_assets();
-var windowWidth23 = import_react_native69.Dimensions.get("window").width;
+var windowWidth23 = import_react_native71.Dimensions.get("window").width;
 var width6 = windowWidth23 * 0.8;
 var AnswerTemplate = class extends BaseView_default {
   constructor(props) {
@@ -16747,11 +17097,11 @@ var AnswerTemplate = class extends BaseView_default {
     return LocalizationManager.getLocalizedString(key);
   };
   render() {
-    return this.props.payload ? /* @__PURE__ */ React74.createElement(import_react_native69.View, null, this.renderAnswersView(this.props.payload)) : /* @__PURE__ */ React74.createElement(React74.Fragment, null);
+    return this.props.payload ? /* @__PURE__ */ React76.createElement(import_react_native71.View, null, this.renderAnswersView(this.props.payload)) : /* @__PURE__ */ React76.createElement(React76.Fragment, null);
   }
   renderAnswersView = (payload) => {
     if (!payload) {
-      return /* @__PURE__ */ React74.createElement(React74.Fragment, null);
+      return /* @__PURE__ */ React76.createElement(React76.Fragment, null);
     }
     let sourceLinks = /* @__PURE__ */ new Map();
     if (payload.answer_payload?.center_panel?.data) {
@@ -16764,19 +17114,19 @@ var AnswerTemplate = class extends BaseView_default {
         });
       });
     }
-    return /* @__PURE__ */ React74.createElement(import_react_native69.View, { style: styles56.main_container }, /* @__PURE__ */ React74.createElement(import_react_native69.Text, { style: styles56.title }, payload.answer), [...sourceLinks.entries()].map(([key, value], index) => {
-      return /* @__PURE__ */ React74.createElement(import_react_native69.TouchableOpacity, { key: index, style: styles56.item_container, onPress: () => {
+    return /* @__PURE__ */ React76.createElement(import_react_native71.View, { style: styles58.main_container }, /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: styles58.title }, payload.answer), [...sourceLinks.entries()].map(([key, value], index) => {
+      return /* @__PURE__ */ React76.createElement(import_react_native71.TouchableOpacity, { key: index, style: styles58.item_container, onPress: () => {
         if (value) {
           handleExternalLinkPress(value, {
             title: key,
             source: "answer_template"
           });
         }
-      } }, /* @__PURE__ */ React74.createElement(import_react_native69.Text, { style: styles56.source_item }, index + 1 + ". " + key));
-    }), " : ", /* @__PURE__ */ React74.createElement(React74.Fragment, null), /* @__PURE__ */ React74.createElement(import_react_native69.View, { style: { flexDirection: "row", marginTop: 4 } }, /* @__PURE__ */ React74.createElement(import_react_native69.Image, { style: styles56.image_container1 }), /* @__PURE__ */ React74.createElement(import_react_native69.Image, { style: styles56.image_container2, source: images.ic_automation_ai }), /* @__PURE__ */ React74.createElement(import_react_native69.Text, { style: { color: "#6938EF", fontSize: normalize(10), alignSelf: "center", marginStart: 4 } }, this.getLocalizedString("answered_by_ai"))));
+      } }, /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: styles58.source_item }, index + 1 + ". " + key));
+    }), " : ", /* @__PURE__ */ React76.createElement(React76.Fragment, null), /* @__PURE__ */ React76.createElement(import_react_native71.View, { style: { flexDirection: "row", marginTop: 4 } }, /* @__PURE__ */ React76.createElement(import_react_native71.Image, { style: styles58.image_container1 }), /* @__PURE__ */ React76.createElement(import_react_native71.Image, { style: styles58.image_container2, source: images.ic_automation_ai }), /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: { color: "#6938EF", fontSize: normalize(10), alignSelf: "center", marginStart: 4 } }, this.getLocalizedString("answered_by_ai"))));
   };
 };
-var styles56 = import_react_native69.StyleSheet.create({
+var styles58 = import_react_native71.StyleSheet.create({
   main_container: {
     width: width6,
     flexDirection: "column",
@@ -16824,14 +17174,14 @@ var styles56 = import_react_native69.StyleSheet.create({
 
 // bot-sdk/templates/OTPTemplate.tsx
 init_cjs_shims();
-var React76 = __toESM(require("react"));
-var import_react_native71 = require("react-native");
+var React78 = __toESM(require("react"));
+var import_react_native73 = require("react-native");
 init_Color();
 
 // bot-sdk/templates/PinInputGroup.tsx
 init_cjs_shims();
 var import_react32 = __toESM(require("react"));
-var import_react_native70 = require("react-native");
+var import_react_native72 = require("react-native");
 init_helpers();
 function PinInputGroup({
   pinLength,
@@ -16854,13 +17204,13 @@ function PinInputGroup({
       inputsRef.current[index - 1]?.focus();
     }
   };
-  return /* @__PURE__ */ import_react32.default.createElement(import_react_native70.View, { style: styles57.container }, Array.from({ length: pinLength }).map((_, index) => /* @__PURE__ */ import_react32.default.createElement(
-    import_react_native70.TextInput,
+  return /* @__PURE__ */ import_react32.default.createElement(import_react_native72.View, { style: styles59.container }, Array.from({ length: pinLength }).map((_, index) => /* @__PURE__ */ import_react32.default.createElement(
+    import_react_native72.TextInput,
     {
       key: index,
       ref: (ref) => inputsRef.current[index] = ref,
       style: [
-        styles57.input,
+        styles59.input,
         {
           borderColor: focusedIndex === index ? themeColors.active : themeColors.inactive
         }
@@ -16877,7 +17227,7 @@ function PinInputGroup({
     }
   )));
 }
-var styles57 = import_react_native70.StyleSheet.create({
+var styles59 = import_react_native72.StyleSheet.create({
   container: {
     flexDirection: "row",
     padding: 5
@@ -16898,7 +17248,7 @@ var styles57 = import_react_native70.StyleSheet.create({
 init_helpers();
 init_PlatformCheck();
 init_assets();
-var windowWidth24 = import_react_native71.Dimensions.get("window").width;
+var windowWidth24 = import_react_native73.Dimensions.get("window").width;
 var width7 = windowWidth24 * 0.8;
 var OTPTemplate = class extends BaseView_default {
   inputsRef = [];
@@ -16918,7 +17268,7 @@ var OTPTemplate = class extends BaseView_default {
   };
   render() {
     const bubbleTheme = getBubbleTheme(this.props?.theme);
-    const Wrapper = this.state.inputText ? import_react_native71.TouchableOpacity : import_react_native71.View;
+    const Wrapper = this.state.inputText ? import_react_native73.TouchableOpacity : import_react_native73.View;
     let payload = this.props.payload;
     let borderColor = this.props.onBottomSheetClose ? Color_default.transparent : bubbleTheme.BUBBLE_LEFT_BG_COLOR;
     let padding = this.props.onBottomSheetClose ? 0 : 10;
@@ -16926,22 +17276,22 @@ var OTPTemplate = class extends BaseView_default {
       active: bubbleTheme?.BUBBLE_RIGHT_BG_COLOR || "blue",
       inactive: bubbleTheme?.BUBBLE_LEFT_BG_COLOR || "gray"
     };
-    return payload ? /* @__PURE__ */ React76.createElement(React76.Fragment, null, /* @__PURE__ */ React76.createElement(
-      import_react_native71.View,
+    return payload ? /* @__PURE__ */ React78.createElement(React78.Fragment, null, /* @__PURE__ */ React78.createElement(
+      import_react_native73.View,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: [styles58.main_Container, { width: width7, padding, borderColor }]
+        style: [styles60.main_Container, { width: width7, padding, borderColor }]
       },
-      /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: [styles58.label, { fontSize: 16, fontWeight: "bold" }] }, payload.title),
-      /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: [styles58.label, { fontSize: 14, marginTop: 5 }] }, payload.description),
-      /* @__PURE__ */ React76.createElement(import_react_native71.View, { style: [styles58.mobileNo_Circle_Container, { backgroundColor: "transparent", flexDirection: "row", marginBottom: 10 }] }, /* @__PURE__ */ React76.createElement(import_react_native71.View, { style: [styles58.circle_Container, { backgroundColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR }] }), /* @__PURE__ */ React76.createElement(
-        import_react_native71.Image,
+      /* @__PURE__ */ React78.createElement(import_react_native73.Text, { style: [styles60.label, { fontSize: 16, fontWeight: "bold" }] }, payload.title),
+      /* @__PURE__ */ React78.createElement(import_react_native73.Text, { style: [styles60.label, { fontSize: 14, marginTop: 5 }] }, payload.description),
+      /* @__PURE__ */ React78.createElement(import_react_native73.View, { style: [styles60.mobileNo_Circle_Container, { backgroundColor: "transparent", flexDirection: "row", marginBottom: 10 }] }, /* @__PURE__ */ React78.createElement(import_react_native73.View, { style: [styles60.circle_Container, { backgroundColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR }] }), /* @__PURE__ */ React78.createElement(
+        import_react_native73.Image,
         {
           source: placeholder.mobile,
-          style: [styles58.image, { position: "absolute", marginStart: 8, marginTop: 8 }]
+          style: [styles60.image, { position: "absolute", marginStart: 8, marginTop: 8 }]
         }
-      ), /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: [styles58.label, { fontSize: 14, alignSelf: "center", marginStart: 5 }] }, payload.mobileNumber)),
-      /* @__PURE__ */ React76.createElement(
+      ), /* @__PURE__ */ React78.createElement(import_react_native73.Text, { style: [styles60.label, { fontSize: 14, alignSelf: "center", marginStart: 5 }] }, payload.mobileNumber)),
+      /* @__PURE__ */ React78.createElement(
         PinInputGroup,
         {
           pinLength: payload.pinLength,
@@ -16950,8 +17300,8 @@ var OTPTemplate = class extends BaseView_default {
           themeColors
         }
       ),
-      /* @__PURE__ */ React76.createElement(import_react_native71.View, { style: [styles58.otpBtns_Container, { flexDirection: "row", marginTop: 0 }] }, /* @__PURE__ */ React76.createElement(import_react_native71.Text, { style: { fontSize: 15, marginEnd: 4 } }, this.getLocalizedString("did_not_get_code")), /* @__PURE__ */ React76.createElement(
-        import_react_native71.Text,
+      /* @__PURE__ */ React78.createElement(import_react_native73.View, { style: [styles60.otpBtns_Container, { flexDirection: "row", marginTop: 0 }] }, /* @__PURE__ */ React78.createElement(import_react_native73.Text, { style: { fontSize: 15, marginEnd: 4 } }, this.getLocalizedString("did_not_get_code")), /* @__PURE__ */ React78.createElement(
+        import_react_native73.Text,
         {
           style: {
             fontSize: 15,
@@ -16973,13 +17323,13 @@ var OTPTemplate = class extends BaseView_default {
         },
         payload.otpButtons[1].title
       )),
-      /* @__PURE__ */ React76.createElement(
-        import_react_native71.TouchableOpacity,
+      /* @__PURE__ */ React78.createElement(
+        import_react_native73.TouchableOpacity,
         {
           onPress: () => {
             const pin1 = this.state.otpValues.join("");
             if ((pin1.length || 0) == payload.pinLength) {
-              import_react_native71.Keyboard.dismiss();
+              import_react_native73.Keyboard.dismiss();
               if (this.props.onListItemClick) {
                 this.props.onListItemClick(payload.template_type, {
                   title: "*".repeat(pin1.length),
@@ -16993,12 +17343,12 @@ var OTPTemplate = class extends BaseView_default {
             }
           },
           style: [
-            styles58.button,
+            styles60.button,
             { backgroundColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR || Color_default.button_blue, marginBottom: isIOS ? 10 : 0 }
           ]
         },
-        /* @__PURE__ */ React76.createElement(
-          import_react_native71.Text,
+        /* @__PURE__ */ React78.createElement(
+          import_react_native73.Text,
           {
             style: {
               color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR || Color_default.white,
@@ -17012,7 +17362,7 @@ var OTPTemplate = class extends BaseView_default {
     )) : null;
   }
 };
-var styles58 = import_react_native71.StyleSheet.create({
+var styles60 = import_react_native73.StyleSheet.create({
   main_Container: {
     marginTop: 0,
     marginEnd: 10,
@@ -17074,10 +17424,10 @@ var styles58 = import_react_native71.StyleSheet.create({
 
 // bot-sdk/templates/ResetPinTemplate.tsx
 init_cjs_shims();
-var React77 = __toESM(require("react"));
-var import_react_native72 = require("react-native");
+var React79 = __toESM(require("react"));
+var import_react_native74 = require("react-native");
 init_Color();
-var windowWidth25 = import_react_native72.Dimensions.get("window").width;
+var windowWidth25 = import_react_native74.Dimensions.get("window").width;
 var window = windowWidth25 * 0.8;
 var ResetPinTemplate = class extends BaseView_default {
   constructor(props) {
@@ -17102,7 +17452,7 @@ var ResetPinTemplate = class extends BaseView_default {
       inactive: bubbleTheme?.BUBBLE_LEFT_BG_COLOR || "gray"
     };
     let borderColor = this.props.onBottomSheetClose ? Color_default.transparent : bubbleTheme?.BUBBLE_LEFT_BG_COLOR;
-    return /* @__PURE__ */ React77.createElement(import_react_native72.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles59.main_Container, { width: window, borderColor }] }, /* @__PURE__ */ React77.createElement(import_react_native72.Text, { style: [styles59.label, { fontSize: 16, fontWeight: "bold" }] }, payload.title), /* @__PURE__ */ React77.createElement(import_react_native72.Text, { style: [styles59.label, { fontSize: 14, marginTop: 10, marginLeft: 5 }] }, payload.enterPinTitle), /* @__PURE__ */ React77.createElement(
+    return /* @__PURE__ */ React79.createElement(import_react_native74.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles61.main_Container, { width: window, borderColor }] }, /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: [styles61.label, { fontSize: 16, fontWeight: "bold" }] }, payload.title), /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: [styles61.label, { fontSize: 14, marginTop: 10, marginLeft: 5 }] }, payload.enterPinTitle), /* @__PURE__ */ React79.createElement(
       PinInputGroup,
       {
         pinLength: payload.pinLength,
@@ -17110,7 +17460,7 @@ var ResetPinTemplate = class extends BaseView_default {
         onChange: (v) => this.setState({ otpValues1: v }),
         themeColors
       }
-    ), /* @__PURE__ */ React77.createElement(import_react_native72.Text, { style: [styles59.label, { fontSize: 14, marginTop: 10, marginLeft: 5 }] }, payload.reEnterPinTitle), /* @__PURE__ */ React77.createElement(
+    ), /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: [styles61.label, { fontSize: 14, marginTop: 10, marginLeft: 5 }] }, payload.reEnterPinTitle), /* @__PURE__ */ React79.createElement(
       PinInputGroup,
       {
         pinLength: payload.pinLength,
@@ -17118,15 +17468,15 @@ var ResetPinTemplate = class extends BaseView_default {
         onChange: (v) => this.setState({ otpValues2: v }),
         themeColors
       }
-    ), !this.state.isPinMatch && /* @__PURE__ */ React77.createElement(import_react_native72.Text, { style: [styles59.label, { fontSize: 14, alignSelf: "center", marginBottom: 10, fontWeight: "bold" }] }, payload.warningMessage), /* @__PURE__ */ React77.createElement(
-      import_react_native72.TouchableOpacity,
+    ), !this.state.isPinMatch && /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: [styles61.label, { fontSize: 14, alignSelf: "center", marginBottom: 10, fontWeight: "bold" }] }, payload.warningMessage), /* @__PURE__ */ React79.createElement(
+      import_react_native74.TouchableOpacity,
       {
         onPress: () => {
           const pin1 = this.state.otpValues1.join("");
           const pin2 = this.state.otpValues2.join("");
           this.setState({ isPinMatch: pin1 === pin2 && pin1.length === payload.pinLength });
           if (pin1 === pin2 && pin1.length === payload.pinLength) {
-            import_react_native72.Keyboard.dismiss();
+            import_react_native74.Keyboard.dismiss();
             if (this.props.onListItemClick) {
               this.props.onListItemClick(payload.template_type, {
                 title: "*".repeat(pin1.length),
@@ -17139,9 +17489,9 @@ var ResetPinTemplate = class extends BaseView_default {
             }
           }
         },
-        style: [styles59.button, { backgroundColor: themeColors.active }]
+        style: [styles61.button, { backgroundColor: themeColors.active }]
       },
-      /* @__PURE__ */ React77.createElement(import_react_native72.Text, { style: {
+      /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: {
         color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR || "white",
         fontSize: 15,
         fontWeight: "500"
@@ -17149,7 +17499,7 @@ var ResetPinTemplate = class extends BaseView_default {
     ));
   }
 };
-var styles59 = import_react_native72.StyleSheet.create({
+var styles61 = import_react_native74.StyleSheet.create({
   main_Container: {
     marginTop: 0,
     marginEnd: 10,
@@ -17195,13 +17545,13 @@ var styles59 = import_react_native72.StyleSheet.create({
 
 // bot-sdk/templates/LinkTemplate.tsx
 init_cjs_shims();
-var React78 = __toESM(require("react"));
-var import_react_native73 = require("react-native");
+var React80 = __toESM(require("react"));
+var import_react_native75 = require("react-native");
 init_Color();
 var import_react_native_toast_message2 = __toESM(require("react-native-toast-message"));
 var import_react_native_fs3 = __toESM(require("react-native-fs"));
 init_assets();
-var windowWidth26 = import_react_native73.Dimensions.get("window").width;
+var windowWidth26 = import_react_native75.Dimensions.get("window").width;
 var window2 = windowWidth26 * 0.8;
 var LinkTemplate = class extends BaseView_default {
   intervalId;
@@ -17281,31 +17631,31 @@ var LinkTemplate = class extends BaseView_default {
       }
     };
     let borderColor = this.props.onBottomSheetClose ? Color_default.transparent : bubbleTheme?.BUBBLE_LEFT_BG_COLOR;
-    return /* @__PURE__ */ React78.createElement(import_react_native73.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles60.main_Container, { width: window2, borderColor }] }, /* @__PURE__ */ React78.createElement(
-      import_react_native73.Image,
+    return /* @__PURE__ */ React80.createElement(import_react_native75.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles62.main_Container, { width: window2, borderColor }] }, /* @__PURE__ */ React80.createElement(
+      import_react_native75.Image,
       {
         source: placeholder.pdf,
-        style: [styles60.image, { position: "absolute", marginStart: 8, marginTop: 10 }]
+        style: [styles62.image, { position: "absolute", marginStart: 8, marginTop: 10 }]
       }
-    ), /* @__PURE__ */ React78.createElement(import_react_native73.Text, { style: [styles60.label, { fontSize: 16, marginTop: 5, marginLeft: 55 }] }, payload.fileName), /* @__PURE__ */ React78.createElement(
-      import_react_native73.TouchableOpacity,
+    ), /* @__PURE__ */ React80.createElement(import_react_native75.Text, { style: [styles62.label, { fontSize: 16, marginTop: 5, marginLeft: 55 }] }, payload.fileName), /* @__PURE__ */ React80.createElement(
+      import_react_native75.TouchableOpacity,
       {
         onPress: () => {
           downloadFile(payload.url.trim(), payload.fileName);
         },
-        style: [styles60.button, { backgroundColor: Color_default.white }]
+        style: [styles62.button, { backgroundColor: Color_default.white }]
       },
-      /* @__PURE__ */ React78.createElement(
-        import_react_native73.Image,
+      /* @__PURE__ */ React80.createElement(
+        import_react_native75.Image,
         {
           source: placeholder.download,
-          style: styles60.buttonImage
+          style: styles62.buttonImage
         }
       )
-    ), /* @__PURE__ */ React78.createElement(import_react_native_toast_message2.default, null));
+    ), /* @__PURE__ */ React80.createElement(import_react_native_toast_message2.default, null));
   }
 };
-var styles60 = import_react_native73.StyleSheet.create({
+var styles62 = import_react_native75.StyleSheet.create({
   main_Container: {
     marginTop: 0,
     marginEnd: 10,
@@ -17348,12 +17698,12 @@ var styles60 = import_react_native73.StyleSheet.create({
 
 // bot-sdk/templates/DigitalFormTemplate.tsx
 init_cjs_shims();
-var React79 = __toESM(require("react"));
-var import_react_native74 = require("react-native");
+var React81 = __toESM(require("react"));
+var import_react_native76 = require("react-native");
 init_Color();
 init_Constant();
 init_assets();
-var windowWidth27 = import_react_native74.Dimensions.get("window").width;
+var windowWidth27 = import_react_native76.Dimensions.get("window").width;
 var window3 = windowWidth27 * 0.8;
 var DigitalFormTemplate = class extends BaseView_default {
   intervalId;
@@ -17372,26 +17722,26 @@ var DigitalFormTemplate = class extends BaseView_default {
     };
     let list = payload.buttons;
     if (!list || list.length === 0) {
-      return /* @__PURE__ */ React79.createElement(React79.Fragment, null);
+      return /* @__PURE__ */ React81.createElement(React81.Fragment, null);
     }
     const bbtheme = getBubbleTheme(this.props?.theme);
     let borderColor = this.props.onBottomSheetClose ? Color_default.transparent : bubbleTheme?.BUBBLE_LEFT_BG_COLOR;
-    return /* @__PURE__ */ React79.createElement(import_react_native74.View, null, /* @__PURE__ */ React79.createElement(import_react_native74.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles61.main_Container, { width: window3, borderColor }] }, /* @__PURE__ */ React79.createElement(import_react_native74.Text, { style: [styles61.label] }, payload.text), /* @__PURE__ */ React79.createElement(import_react_native74.View, { style: { marginHorizontal: 10 } }, list.map((item, index) => {
+    return /* @__PURE__ */ React81.createElement(import_react_native76.View, null, /* @__PURE__ */ React81.createElement(import_react_native76.View, { pointerEvents: this.isViewDisable() ? "none" : "auto", style: [styles63.main_Container, { width: window3, borderColor }] }, /* @__PURE__ */ React81.createElement(import_react_native76.Text, { style: [styles63.label] }, payload.text), /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: { marginHorizontal: 10 } }, list.map((item, index) => {
       return this.getSingleButtonView(
         item,
         index,
         bbtheme,
         payload
       );
-    }))), /* @__PURE__ */ React79.createElement(import_react_native74.Image, { source: placeholder.digitalForm, style: [styles61.image, { borderColor, position: "absolute", marginStart: 20 }] }));
+    }))), /* @__PURE__ */ React81.createElement(import_react_native76.Image, { source: placeholder.digitalForm, style: [styles63.image, { borderColor, position: "absolute", marginStart: 20 }] }));
   }
   getSingleButtonView = (item, index = 0, bbtheme, payload) => {
-    return /* @__PURE__ */ React79.createElement(import_react_native74.View, { key: index + "", style: styles61.item_container }, /* @__PURE__ */ React79.createElement(
-      import_react_native74.TouchableOpacity,
+    return /* @__PURE__ */ React81.createElement(import_react_native76.View, { key: index + "", style: styles63.item_container }, /* @__PURE__ */ React81.createElement(
+      import_react_native76.TouchableOpacity,
       {
         key: index,
         style: [
-          styles61.btn_view,
+          styles63.btn_view,
           {
             backgroundColor: Color_default.transparent
           }
@@ -17405,11 +17755,11 @@ var DigitalFormTemplate = class extends BaseView_default {
           }
         }
       },
-      /* @__PURE__ */ React79.createElement(
-        import_react_native74.Text,
+      /* @__PURE__ */ React81.createElement(
+        import_react_native76.Text,
         {
           style: [
-            styles61.item_text,
+            styles63.item_text,
             {
               color: bbtheme.BUBBLE_RIGHT_BG_COLOR,
               fontFamily: this.props?.theme?.v3?.body?.font?.family || "Inter"
@@ -17422,7 +17772,7 @@ var DigitalFormTemplate = class extends BaseView_default {
     ));
   };
 };
-var styles61 = import_react_native74.StyleSheet.create({
+var styles63 = import_react_native76.StyleSheet.create({
   main_Container: {
     marginTop: 30,
     marginEnd: 10,
@@ -17484,8 +17834,8 @@ var styles61 = import_react_native74.StyleSheet.create({
 
 // bot-sdk/templates/PdfDownloadTemplate.tsx
 init_cjs_shims();
-var React81 = __toESM(require("react"));
-var import_react_native76 = require("react-native");
+var React83 = __toESM(require("react"));
+var import_react_native78 = require("react-native");
 var import_react_native_svg13 = __toESM(require("react-native-svg"));
 init_Color();
 init_Constant();
@@ -17493,7 +17843,7 @@ init_Constant();
 // bot-sdk/components/ArcSpinnerLoader.tsx
 init_cjs_shims();
 var import_react33 = __toESM(require("react"));
-var import_react_native75 = require("react-native");
+var import_react_native77 = require("react-native");
 var import_react_native_svg12 = __toESM(require("react-native-svg"));
 var ArcSpinnerLoader = ({
   size = 42,
@@ -17501,16 +17851,16 @@ var ArcSpinnerLoader = ({
   color = "#1B365D",
   style
 }) => {
-  const spinAnim = (0, import_react33.useRef)(new import_react_native75.Animated.Value(0)).current;
+  const spinAnim = (0, import_react33.useRef)(new import_react_native77.Animated.Value(0)).current;
   const gradientId = (0, import_react33.useRef)(
     `arc_spinner_${Math.random().toString(36).substring(2, 9)}`
   ).current;
   (0, import_react33.useEffect)(() => {
-    const animation = import_react_native75.Animated.loop(
-      import_react_native75.Animated.timing(spinAnim, {
+    const animation = import_react_native77.Animated.loop(
+      import_react_native77.Animated.timing(spinAnim, {
         toValue: 1,
         duration: 900,
-        easing: import_react_native75.Easing.linear,
+        easing: import_react_native77.Easing.linear,
         useNativeDriver: true
       })
     );
@@ -17525,8 +17875,8 @@ var ArcSpinnerLoader = ({
   const circumference = 2 * Math.PI * radius;
   const arcLength = circumference * 0.75;
   const gapLength = circumference * 0.25;
-  return /* @__PURE__ */ import_react33.default.createElement(import_react_native75.View, { style: [styles62.container, style] }, /* @__PURE__ */ import_react33.default.createElement(
-    import_react_native75.Animated.View,
+  return /* @__PURE__ */ import_react33.default.createElement(import_react_native77.View, { style: [styles64.container, style] }, /* @__PURE__ */ import_react33.default.createElement(
+    import_react_native77.Animated.View,
     {
       style: {
         width: size,
@@ -17549,7 +17899,7 @@ var ArcSpinnerLoader = ({
     ))
   ));
 };
-var styles62 = import_react_native75.StyleSheet.create({
+var styles64 = import_react_native77.StyleSheet.create({
   container: {
     alignItems: "center",
     justifyContent: "center"
@@ -17624,7 +17974,7 @@ var PdfDownloadLoader_default = PdfDownloadLoaderManager;
 var DownloadIcon = ({
   size = 14,
   color = "#FFFFFF"
-}) => /* @__PURE__ */ React81.createElement(import_react_native_svg13.default, { width: size, height: size, viewBox: "0 0 512 512", fill: color }, /* @__PURE__ */ React81.createElement(
+}) => /* @__PURE__ */ React83.createElement(import_react_native_svg13.default, { width: size, height: size, viewBox: "0 0 512 512", fill: color }, /* @__PURE__ */ React83.createElement(
   import_react_native_svg13.Path,
   {
     d: "M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32V274.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64H448c35.3 0 64-28.7 64-64V416c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z",
@@ -17701,20 +18051,20 @@ var PdfDownloadTemplate = class extends BaseView_default {
     const isPermanentlyDisabled = button?.isDownloaded === true || button?.disabled === true || this.state.disabledIndices.has(index);
     const isCurrentlyClicked = this.state.clickedIndices.has(index);
     const isButtonDisabled = isPermanentlyDisabled || isCurrentlyClicked || this.state.isLoading;
-    return /* @__PURE__ */ React81.createElement(
-      import_react_native76.View,
+    return /* @__PURE__ */ React83.createElement(
+      import_react_native78.View,
       {
         key: `pdf-btn-${index}`,
         style: [
-          styles63.buttonItemContainer,
-          isLastButton && styles63.lastButtonItemContainer
+          styles65.buttonItemContainer,
+          isLastButton && styles65.lastButtonItemContainer
         ]
       },
-      title ? /* @__PURE__ */ React81.createElement(
-        import_react_native76.Text,
+      title ? /* @__PURE__ */ React83.createElement(
+        import_react_native78.Text,
         {
           style: [
-            styles63.buttonTitle,
+            styles65.buttonTitle,
             {
               color: titleColor,
               fontFamily
@@ -17724,8 +18074,8 @@ var PdfDownloadTemplate = class extends BaseView_default {
         },
         title
       ) : null,
-      /* @__PURE__ */ React81.createElement(
-        import_react_native76.TouchableOpacity,
+      /* @__PURE__ */ React83.createElement(
+        import_react_native78.TouchableOpacity,
         {
           disabled: isButtonDisabled,
           activeOpacity: 0.7,
@@ -17735,7 +18085,7 @@ var PdfDownloadTemplate = class extends BaseView_default {
           title,
           "data-title": title,
           style: [
-            styles63.button,
+            styles65.button,
             {
               backgroundColor: isButtonDisabled ? "#DDDDDD" : buttonBgColor,
               borderColor: isButtonDisabled ? "#DDDDDD" : buttonBorderColor
@@ -17763,17 +18113,17 @@ var PdfDownloadTemplate = class extends BaseView_default {
             }
           }
         },
-        /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: styles63.buttonContent }, /* @__PURE__ */ React81.createElement(
+        /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles65.buttonContent }, /* @__PURE__ */ React83.createElement(
           DownloadIcon,
           {
             size: 14,
             color: isButtonDisabled ? "#7D7D7D" : buttonTextColor
           }
-        ), /* @__PURE__ */ React81.createElement(
-          import_react_native76.Text,
+        ), /* @__PURE__ */ React83.createElement(
+          import_react_native78.Text,
           {
             style: [
-              styles63.buttonText,
+              styles65.buttonText,
               {
                 color: isButtonDisabled ? "#7D7D7D" : buttonTextColor,
                 fontFamily
@@ -17825,24 +18175,24 @@ var PdfDownloadTemplate = class extends BaseView_default {
     const dividerColor = isValidSeparatorColor ? themeSeparator : "#E5E7EB";
     const templateType = rawPayload?.template_type || payload?.template_type || TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE;
     const cardWidth = Math.min(getWindowWidth() * 0.82, 380);
-    return /* @__PURE__ */ React81.createElement(
-      import_react_native76.View,
+    return /* @__PURE__ */ React83.createElement(
+      import_react_native78.View,
       {
         pointerEvents: this.state.isLoading ? "none" : "auto",
         style: [
-          styles63.mainContainer,
+          styles65.mainContainer,
           {
             width: cardWidth,
             backgroundColor: cardBgColor
           }
         ]
       },
-      this.state.isLoading && /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: styles63.overlayLoader, pointerEvents: "auto" }, /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: styles63.loaderBox }, /* @__PURE__ */ React81.createElement(ArcSpinnerLoader_default, { size: 42, strokeWidth: 3.8, color: buttonBgColor }))),
-      headerMsg ? /* @__PURE__ */ React81.createElement(
-        import_react_native76.Text,
+      this.state.isLoading && /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles65.overlayLoader, pointerEvents: "auto" }, /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles65.loaderBox }, /* @__PURE__ */ React83.createElement(ArcSpinnerLoader_default, { size: 42, strokeWidth: 3.8, color: buttonBgColor }))),
+      headerMsg ? /* @__PURE__ */ React83.createElement(
+        import_react_native78.Text,
         {
           style: [
-            styles63.headerText,
+            styles65.headerText,
             {
               color: textColor,
               fontFamily
@@ -17852,7 +18202,7 @@ var PdfDownloadTemplate = class extends BaseView_default {
         },
         headerMsg
       ) : null,
-      buttons.length > 0 ? /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: styles63.buttonsContainer }, buttons.map(
+      buttons.length > 0 ? /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles65.buttonsContainer }, buttons.map(
         (btn, index) => this.renderButton(
           btn,
           index,
@@ -17866,11 +18216,11 @@ var PdfDownloadTemplate = class extends BaseView_default {
           templateType
         )
       )) : null,
-      footerMsg ? /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: styles63.footerContainer }, /* @__PURE__ */ React81.createElement(import_react_native76.View, { style: [styles63.divider, { backgroundColor: dividerColor }] }), /* @__PURE__ */ React81.createElement(
-        import_react_native76.Text,
+      footerMsg ? /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles65.footerContainer }, /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: [styles65.divider, { backgroundColor: dividerColor }] }), /* @__PURE__ */ React83.createElement(
+        import_react_native78.Text,
         {
           style: [
-            styles63.footerText,
+            styles65.footerText,
             {
               color: textColor,
               fontFamily
@@ -17883,7 +18233,7 @@ var PdfDownloadTemplate = class extends BaseView_default {
     );
   }
 };
-var styles63 = import_react_native76.StyleSheet.create({
+var styles65 = import_react_native78.StyleSheet.create({
   mainContainer: {
     borderRadius: 14,
     padding: 14,
@@ -17894,7 +18244,7 @@ var styles63 = import_react_native76.StyleSheet.create({
     overflow: "hidden"
   },
   overlayLoader: {
-    ...import_react_native76.StyleSheet.absoluteFillObject,
+    ...import_react_native78.StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(255, 255, 255, 0.75)",
     borderRadius: 14,
     justifyContent: "center",
@@ -17974,8 +18324,8 @@ var styles63 = import_react_native76.StyleSheet.create({
 
 // bot-sdk/templates/PdfDataResponseTemplate.tsx
 init_cjs_shims();
-var React82 = __toESM(require("react"));
-var import_react_native77 = require("react-native");
+var React84 = __toESM(require("react"));
+var import_react_native79 = require("react-native");
 var import_react_native_toast_message3 = __toESM(require("react-native-toast-message"));
 var processedKeys = /* @__PURE__ */ new Set();
 var cachedRNFS = null;
@@ -17984,8 +18334,8 @@ var cachedBlobUtil = null;
 var getNativeFileModules = () => {
   if (!cachedRNFS) {
     try {
-      const nm = import_react_native77.NativeModules;
-      if (nm && (nm.RNFSManager || import_react_native77.Platform.OS === "android")) {
+      const nm = import_react_native79.NativeModules;
+      if (nm && (nm.RNFSManager || import_react_native79.Platform.OS === "android")) {
         const mod = require("react-native-fs");
         cachedRNFS = mod?.default || mod;
       }
@@ -17994,7 +18344,7 @@ var getNativeFileModules = () => {
   }
   if (!cachedBlobUtil) {
     try {
-      const nm = import_react_native77.NativeModules;
+      const nm = import_react_native79.NativeModules;
       if (nm && nm.ReactNativeBlobUtil) {
         const mod = require("react-native-blob-util");
         cachedBlobUtil = mod?.default || mod;
@@ -18004,7 +18354,7 @@ var getNativeFileModules = () => {
   }
   if (!cachedFileViewer) {
     try {
-      const nm = import_react_native77.NativeModules;
+      const nm = import_react_native79.NativeModules;
       if (nm && nm.RNFileViewer) {
         const mod = require("react-native-file-viewer");
         cachedFileViewer = mod?.default || mod;
@@ -18056,9 +18406,9 @@ var openOrSharePdf = async (filePath, fileName) => {
     }
   }
   try {
-    const fileUri = import_react_native77.Platform.OS === "android" && !filePath.startsWith("file://") ? `file://${filePath}` : filePath;
-    await import_react_native77.Share.share(
-      import_react_native77.Platform.OS === "ios" ? {
+    const fileUri = import_react_native79.Platform.OS === "android" && !filePath.startsWith("file://") ? `file://${filePath}` : filePath;
+    await import_react_native79.Share.share(
+      import_react_native79.Platform.OS === "ios" ? {
         url: fileUri,
         title: fileName
       } : {
@@ -18205,7 +18555,7 @@ var downloadPdfDataResponse = async (payload, messageId, isHistory) => {
   }
   return savedPaths;
 };
-var PdfDataResponseTemplate = class extends React82.Component {
+var PdfDataResponseTemplate = class extends React84.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -18223,8 +18573,8 @@ var PdfDataResponseTemplate = class extends React82.Component {
 
 // bot-sdk/templates/InternalAppNavigationTemplate.tsx
 init_cjs_shims();
-var React83 = __toESM(require("react"));
-var import_react_native78 = require("react-native");
+var React85 = __toESM(require("react"));
+var import_react_native80 = require("react-native");
 var import_react_native_parsed_text3 = __toESM(require("react-native-parsed-text"));
 init_Color();
 init_Constant();
@@ -18263,22 +18613,22 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
     const currentBgColor = isButtonDisabled ? "#DDDDDD" : buttonBgColor;
     const currentBorderColor = isButtonDisabled ? "#DDDDDD" : buttonBorderColor;
     const currentTextColor = isButtonDisabled ? "#7D7D7D" : buttonTextColor;
-    return /* @__PURE__ */ React83.createElement(
-      import_react_native78.View,
+    return /* @__PURE__ */ React85.createElement(
+      import_react_native80.View,
       {
         key: `internal_nav_btn_${index}`,
         style: [
-          styles64.buttonItemContainer,
-          !isLastButton && styles64.buttonSpacing
+          styles66.buttonItemContainer,
+          !isLastButton && styles66.buttonSpacing
         ]
       },
-      /* @__PURE__ */ React83.createElement(
-        import_react_native78.TouchableOpacity,
+      /* @__PURE__ */ React85.createElement(
+        import_react_native80.TouchableOpacity,
         {
           disabled: isButtonDisabled,
           activeOpacity: 0.7,
           style: [
-            styles64.button,
+            styles66.button,
             {
               backgroundColor: currentBgColor,
               borderColor: currentBorderColor,
@@ -18298,11 +18648,11 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
             }
           }
         },
-        /* @__PURE__ */ React83.createElement(
-          import_react_native78.Text,
+        /* @__PURE__ */ React85.createElement(
+          import_react_native80.Text,
           {
             style: [
-              styles64.buttonText,
+              styles66.buttonText,
               {
                 color: currentTextColor,
                 fontFamily,
@@ -18361,12 +18711,12 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
       borderRadius: 8
     };
     const formattedTitle = typeof title === "string" ? sanitizeHtmlToPlainText(title) : title ? String(title) : "";
-    return /* @__PURE__ */ React83.createElement(
-      import_react_native78.View,
+    return /* @__PURE__ */ React85.createElement(
+      import_react_native80.View,
       {
         pointerEvents: "auto",
         style: [
-          styles64.mainContainer,
+          styles66.mainContainer,
           bubbleRadiusStyle,
           {
             width: cardWidth,
@@ -18374,11 +18724,11 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
           }
         ]
       },
-      formattedTitle ? /* @__PURE__ */ React83.createElement(
+      formattedTitle ? /* @__PURE__ */ React85.createElement(
         import_react_native_parsed_text3.default,
         {
           style: [
-            styles64.titleText,
+            styles66.titleText,
             {
               color: textColor,
               fontFamily,
@@ -18393,7 +18743,7 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
         },
         formattedTitle
       ) : null,
-      buttons.length > 0 ? /* @__PURE__ */ React83.createElement(import_react_native78.View, { style: styles64.buttonsContainer }, buttons.map(
+      buttons.length > 0 ? /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.buttonsContainer }, buttons.map(
         (btn, index) => this.renderButton(
           btn,
           index,
@@ -18410,7 +18760,7 @@ var InternalAppNavigationTemplate = class extends BaseView_default {
     );
   }
 };
-var styles64 = import_react_native78.StyleSheet.create({
+var styles66 = import_react_native80.StyleSheet.create({
   mainContainer: {
     paddingVertical: 12,
     paddingHorizontal: 16,
@@ -18456,16 +18806,16 @@ var styles64 = import_react_native78.StyleSheet.create({
 
 // bot-sdk/templates/DisplayClaimsTemplate.tsx
 init_cjs_shims();
-var React85 = __toESM(require("react"));
-var import_react_native80 = require("react-native");
+var React87 = __toESM(require("react"));
+var import_react_native82 = require("react-native");
 var import_react_native_svg14 = __toESM(require("react-native-svg"));
 init_Constant();
 var import_rn_kore_bot_socket_lib_v79 = __toESM(require("rn-kore-bot-socket-lib-v79"));
 
 // bot-sdk/chat/components/Time.tsx
 init_cjs_shims();
-var React84 = __toESM(require("react"));
-var import_react_native79 = require("react-native");
+var React86 = __toESM(require("react"));
+var import_react_native81 = require("react-native");
 var import_dayjs8 = __toESM(require("dayjs"));
 var import_en6 = require("dayjs/locale/en");
 init_Color();
@@ -18488,7 +18838,7 @@ var textStyle2 = {
   marginTop: 5,
   opacity: 0.8
 };
-var styles65 = {
+var styles67 = {
   main_con: {
     flexDirection: "row",
     backgroundColor: "transparent",
@@ -18496,7 +18846,7 @@ var styles65 = {
     justifyContent: "center",
     alignItems: "center"
   },
-  left: import_react_native79.StyleSheet.create({
+  left: import_react_native81.StyleSheet.create({
     container: {
       ...containerStyle,
       marginTop: 1
@@ -18506,7 +18856,7 @@ var styles65 = {
       ...textStyle2
     }
   }),
-  center: import_react_native79.StyleSheet.create({
+  center: import_react_native81.StyleSheet.create({
     container: {
       ...containerStyle
     },
@@ -18515,7 +18865,7 @@ var styles65 = {
       ...textStyle2
     }
   }),
-  right: import_react_native79.StyleSheet.create({
+  right: import_react_native81.StyleSheet.create({
     container: {
       ...containerStyle,
       marginTop: 0
@@ -18557,8 +18907,8 @@ var Time = class extends BaseView_default {
   render() {
     const { position, createdOn } = this.props;
     if (createdOn && position) {
-      return /* @__PURE__ */ React84.createElement(import_react_native79.View, { style: { backgroundColor: "transparent" } }, /* @__PURE__ */ React84.createElement(
-        import_react_native79.Text,
+      return /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: { backgroundColor: "transparent" } }, /* @__PURE__ */ React86.createElement(
+        import_react_native81.Text,
         {
           style: [
             {
@@ -18574,7 +18924,7 @@ var Time = class extends BaseView_default {
         this.dateToFromNowDaily(createdOn)
       ));
     }
-    return /* @__PURE__ */ React84.createElement(React84.Fragment, null);
+    return /* @__PURE__ */ React86.createElement(React86.Fragment, null);
   }
 };
 
@@ -18598,7 +18948,7 @@ var getBrandingButtonColor = (theme) => {
 var CopyIcon = ({
   size = 12,
   color = "#2574BB"
-}) => /* @__PURE__ */ React85.createElement(import_react_native_svg14.default, { width: size, height: size, viewBox: "0 0 24 24", fill: "none" }, /* @__PURE__ */ React85.createElement(
+}) => /* @__PURE__ */ React87.createElement(import_react_native_svg14.default, { width: size, height: size, viewBox: "0 0 24 24", fill: "none" }, /* @__PURE__ */ React87.createElement(
   import_react_native_svg14.Path,
   {
     d: "M8 4V16C8 17.1 8.9 18 10 18H18C19.1 18 20 17.1 20 16V4C20 2.9 19.1 2 18 2H10C8.9 2 8 2.9 8 4Z",
@@ -18607,7 +18957,7 @@ var CopyIcon = ({
     strokeLinecap: "round",
     strokeLinejoin: "round"
   }
-), /* @__PURE__ */ React85.createElement(
+), /* @__PURE__ */ React87.createElement(
   import_react_native_svg14.Path,
   {
     d: "M16 18V20C16 21.1 15.1 22 14 22H6C4.9 22 4 21.1 4 20V8C4 6.9 4.9 6 6 6H8",
@@ -18620,7 +18970,7 @@ var CopyIcon = ({
 var RightArrowIcon = ({
   size = 18,
   color = "#2574BB"
-}) => /* @__PURE__ */ React85.createElement(import_react_native_svg14.default, { width: size, height: size, viewBox: "0 0 24 24", fill: "none" }, /* @__PURE__ */ React85.createElement(
+}) => /* @__PURE__ */ React87.createElement(import_react_native_svg14.default, { width: size, height: size, viewBox: "0 0 24 24", fill: "none" }, /* @__PURE__ */ React87.createElement(
   import_react_native_svg14.Path,
   {
     d: "M9 18L15 12L9 6",
@@ -18643,8 +18993,8 @@ var DisplayClaimsTemplate = class extends BaseView_default {
       return;
     }
     try {
-      if (import_react_native80.Clipboard && typeof import_react_native80.Clipboard.setString === "function") {
-        import_react_native80.Clipboard.setString(cleanNumber);
+      if (import_react_native82.Clipboard && typeof import_react_native82.Clipboard.setString === "function") {
+        import_react_native82.Clipboard.setString(cleanNumber);
       }
     } catch (e) {
       try {
@@ -18737,116 +19087,116 @@ var DisplayClaimsTemplate = class extends BaseView_default {
     const oweValue = item?.whatYouOwe || item?.totalMemberLiability || "";
     const chargedKey = "totalCharged";
     const chargedValue = item?.totalCharged || "";
-    return /* @__PURE__ */ React85.createElement(
-      import_react_native80.View,
+    return /* @__PURE__ */ React87.createElement(
+      import_react_native82.View,
       {
         key: `claim-card-${index}`,
-        style: [styles66.card, isLastCard && styles66.lastCard]
+        style: [styles68.card, isLastCard && styles68.lastCard]
       },
-      /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.headerRow }, /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: [styles66.badge, badgeStyle.badgeContainer] }, /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.headerRow }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: [styles68.badge, badgeStyle.badgeContainer] }, /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.badgeText,
+            styles68.badgeText,
             badgeStyle.badgeText,
             fontFamily ? { fontFamily } : null
           ]
         },
         claimStatusText
-      )), /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.claimNumberContainer }, /* @__PURE__ */ React85.createElement(
-        import_react_native80.TouchableOpacity,
+      )), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.claimNumberContainer }, /* @__PURE__ */ React87.createElement(
+        import_react_native82.TouchableOpacity,
         {
           activeOpacity: 0.7,
           hitSlop: { top: 8, bottom: 8, left: 8, right: 8 },
-          style: styles66.copyButton,
+          style: styles68.copyButton,
           accessibilityRole: "button",
           accessibilityLabel: `Copy claim number ${rawClaimNum}`,
           onPress: () => this.handleCopyClaimNumber(rawClaimNum)
         },
-        /* @__PURE__ */ React85.createElement(CopyIcon, { size: 12, color: activeBtnColor })
-      ), /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+        /* @__PURE__ */ React87.createElement(CopyIcon, { size: 12, color: activeBtnColor })
+      ), /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.claimNumberText,
+            styles68.claimNumberText,
             fontFamily ? { fontFamily } : null
           ]
         },
         displayClaimNum
       ))),
-      item?.providerName ? /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      item?.providerName ? /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.providerName,
+            styles68.providerName,
             { color: botMsgColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         item.providerName
       ) : null,
-      /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridContainer }, /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridRow }, /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridColumnLeft }, /* @__PURE__ */ React85.createElement(import_react_native80.Text, { style: [styles66.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(dateKey)}:`), /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridContainer }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridRow }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridColumnLeft }, /* @__PURE__ */ React87.createElement(import_react_native82.Text, { style: [styles68.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(dateKey)}:`), /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.gridValueMedium,
+            styles68.gridValueMedium,
             { color: botMsgColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         dateValue
-      )), /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridColumnRight }, /* @__PURE__ */ React85.createElement(import_react_native80.Text, { style: [styles66.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(memberKey)}:`), /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      )), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridColumnRight }, /* @__PURE__ */ React87.createElement(import_react_native82.Text, { style: [styles68.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(memberKey)}:`), /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.gridValueMedium,
+            styles68.gridValueMedium,
             { color: botMsgColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         memberValue
-      ))), /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: [styles66.gridRow, styles66.lastGridRow] }, /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridColumnLeft }, /* @__PURE__ */ React85.createElement(import_react_native80.Text, { style: [styles66.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(oweKey)}:`), /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      ))), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: [styles68.gridRow, styles68.lastGridRow] }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridColumnLeft }, /* @__PURE__ */ React87.createElement(import_react_native82.Text, { style: [styles68.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(oweKey)}:`), /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.gridValueBold,
+            styles68.gridValueBold,
             { color: botMsgColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         oweValue
-      )), /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.gridColumnRight }, /* @__PURE__ */ React85.createElement(import_react_native80.Text, { style: [styles66.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(chargedKey)}:`), /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      )), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.gridColumnRight }, /* @__PURE__ */ React87.createElement(import_react_native82.Text, { style: [styles68.gridLabel, fontFamily ? { fontFamily } : null] }, `${formatCamelCaseToLabel(chargedKey)}:`), /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.gridValueBold,
+            styles68.gridValueBold,
             { color: botMsgColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         chargedValue
       )))),
-      /* @__PURE__ */ React85.createElement(
-        import_react_native80.TouchableOpacity,
+      /* @__PURE__ */ React87.createElement(
+        import_react_native82.TouchableOpacity,
         {
           activeOpacity: 0.7,
-          style: styles66.actionButton,
+          style: styles68.actionButton,
           accessibilityRole: "button",
           accessibilityLabel: moreDetailBtnName,
           onPress: () => this.handleCardAction(item, templateType)
         },
-        /* @__PURE__ */ React85.createElement(
-          import_react_native80.Text,
+        /* @__PURE__ */ React87.createElement(
+          import_react_native82.Text,
           {
             style: [
-              styles66.actionButtonText,
+              styles68.actionButtonText,
               { color: activeBtnColor },
               fontFamily ? { fontFamily } : null
             ]
           },
           moreDetailBtnName
         ),
-        /* @__PURE__ */ React85.createElement(RightArrowIcon, { size: 18, color: activeBtnColor })
+        /* @__PURE__ */ React87.createElement(RightArrowIcon, { size: 18, color: activeBtnColor })
       )
     );
   };
@@ -18885,22 +19235,22 @@ var DisplayClaimsTemplate = class extends BaseView_default {
     const botMsgColor = this.props?.theme?.v3?.body?.bot_message?.color || this.props?.theme?.body?.bot_message?.color || this.props?.theme?.body?.botMessage?.color || "#282828";
     const headerTextColor = botMsgColor;
     const cardWidth = Math.min(getWindowWidth() * 0.85, 380);
-    return /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: { width: cardWidth } }, /* @__PURE__ */ React85.createElement(
-      import_react_native80.View,
+    return /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: { width: cardWidth } }, /* @__PURE__ */ React87.createElement(
+      import_react_native82.View,
       {
         style: [
-          styles66.mainContainer,
+          styles68.mainContainer,
           {
             width: cardWidth,
             backgroundColor: cardBgColor
           }
         ]
       },
-      headerMsg ? /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      headerMsg ? /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.headerText,
+            styles68.headerText,
             { color: headerTextColor },
             fontFamily ? { fontFamily } : null
           ]
@@ -18931,38 +19281,38 @@ var DisplayClaimsTemplate = class extends BaseView_default {
     const botName = import_rn_kore_bot_socket_lib_v79.default.getInstance()?.getBotName?.() || "Digital Advocate";
     const primaryTextColor = theme?.v3?.general?.colors?.primary_text || "#111827";
     const createdOn = this.props.currentMessage?.createdOn || this.props.currentMessage?.created_at || this.props.currentMessage?.timeMillis || (/* @__PURE__ */ new Date()).toISOString();
-    return /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.footerMessageWrapper }, /* @__PURE__ */ React85.createElement(import_react_native80.View, { style: styles66.botHeaderRow }, /* @__PURE__ */ React85.createElement(
-      import_react_native80.Text,
+    return /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.footerMessageWrapper }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.botHeaderRow }, /* @__PURE__ */ React87.createElement(
+      import_react_native82.Text,
       {
         style: [
-          styles66.botNameText,
+          styles68.botNameText,
           { color: primaryTextColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       botName
-    ), /* @__PURE__ */ React85.createElement(
+    ), /* @__PURE__ */ React87.createElement(
       Time,
       {
         createdOn,
         position: "left",
         theme
       }
-    )), /* @__PURE__ */ React85.createElement(
-      import_react_native80.View,
+    )), /* @__PURE__ */ React87.createElement(
+      import_react_native82.View,
       {
         style: [
-          styles66.footerBubble,
+          styles68.footerBubble,
           {
             backgroundColor: cardBgColor
           }
         ]
       },
-      /* @__PURE__ */ React85.createElement(
-        import_react_native80.Text,
+      /* @__PURE__ */ React87.createElement(
+        import_react_native82.Text,
         {
           style: [
-            styles66.footerText,
+            styles68.footerText,
             { color: textColor },
             fontFamily ? { fontFamily } : null
           ]
@@ -18972,7 +19322,7 @@ var DisplayClaimsTemplate = class extends BaseView_default {
     ));
   };
 };
-var styles66 = import_react_native80.StyleSheet.create({
+var styles68 = import_react_native82.StyleSheet.create({
   mainContainer: {
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
@@ -19143,8 +19493,8 @@ var styles66 = import_react_native80.StyleSheet.create({
 
 // bot-sdk/templates/ClaimMoreDetailsTemplate.tsx
 init_cjs_shims();
-var React86 = __toESM(require("react"));
-var import_react_native81 = require("react-native");
+var React88 = __toESM(require("react"));
+var import_react_native83 = require("react-native");
 init_Constant();
 var import_rn_kore_bot_socket_lib_v792 = __toESM(require("rn-kore-bot-socket-lib-v79"));
 var ClaimMoreDetailsTemplate = class extends BaseView_default {
@@ -19252,38 +19602,38 @@ var ClaimMoreDetailsTemplate = class extends BaseView_default {
     const botName = import_rn_kore_bot_socket_lib_v792.default.getInstance()?.getBotName?.() || "Digital Advocate";
     const primaryTextColor = theme?.v3?.general?.colors?.primary_text || "#111827";
     const createdOn = this.props.currentMessage?.createdOn || this.props.currentMessage?.created_at || this.props.currentMessage?.timeMillis || (/* @__PURE__ */ new Date()).toISOString();
-    return /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.footerMessageWrapper }, /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.botHeaderRow }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    return /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.footerMessageWrapper }, /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.botHeaderRow }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.botNameText,
+          styles69.botNameText,
           { color: primaryTextColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       botName
-    ), /* @__PURE__ */ React86.createElement(
+    ), /* @__PURE__ */ React88.createElement(
       Time,
       {
         createdOn,
         position: "left",
         theme
       }
-    )), /* @__PURE__ */ React86.createElement(
-      import_react_native81.View,
+    )), /* @__PURE__ */ React88.createElement(
+      import_react_native83.View,
       {
         style: [
-          styles67.footerBubble,
+          styles69.footerBubble,
           {
             backgroundColor: footerBgColor
           }
         ]
       },
-      /* @__PURE__ */ React86.createElement(
-        import_react_native81.Text,
+      /* @__PURE__ */ React88.createElement(
+        import_react_native83.Text,
         {
           style: [
-            styles67.footerText,
+            styles69.footerText,
             { color: textColor },
             fontFamily ? { fontFamily } : null
           ]
@@ -19374,202 +19724,202 @@ var ClaimMoreDetailsTemplate = class extends BaseView_default {
       gridRows.push(gridItems.slice(i, i + 2));
     }
     const cardWidth = Math.min(getWindowWidth() * 0.85, 380);
-    return /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: { width: cardWidth } }, /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.cardContainer }, /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.section }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    return /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: { width: cardWidth } }, /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.cardContainer }, /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.section }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.claimHeaderTitle,
+          styles69.claimHeaderTitle,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       claimHeaderDisplay
-    ), statusValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.statusRow }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), statusValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.statusRow }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.statusKey,
+          styles69.statusKey,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       statusKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.View,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.View,
       {
         style: [
-          styles67.statusBadge,
+          styles69.statusBadge,
           statusBadgeStyle.container
         ]
       },
-      /* @__PURE__ */ React86.createElement(
-        import_react_native81.Text,
+      /* @__PURE__ */ React88.createElement(
+        import_react_native83.Text,
         {
           style: [
-            styles67.statusBadgeText,
+            styles69.statusBadgeText,
             statusBadgeStyle.text,
             fontFamily ? { fontFamily } : null
           ]
         },
         statusValue
       )
-    )) : null), /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.divider }), /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.section }, memberValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.fieldGroup }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null), /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.divider }), /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.section }, memberValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.fieldGroup }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldLabel,
+          styles69.fieldLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       memberKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldValue,
+          styles69.fieldValue,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       memberValue
-    )) : null, providerValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.fieldGroup }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null, providerValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.fieldGroup }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldLabel,
+          styles69.fieldLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       providerKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldValue,
+          styles69.fieldValue,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       providerValue
-    )) : null, serviceDateValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.fieldGroup }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null, serviceDateValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.fieldGroup }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldLabel,
+          styles69.fieldLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       serviceDateKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.serviceDateValue,
+          styles69.serviceDateValue,
           fontFamily ? { fontFamily } : null
         ]
       },
       serviceDateValue
-    )) : null), /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.divider }), gridRows.length > 0 || processingMessage ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.section }, gridRows.map((row, rIdx) => /* @__PURE__ */ React86.createElement(import_react_native81.View, { key: `grid_row_${rIdx}`, style: styles67.gridRow }, /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.gridColLeft }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null), /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.divider }), gridRows.length > 0 || processingMessage ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.section }, gridRows.map((row, rIdx) => /* @__PURE__ */ React88.createElement(import_react_native83.View, { key: `grid_row_${rIdx}`, style: styles69.gridRow }, /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.gridColLeft }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.gridLabel,
+          styles69.gridLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       row[0]?.key ? `${row[0].key}:` : ""
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.gridValue,
+          styles69.gridValue,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       row[0]?.value || ""
-    )), /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.gridColRight }, row[1] ? /* @__PURE__ */ React86.createElement(React86.Fragment, null, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )), /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.gridColRight }, row[1] ? /* @__PURE__ */ React88.createElement(React88.Fragment, null, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.gridLabel,
+          styles69.gridLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       row[1]?.key ? `${row[1].key}:` : ""
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.gridValue,
+          styles69.gridValue,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       row[1]?.value || ""
-    )) : null))), processingMessage ? /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null))), processingMessage ? /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.processingMessageText,
+          styles69.processingMessageText,
           fontFamily ? { fontFamily } : null
         ]
       },
       processingMessage
-    ) : null) : null, finalizedValue || denialReasonValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.divider }) : null, /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.section }, finalizedValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.fieldGroup }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ) : null) : null, finalizedValue || denialReasonValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.divider }) : null, /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.section }, finalizedValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.fieldGroup }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldLabel,
+          styles69.fieldLabel,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       finalizedKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.fieldValue,
+          styles69.fieldValue,
           { color: textColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       finalizedValue
-    )) : null, denialReasonValue ? /* @__PURE__ */ React86.createElement(import_react_native81.View, { style: styles67.denialReasonContainer }, /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    )) : null, denialReasonValue ? /* @__PURE__ */ React88.createElement(import_react_native83.View, { style: styles69.denialReasonContainer }, /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.denialReasonKey,
+          styles69.denialReasonKey,
           fontFamily ? { fontFamily } : null
         ]
       },
       denialReasonKey
-    ), /* @__PURE__ */ React86.createElement(
-      import_react_native81.Text,
+    ), /* @__PURE__ */ React88.createElement(
+      import_react_native83.Text,
       {
         style: [
-          styles67.denialReasonValue,
+          styles69.denialReasonValue,
           fontFamily ? { fontFamily } : null
         ]
       },
       denialReasonValue
-    )) : null, linkTitle ? /* @__PURE__ */ React86.createElement(
-      import_react_native81.TouchableOpacity,
+    )) : null, linkTitle ? /* @__PURE__ */ React88.createElement(
+      import_react_native83.TouchableOpacity,
       {
         activeOpacity: 0.7,
         onPress: () => this.handleLinkPress(linkUrl, linkTitle, templateType)
       },
-      /* @__PURE__ */ React86.createElement(
-        import_react_native81.Text,
+      /* @__PURE__ */ React88.createElement(
+        import_react_native83.Text,
         {
           style: [
-            styles67.actionLink,
+            styles69.actionLink,
             {
               color: brandingBtnColor,
               textDecorationColor: brandingBtnColor
@@ -19587,7 +19937,7 @@ var ClaimMoreDetailsTemplate = class extends BaseView_default {
     ) : null);
   }
 };
-var styles67 = import_react_native81.StyleSheet.create({
+var styles69 = import_react_native83.StyleSheet.create({
   cardContainer: {
     padding: 16,
     borderRadius: 8,
@@ -19762,8 +20112,8 @@ var styles67 = import_react_native81.StyleSheet.create({
 
 // bot-sdk/templates/LiveAgentTemplate.tsx
 init_cjs_shims();
-var React87 = __toESM(require("react"));
-var import_react_native82 = require("react-native");
+var React89 = __toESM(require("react"));
+var import_react_native84 = require("react-native");
 init_helpers();
 var LiveAgentTemplate = class extends BaseView_default {
   static contextType = ThemeContext;
@@ -19782,16 +20132,16 @@ var LiveAgentTemplate = class extends BaseView_default {
     const fontFamily = theme?.v3?.body?.font?.family || TEMPLATE_STYLE_VALUES.FONT_FAMILY || "Inter";
     const createdOn = currentMessage?.createdOn || currentMessage?.created_at || currentMessage?.timeMillis || payload?.createdOn || currentMessage?.message?.[0]?.component?.payload?.createdOn || currentMessage?.message?.[0]?.createdOn || (/* @__PURE__ */ new Date()).toISOString();
     const isSystemSender = liveAgentInfo?.senderType === "system";
-    return /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: [styles68.container, isSystemSender && styles68.systemContainer] }, /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.iconContainer }, /* @__PURE__ */ React87.createElement(LiveAgentHeadsetIcon, { width: 18, height: 20, color: "#333333" })), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.textContainer }, /* @__PURE__ */ React87.createElement(
-      import_react_native82.Text,
+    return /* @__PURE__ */ React89.createElement(import_react_native84.View, { style: [styles70.container, isSystemSender && styles70.systemContainer] }, /* @__PURE__ */ React89.createElement(import_react_native84.View, { style: styles70.iconContainer }, /* @__PURE__ */ React89.createElement(LiveAgentHeadsetIcon, { width: 18, height: 20, color: "#333333" })), /* @__PURE__ */ React89.createElement(import_react_native84.View, { style: styles70.textContainer }, /* @__PURE__ */ React89.createElement(
+      import_react_native84.Text,
       {
         style: [
-          styles68.messageText,
+          styles70.messageText,
           { fontFamily }
         ]
       },
       displayText
-    )), /* @__PURE__ */ React87.createElement(import_react_native82.View, { style: styles68.timestampContainer }, /* @__PURE__ */ React87.createElement(
+    )), /* @__PURE__ */ React89.createElement(import_react_native84.View, { style: styles70.timestampContainer }, /* @__PURE__ */ React89.createElement(
       Time,
       {
         createdOn,
@@ -19802,7 +20152,7 @@ var LiveAgentTemplate = class extends BaseView_default {
     )));
   }
 };
-var styles68 = import_react_native82.StyleSheet.create({
+var styles70 = import_react_native84.StyleSheet.create({
   container: {
     width: "100%",
     alignItems: "center",
@@ -19846,7 +20196,7 @@ var styles68 = import_react_native82.StyleSheet.create({
 
 // bot-sdk/templates/BotTemplate.tsx
 init_helpers();
-var BotTemplate = class extends React88.Component {
+var BotTemplate = class extends React90.Component {
   static defaultProps;
   renderBubbleViews = (templateType, payload, theme, onListItemClick, onSeeMoreClick) => {
     if (onListItemClick) {
@@ -19887,7 +20237,7 @@ var BotTemplate = class extends React88.Component {
         if (liveAgentInfo?.senderType === "user") {
           return this.renderMessageText(payload, theme, templateType);
         }
-        return /* @__PURE__ */ React88.createElement(
+        return /* @__PURE__ */ React90.createElement(
           LiveAgentTemplate,
           {
             payload,
@@ -19898,78 +20248,80 @@ var BotTemplate = class extends React88.Component {
         );
       }
       case TEMPLATE_TYPES.BUTTON:
-        return /* @__PURE__ */ React88.createElement(Button2, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(Button2, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.CARD_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(CardTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(CardTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.LIST_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.IMAGE_MESSAGE:
-        return /* @__PURE__ */ React88.createElement(ImageTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ImageTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.TABLE_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(TableTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(TableTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.QUICK_REPLIES:
         return this.renderBotText(payload, templateType, theme);
       case TEMPLATE_TYPES.ERROR_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ErrorTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ErrorTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.CAROUSEL_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(CarouselTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(CarouselTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.ADVANCED_LIST_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(AdvancedListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(AdvancedListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.MINI_TABLE_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(MiniTableTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(MiniTableTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.BAR_CHART_TEMPLATE:
         if (payload?.stacked) {
-          return /* @__PURE__ */ React88.createElement(StackBarChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+          return /* @__PURE__ */ React90.createElement(StackBarChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
         }
-        return /* @__PURE__ */ React88.createElement(BarChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(BarChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.PIE_CHART_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(PieChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(PieChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.LINE_CHART_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(LineChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(LineChartTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.DATE_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(DateTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(DateTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.DATE_RANGE_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(DateTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(DateTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.TABLE_LIST_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(TableListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(TableListTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.ADVANCED_MULTI_SELECT_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(AdvanceMultiSelectTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(AdvanceMultiSelectTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.MULTI_SELECT_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(MultiSelectTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(MultiSelectTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.RADIO_OPTION_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(RadioOptionTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(RadioOptionTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.LIST_VIEW_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ListViewTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ListViewTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.DROPDOWN_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(DropdownTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(DropdownTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.FEEDBACK_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(FeedbackTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(FeedbackTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+      case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
+        return /* @__PURE__ */ React90.createElement(FeedbackSurveyTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.FORM_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(FormTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(FormTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.CLOCK_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ClockTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ClockTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.LISTWIDGET_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ListWidgetTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ListWidgetTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.AUDIO_MESSAGE:
-        return /* @__PURE__ */ React88.createElement(AudioTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(AudioTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.VIDEO_MESSAGE:
-        return /* @__PURE__ */ React88.createElement(VideoTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(VideoTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.USER_ATTACHEMENT_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(Attachements, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(Attachements, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.ARTICLE_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ArticleTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ArticleTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.ANSWER_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(AnswerTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(AnswerTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.OTP_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(OTPTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(OTPTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.RESET_PIN_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(ResetPinTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(ResetPinTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.LINK_MESSAGE:
-        return /* @__PURE__ */ React88.createElement(LinkTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(LinkTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.DIGITALFORM_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(DigitalFormTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(DigitalFormTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(PdfDownloadTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
+        return /* @__PURE__ */ React90.createElement(PdfDownloadTemplate, { payload, theme, onListItemClick: this.props.onListItemClick });
       case TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE:
         let navPayload = payload;
         if (!navPayload?.buttons || navPayload.buttons.length === 0) {
@@ -19981,7 +20333,7 @@ var BotTemplate = class extends React88.Component {
             }
           }
         }
-        return /* @__PURE__ */ React88.createElement(
+        return /* @__PURE__ */ React90.createElement(
           InternalAppNavigationTemplate,
           {
             payload: {
@@ -19994,7 +20346,7 @@ var BotTemplate = class extends React88.Component {
           }
         );
       case TEMPLATE_TYPES.PDF_DATA_RESPONSE:
-        return /* @__PURE__ */ React88.createElement(
+        return /* @__PURE__ */ React90.createElement(
           PdfDataResponseTemplate,
           {
             payload,
@@ -20004,7 +20356,7 @@ var BotTemplate = class extends React88.Component {
           }
         );
       case TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS:
-        return /* @__PURE__ */ React88.createElement(
+        return /* @__PURE__ */ React90.createElement(
           DisplayClaimsTemplate,
           {
             payload,
@@ -20014,7 +20366,7 @@ var BotTemplate = class extends React88.Component {
           }
         );
       case TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE:
-        return /* @__PURE__ */ React88.createElement(
+        return /* @__PURE__ */ React90.createElement(
           ClaimMoreDetailsTemplate,
           {
             payload,
@@ -20028,7 +20380,7 @@ var BotTemplate = class extends React88.Component {
         return null;
     }
     if (resolvedType === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS || payload?.template_type === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS || payload?.payload?.template_type === TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_CLAIMS) {
-      return /* @__PURE__ */ React88.createElement(
+      return /* @__PURE__ */ React90.createElement(
         DisplayClaimsTemplate,
         {
           payload,
@@ -20039,7 +20391,7 @@ var BotTemplate = class extends React88.Component {
       );
     }
     if (resolvedType === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE || payload?.template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE || payload?.payload?.template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE) {
-      return /* @__PURE__ */ React88.createElement(
+      return /* @__PURE__ */ React90.createElement(
         ClaimMoreDetailsTemplate,
         {
           payload,
@@ -20068,7 +20420,7 @@ var BotTemplate = class extends React88.Component {
             ...parsed,
             onListItemClick: this.props.onListItemClick
           };
-          return /* @__PURE__ */ React88.createElement(
+          return /* @__PURE__ */ React90.createElement(
             InternalAppNavigationTemplate,
             {
               payload: navPayload,
@@ -20083,7 +20435,7 @@ var BotTemplate = class extends React88.Component {
       if (this.props.renderMessageText) {
         return this.props.renderMessageText(messageTextProps);
       }
-      return /* @__PURE__ */ React88.createElement(
+      return /* @__PURE__ */ React90.createElement(
         MessageText_default,
         {
           ...messageTextProps?.messageTextProps,
@@ -20114,9 +20466,9 @@ var BotTemplate = class extends React88.Component {
       return null;
     }
     if (typeof text !== "string") {
-      return /* @__PURE__ */ React88.createElement(React88.Fragment, null);
+      return /* @__PURE__ */ React90.createElement(React90.Fragment, null);
     }
-    return /* @__PURE__ */ React88.createElement(
+    return /* @__PURE__ */ React90.createElement(
       BotText,
       {
         text,
@@ -20149,8 +20501,8 @@ var CustomTemplate_default = CustomTemplate;
 
 // bot-sdk/chat/KoreChat.tsx
 init_cjs_shims();
-var React116 = __toESM(require("react"));
-var import_react_native113 = require("react-native");
+var React118 = __toESM(require("react"));
+var import_react_native115 = require("react-native");
 
 // bot-sdk/utils/uuid.ts
 init_cjs_shims();
@@ -20192,13 +20544,13 @@ var import_react_native_safe_area_context = require("react-native-safe-area-cont
 
 // bot-sdk/chat/components/InputToolbar.tsx
 init_cjs_shims();
-var React94 = __toESM(require("react"));
-var import_react_native90 = require("react-native");
+var React96 = __toESM(require("react"));
+var import_react_native92 = require("react-native");
 
 // bot-sdk/chat/components/Composer.tsx
 init_cjs_shims();
 var import_react34 = __toESM(require("react"));
-var import_react_native83 = require("react-native");
+var import_react_native85 = require("react-native");
 init_Constant();
 init_Color();
 init_helpers();
@@ -20237,7 +20589,7 @@ function Composer({
   const [lineCount, setLineCount] = (0, import_react34.useState)(1);
   const lineCountRef = (0, import_react34.useRef)(1);
   lineCountRef.current = lineCount;
-  const animatedHeight = (0, import_react34.useRef)(new import_react_native83.Animated.Value(MIN_HEIGHT)).current;
+  const animatedHeight = (0, import_react34.useRef)(new import_react_native85.Animated.Value(MIN_HEIGHT)).current;
   (0, import_react34.useEffect)(() => {
     setTTS(isTTSenable);
   }, [isTTSenable]);
@@ -20270,10 +20622,10 @@ function Composer({
         MAX_HEIGHT,
         MIN_HEIGHT + (Math.min(clampedLines, 4) - 1) * LINE_HEIGHT
       );
-      import_react_native83.Animated.timing(animatedHeight, {
+      import_react_native85.Animated.timing(animatedHeight, {
         toValue: targetHeight,
         duration: 150,
-        easing: import_react_native83.Easing.ease,
+        easing: import_react_native85.Easing.ease,
         useNativeDriver: false
       }).start();
       determineInputSizeChange({
@@ -20375,7 +20727,7 @@ function Composer({
   const currentBorderWidth = 2;
   const textColor = invertColor(inputBoxBgColor, true);
   return /* @__PURE__ */ import_react34.default.createElement(
-    import_react_native83.View,
+    import_react_native85.View,
     {
       style: {
         justifyContent: "flex-end",
@@ -20384,7 +20736,7 @@ function Composer({
       }
     },
     /* @__PURE__ */ import_react34.default.createElement(
-      import_react_native83.Animated.View,
+      import_react_native85.Animated.View,
       {
         onLayout: (e) => {
           const w = e.nativeEvent.layout.width;
@@ -20414,7 +20766,7 @@ function Composer({
         }
       },
       /* @__PURE__ */ import_react34.default.createElement(
-        import_react_native83.TextInput,
+        import_react_native85.TextInput,
         {
           testID: placeholder2,
           accessible: true,
@@ -20423,23 +20775,23 @@ function Composer({
           placeholderTextColor: "#9CA3AF",
           selectionColor: textColor,
           multiline,
-          scrollEnabled: import_react_native83.Platform.OS === "ios" ? true : lineCount >= 4,
+          scrollEnabled: import_react_native85.Platform.OS === "ios" ? true : lineCount >= 4,
           maxLength: MAX_INPUT_TEXT_LENGTH,
           editable: !disableComposer,
           onContentSizeChange: handleContentSizeChange,
           onChangeText: handleChangeText,
           style: [
-            styles69.textInput,
+            styles71.textInput,
             {
               width: "100%",
               flex: 1,
               flexShrink: 1,
               minHeight: MIN_HEIGHT,
-              paddingTop: lineCount > 1 ? 9 : import_react_native83.Platform.OS === "ios" ? 9.5 : 8,
-              paddingBottom: lineCount > 1 ? 9 : import_react_native83.Platform.OS === "ios" ? 6 : 8,
+              paddingTop: lineCount > 1 ? 9 : import_react_native85.Platform.OS === "ios" ? 9.5 : 8,
+              paddingBottom: lineCount > 1 ? 9 : import_react_native85.Platform.OS === "ios" ? 6 : 8,
               paddingHorizontal: 12,
               fontSize: 14,
-              lineHeight: lineCount > 1 ? 21 : import_react_native83.Platform.OS === "android" ? 21 : void 0,
+              lineHeight: lineCount > 1 ? 21 : import_react_native85.Platform.OS === "android" ? 21 : void 0,
               fontStyle: "normal",
               fontWeight: "400",
               color: textColor,
@@ -20474,7 +20826,7 @@ function Composer({
         }
       ),
       theme?.v3?.footer?.buttons?.speaker?.show && /* @__PURE__ */ import_react34.default.createElement(
-        import_react_native83.TouchableOpacity,
+        import_react_native85.TouchableOpacity,
         {
           onPress: () => {
             const spacker = !isTTS;
@@ -20502,7 +20854,7 @@ function Composer({
     )
   );
 }
-var styles69 = import_react_native83.StyleSheet.create({
+var styles71 = import_react_native85.StyleSheet.create({
   emoji_main: {
     justifyContent: "center",
     alignItems: "center",
@@ -20535,12 +20887,12 @@ var styles69 = import_react_native83.StyleSheet.create({
 
 // bot-sdk/chat/components/Send.tsx
 init_cjs_shims();
-var React90 = __toESM(require("react"));
+var React92 = __toESM(require("react"));
 var import_react35 = require("react");
-var import_react_native84 = require("react-native");
+var import_react_native86 = require("react-native");
 init_Color();
 init_helpers();
-var styles70 = import_react_native84.StyleSheet.create({
+var styles72 = import_react_native86.StyleSheet.create({
   container: {
     width: 38,
     height: 38,
@@ -20565,7 +20917,7 @@ var Send = class extends import_react35.Component {
     super(props);
   }
   handleOnPress = () => {
-    import_react_native84.Keyboard.dismiss();
+    import_react_native86.Keyboard.dismiss();
     const { text, onSend } = this.props;
     if (text && text?.trim?.()?.length > 0) {
       onSend?.({ text: text.trim() }, true);
@@ -20585,22 +20937,22 @@ var Send = class extends import_react35.Component {
       sendButtonProps
     } = this.props;
     if (alwaysShowSend || text && text.trim().length > 0) {
-      return /* @__PURE__ */ React90.createElement(
-        import_react_native84.TouchableOpacity,
+      return /* @__PURE__ */ React92.createElement(
+        import_react_native86.TouchableOpacity,
         {
           testID: "send",
           accessible: true,
           accessibilityLabel: "send",
-          style: [styles70.container],
+          style: [styles72.container],
           onPress: this.handleOnPress,
           accessibilityRole: "button",
           disabled,
           ...sendButtonProps
         },
-        /* @__PURE__ */ React90.createElement(import_react_native84.View, null, children || /* @__PURE__ */ React90.createElement(import_react_native84.Text, { style: [styles70.text, textStyle3] }, label))
+        /* @__PURE__ */ React92.createElement(import_react_native86.View, null, children || /* @__PURE__ */ React92.createElement(import_react_native86.Text, { style: [styles72.text, textStyle3] }, label))
       );
     }
-    return /* @__PURE__ */ React90.createElement(import_react_native84.View, null);
+    return /* @__PURE__ */ React92.createElement(import_react_native86.View, null);
   }
 };
 
@@ -20611,10 +20963,10 @@ init_helpers();
 // bot-sdk/animation/FadeInToBottom.tsx
 init_cjs_shims();
 var import_react36 = __toESM(require("react"));
-var import_react_native85 = require("react-native");
+var import_react_native87 = require("react-native");
 var FadeInToBottom = class extends import_react36.Component {
-  fadeAnim = new import_react_native85.Animated.Value(0);
-  translateAnim = new import_react_native85.Animated.Value(100);
+  fadeAnim = new import_react_native87.Animated.Value(0);
+  translateAnim = new import_react_native87.Animated.Value(100);
   // Initial position is off-screen
   animation;
   constructor(props) {
@@ -20629,13 +20981,13 @@ var FadeInToBottom = class extends import_react36.Component {
       this.props.getRef(this);
     }
     const { duration = 500 } = this.props;
-    this.animation = import_react_native85.Animated.parallel([
-      import_react_native85.Animated.timing(this.fadeAnim, {
+    this.animation = import_react_native87.Animated.parallel([
+      import_react_native87.Animated.timing(this.fadeAnim, {
         toValue: 1,
         duration,
         useNativeDriver: true
       }),
-      import_react_native85.Animated.timing(this.translateAnim, {
+      import_react_native87.Animated.timing(this.translateAnim, {
         toValue: 0,
         // Adjust this value to control how far the element moves down
         duration,
@@ -20655,10 +21007,10 @@ var FadeInToBottom = class extends import_react36.Component {
       return this.props.children;
     }
     return /* @__PURE__ */ import_react36.default.createElement(
-      import_react_native85.Animated.View,
+      import_react_native87.Animated.View,
       {
         style: [
-          styles71.container,
+          styles73.container,
           {
             opacity: this.fadeAnim,
             transform: [{ translateY: this.translateAnim }]
@@ -20669,7 +21021,7 @@ var FadeInToBottom = class extends import_react36.Component {
     );
   }
 };
-var styles71 = import_react_native85.StyleSheet.create({
+var styles73 = import_react_native87.StyleSheet.create({
   container: {
     //flex: 1,
     // position: 'absolute',
@@ -20684,21 +21036,21 @@ var FadeInToBottom_default = FadeInToBottom;
 // bot-sdk/animation/FadeInToTop.tsx
 init_cjs_shims();
 var import_react37 = __toESM(require("react"));
-var import_react_native86 = require("react-native");
+var import_react_native88 = require("react-native");
 var FadeInToTop = class extends import_react37.Component {
-  fadeAnim = new import_react_native86.Animated.Value(0);
-  translateAnim = new import_react_native86.Animated.Value(200);
+  fadeAnim = new import_react_native88.Animated.Value(0);
+  translateAnim = new import_react_native88.Animated.Value(200);
   // Initial position is off-screen
   componentDidMount() {
     const { duration = 500 } = this.props;
-    const animation = import_react_native86.Animated.parallel([
-      import_react_native86.Animated.timing(this.translateAnim, {
+    const animation = import_react_native88.Animated.parallel([
+      import_react_native88.Animated.timing(this.translateAnim, {
         toValue: 0,
         // Adjust this value to control how far the element moves up
         duration,
         useNativeDriver: true
       }),
-      import_react_native86.Animated.timing(this.fadeAnim, {
+      import_react_native88.Animated.timing(this.fadeAnim, {
         toValue: 1,
         duration,
         useNativeDriver: true
@@ -20712,10 +21064,10 @@ var FadeInToTop = class extends import_react37.Component {
   }
   render() {
     return /* @__PURE__ */ import_react37.default.createElement(
-      import_react_native86.Animated.View,
+      import_react_native88.Animated.View,
       {
         style: [
-          styles72.container,
+          styles74.container,
           {
             opacity: this.fadeAnim,
             transform: [{ translateY: this.translateAnim }]
@@ -20726,7 +21078,7 @@ var FadeInToTop = class extends import_react37.Component {
     );
   }
 };
-var styles72 = import_react_native86.StyleSheet.create({
+var styles74 = import_react_native88.StyleSheet.create({
   container: {
     flex: 1
     // position: 'absolute',
@@ -20741,37 +21093,37 @@ var FadeInToTop_default = FadeInToTop;
 // bot-sdk/components/WaveFormView.tsx
 init_cjs_shims();
 var import_react38 = __toESM(require("react"));
-var import_react_native87 = require("react-native");
-var dotAnimations = Array.from({ length: 4 }).map(() => new import_react_native87.Animated.Value(1));
+var import_react_native89 = require("react-native");
+var dotAnimations = Array.from({ length: 4 }).map(() => new import_react_native89.Animated.Value(1));
 var keyframes1 = [0, 1, 0.8, 0.5, 0, 0.5, 0.8, 1, 0];
 var keyframes3 = [0, 1, 0.5, 0.2, 0, 0.2, 0.5, 0.8, 1, 0];
 var keyFramesList = [keyframes3, keyframes1];
 var AnimatedSoundBars = ({ barColor = "white" }) => {
   const loopAnimation = (node, index) => {
-    const loop = import_react_native87.Animated.sequence(
+    const loop = import_react_native89.Animated.sequence(
       keyFramesList[index % keyFramesList.length].map((toValue) => {
-        return import_react_native87.Animated.timing(node, {
+        return import_react_native89.Animated.timing(node, {
           toValue,
-          easing: import_react_native87.Easing.ease,
+          easing: import_react_native89.Easing.ease,
           useNativeDriver: true
         });
       })
     );
     return loop;
   };
-  const loadAnimation = (nodes) => import_react_native87.Animated.loop(import_react_native87.Animated.stagger(200, nodes.map(loopAnimation)))?.start?.();
+  const loadAnimation = (nodes) => import_react_native89.Animated.loop(import_react_native89.Animated.stagger(200, nodes.map(loopAnimation)))?.start?.();
   import_react38.default.useEffect(() => {
     setTimeout(() => {
       loadAnimation(dotAnimations);
     }, 1);
   }, []);
-  return /* @__PURE__ */ import_react38.default.createElement(import_react_native87.View, { style: styles73.row }, dotAnimations.map((animation, index) => {
+  return /* @__PURE__ */ import_react38.default.createElement(import_react_native89.View, { style: styles75.row }, dotAnimations.map((animation, index) => {
     return /* @__PURE__ */ import_react38.default.createElement(
-      import_react_native87.Animated.View,
+      import_react_native89.Animated.View,
       {
         key: `${index}`,
         style: [
-          styles73.bar,
+          styles75.bar,
           { backgroundColor: barColor },
           {
             transform: [
@@ -20790,7 +21142,7 @@ var WaveFormView = class extends import_react38.Component {
     return /* @__PURE__ */ import_react38.default.createElement(AnimatedSoundBars, { barColor: this.props.barColor || "white" });
   }
 };
-var styles73 = import_react_native87.StyleSheet.create({
+var styles75 = import_react_native89.StyleSheet.create({
   row: {
     // flex: 1,
     flexDirection: "row",
@@ -20809,8 +21161,8 @@ init_cjs_shims();
 
 // bot-sdk/utils/CustomVoiceRecognition.tsx
 init_cjs_shims();
-var import_react_native88 = require("react-native");
-var { VoiceRecognitionModule } = import_react_native88.NativeModules;
+var import_react_native90 = require("react-native");
+var { VoiceRecognitionModule } = import_react_native90.NativeModules;
 var CustomVoiceRecognition = class {
   eventEmitter = null;
   listeners = {};
@@ -20820,8 +21172,8 @@ var CustomVoiceRecognition = class {
   }
   initializeEventEmitter() {
     try {
-      if (import_react_native88.Platform.OS === "android" && VoiceRecognitionModule) {
-        this.eventEmitter = new import_react_native88.NativeEventEmitter(VoiceRecognitionModule);
+      if (import_react_native90.Platform.OS === "android" && VoiceRecognitionModule) {
+        this.eventEmitter = new import_react_native90.NativeEventEmitter(VoiceRecognitionModule);
         this.isInitialized = true;
       } else {
         console.warn("[CustomVoiceRecognition] Module not available or not on Android");
@@ -20943,7 +21295,7 @@ var CustomVoiceRecognition = class {
     return {
       available: !!VoiceRecognitionModule,
       initialized: this.isInitialized,
-      platform: import_react_native88.Platform.OS
+      platform: import_react_native90.Platform.OS
     };
   }
 };
@@ -20951,7 +21303,7 @@ var customVoiceRecognition = new CustomVoiceRecognition();
 var CustomVoiceRecognition_default = customVoiceRecognition;
 
 // bot-sdk/utils/VoiceRecorder.tsx
-var import_react_native89 = require("react-native");
+var import_react_native91 = require("react-native");
 var Voice = null;
 var Permissions = null;
 var modulesInitialized = false;
@@ -20962,7 +21314,7 @@ var loadNativeModules2 = () => {
   Voice = null;
   Permissions = null;
   try {
-    if (import_react_native89.Platform.OS === "android") {
+    if (import_react_native91.Platform.OS === "android") {
       try {
         const customVoiceInfo = CustomVoiceRecognition_default.getModuleInfo();
         if (customVoiceInfo.available && customVoiceInfo.initialized) {
@@ -20975,7 +21327,7 @@ var loadNativeModules2 = () => {
         console.error("[VoiceRecorder] CustomVoiceRecognition error:", androidError.message || androidError);
         Voice = null;
       }
-    } else if (import_react_native89.Platform.OS === "ios") {
+    } else if (import_react_native91.Platform.OS === "ios") {
       try {
         const VoiceModule = require("@react-native-voice/voice");
         Voice = VoiceModule?.default || VoiceModule;
@@ -20988,7 +21340,7 @@ var loadNativeModules2 = () => {
         Voice = null;
       }
     } else {
-      console.error("[VoiceRecorder] \u274C Unsupported platform:", import_react_native89.Platform.OS);
+      console.error("[VoiceRecorder] \u274C Unsupported platform:", import_react_native91.Platform.OS);
       Voice = null;
     }
     try {
@@ -21073,8 +21425,8 @@ var VoiceHelper = class {
   }
   initializeNativeModules() {
     try {
-      this.isAndroid = import_react_native89.Platform.OS === "android";
-      this.isIOS = import_react_native89.Platform.OS === "ios";
+      this.isAndroid = import_react_native91.Platform.OS === "android";
+      this.isIOS = import_react_native91.Platform.OS === "ios";
       const modules = loadNativeModules2();
       this.Voice = modules.Voice;
       this.Permissions = modules.Permissions;
@@ -21393,7 +21745,7 @@ var RECORD_STATE = {
   onSpeechError: "onSpeechError",
   onSpeechStop: "onSpeechStop"
 };
-var styles74 = import_react_native90.StyleSheet.create({
+var styles76 = import_react_native92.StyleSheet.create({
   handle_container: {
     alignItems: "center",
     height: 26,
@@ -21514,7 +21866,7 @@ var styles74 = import_react_native90.StyleSheet.create({
     height: 44
   }
 });
-var InputToolbar = class extends React94.Component {
+var InputToolbar = class extends React96.Component {
   static contextType = ThemeContext;
   voiceHelper = null;
   constructor(props) {
@@ -21527,13 +21879,13 @@ var InputToolbar = class extends React94.Component {
   }
   componentDidUpdate(prevProps) {
     if (this.props.composerHeight && this.props.composerHeight !== prevProps.composerHeight && this.state.composerHeight !== this.props.composerHeight) {
-      if (import_react_native90.Platform.OS === "android" && import_react_native90.UIManager.setLayoutAnimationEnabledExperimental) {
-        import_react_native90.UIManager.setLayoutAnimationEnabledExperimental(true);
+      if (import_react_native92.Platform.OS === "android" && import_react_native92.UIManager.setLayoutAnimationEnabledExperimental) {
+        import_react_native92.UIManager.setLayoutAnimationEnabledExperimental(true);
       }
-      import_react_native90.LayoutAnimation.configureNext({
+      import_react_native92.LayoutAnimation.configureNext({
         duration: 150,
         update: {
-          type: import_react_native90.LayoutAnimation.Types.easeInEaseOut
+          type: import_react_native92.LayoutAnimation.Types.easeInEaseOut
         }
       });
       this.setState({ composerHeight: this.props.composerHeight });
@@ -21609,8 +21961,8 @@ var InputToolbar = class extends React94.Component {
   };
   _renderActions = (_props) => {
     const theme = this.context;
-    return /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: { flexDirection: "row" } }, theme?.v3?.footer?.buttons?.menu?.show && /* @__PURE__ */ React94.createElement(
-      import_react_native90.TouchableOpacity,
+    return /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: { flexDirection: "row" } }, theme?.v3?.footer?.buttons?.menu?.show && /* @__PURE__ */ React96.createElement(
+      import_react_native92.TouchableOpacity,
       {
         onPress: () => {
           if (this.props.onMenuItemClick) {
@@ -21621,7 +21973,7 @@ var InputToolbar = class extends React94.Component {
         },
         style: { padding: 5, marginLeft: 5 }
       },
-      /* @__PURE__ */ React94.createElement(
+      /* @__PURE__ */ React96.createElement(
         SvgIcon,
         {
           name: "MenuIcon",
@@ -21630,8 +21982,8 @@ var InputToolbar = class extends React94.Component {
           color: theme?.v3?.footer?.buttons?.menu?.icon_color || theme?.v3?.footer?.icons_color || "#697586"
         }
       )
-    ), theme?.v3?.footer?.buttons?.attachment?.show && /* @__PURE__ */ React94.createElement(
-      import_react_native90.TouchableOpacity,
+    ), theme?.v3?.footer?.buttons?.attachment?.show && /* @__PURE__ */ React96.createElement(
+      import_react_native92.TouchableOpacity,
       {
         onPress: () => {
           if (this.props.onAttachedItemClick) {
@@ -21640,7 +21992,7 @@ var InputToolbar = class extends React94.Component {
         },
         style: { padding: 5 }
       },
-      /* @__PURE__ */ React94.createElement(
+      /* @__PURE__ */ React96.createElement(
         SvgIcon,
         {
           name: "AttachmentIcon",
@@ -21669,20 +22021,20 @@ var InputToolbar = class extends React94.Component {
     const theme = this.context;
     const isMicVisible = theme?.v3?.footer?.buttons?.microphone?.show === true && !this.props?.alwaysShowSend && !props?.alwaysShowSend;
     const sendButtonBgColor = this.getSendButtonBgColor(theme);
-    return /* @__PURE__ */ React94.createElement(Send, { ...props, alwaysShowSend: true, disabled: false }, isMicVisible ? /* @__PURE__ */ React94.createElement(
-      import_react_native90.View,
+    return /* @__PURE__ */ React96.createElement(Send, { ...props, alwaysShowSend: true, disabled: false }, isMicVisible ? /* @__PURE__ */ React96.createElement(
+      import_react_native92.View,
       {
         pointerEvents: this.props.isMediaLoading ? "none" : "auto",
-        style: [styles74.send_container]
+        style: [styles76.send_container]
       },
-      /* @__PURE__ */ React94.createElement(
-        import_react_native90.TouchableOpacity,
+      /* @__PURE__ */ React96.createElement(
+        import_react_native92.TouchableOpacity,
         {
           onPress: () => {
             this.handleVoiceTextSwitch();
           }
         },
-        /* @__PURE__ */ React94.createElement(
+        /* @__PURE__ */ React96.createElement(
           SvgIcon,
           {
             name: this.state.isSTTViewShow ? "KeyboardIcon" : "MicIcon",
@@ -21692,12 +22044,12 @@ var InputToolbar = class extends React94.Component {
           }
         )
       )
-    ) : /* @__PURE__ */ React94.createElement(
-      import_react_native90.View,
+    ) : /* @__PURE__ */ React96.createElement(
+      import_react_native92.View,
       {
         pointerEvents: "auto",
         style: [
-          styles74.send_container1,
+          styles76.send_container1,
           {
             backgroundColor: sendButtonBgColor,
             width: 38,
@@ -21706,7 +22058,7 @@ var InputToolbar = class extends React94.Component {
           }
         ]
       },
-      /* @__PURE__ */ React94.createElement(
+      /* @__PURE__ */ React96.createElement(
         SvgIcon,
         {
           name: "SendIcon",
@@ -21719,13 +22071,13 @@ var InputToolbar = class extends React94.Component {
   };
   handleInputSizeChanged = (dimensions) => {
     if (this.state.composerHeight !== dimensions.height) {
-      if (import_react_native90.Platform.OS === "android" && import_react_native90.UIManager.setLayoutAnimationEnabledExperimental) {
-        import_react_native90.UIManager.setLayoutAnimationEnabledExperimental(true);
+      if (import_react_native92.Platform.OS === "android" && import_react_native92.UIManager.setLayoutAnimationEnabledExperimental) {
+        import_react_native92.UIManager.setLayoutAnimationEnabledExperimental(true);
       }
-      import_react_native90.LayoutAnimation.configureNext({
+      import_react_native92.LayoutAnimation.configureNext({
         duration: 150,
         update: {
-          type: import_react_native90.LayoutAnimation.Types.easeInEaseOut
+          type: import_react_native92.LayoutAnimation.Types.easeInEaseOut
         }
       });
       this.setState({ composerHeight: dimensions.height });
@@ -21741,8 +22093,8 @@ var InputToolbar = class extends React94.Component {
     const theme = this.context;
     const sendButtonBgColor = this.getSendButtonBgColor(theme);
     const currentComposerHeight = this.state.composerHeight || this.props.composerHeight || 38;
-    return /* @__PURE__ */ React94.createElement(
-      import_react_native90.View,
+    return /* @__PURE__ */ React96.createElement(
+      import_react_native92.View,
       {
         style: {
           flex: 1,
@@ -21751,14 +22103,14 @@ var InputToolbar = class extends React94.Component {
           minHeight: currentComposerHeight
         }
       },
-      /* @__PURE__ */ React94.createElement(
+      /* @__PURE__ */ React96.createElement(
         FadeInToBottom_default,
         {
           getRef: (ref) => {
             this.fadeInToBottomRef = ref;
           }
         },
-        /* @__PURE__ */ React94.createElement(
+        /* @__PURE__ */ React96.createElement(
           Composer,
           {
             theme,
@@ -21819,7 +22171,7 @@ var InputToolbar = class extends React94.Component {
   onSpeechPartialResults = (e) => {
     this.voiceHelper?.resetCounter();
     if (e?.value?.length > 0) {
-      if (import_react_native90.Platform.OS !== "android")
+      if (import_react_native92.Platform.OS !== "android")
         this.props?.onSTTValue?.(e.value[0]);
       else
         this.props?.onSTTValue?.(e.value[0] + " ...");
@@ -21902,8 +22254,8 @@ var InputToolbar = class extends React94.Component {
   };
   renderSTTView() {
     const theme = this.context;
-    return /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: { flex: 1 } }, /* @__PURE__ */ React94.createElement(FadeInToTop_default, null, /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: styles74.stt_sub }, /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: styles74.stt_sub2 }, this.state.isRecordingstart ? /* @__PURE__ */ React94.createElement(WaveFormView, null) : /* @__PURE__ */ React94.createElement(
-      import_react_native90.TouchableOpacity,
+    return /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: { flex: 1 } }, /* @__PURE__ */ React96.createElement(FadeInToTop_default, null, /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: styles76.stt_sub }, /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: styles76.stt_sub2 }, this.state.isRecordingstart ? /* @__PURE__ */ React96.createElement(WaveFormView, null) : /* @__PURE__ */ React96.createElement(
+      import_react_native92.TouchableOpacity,
       {
         onPress: () => {
           if (this.state.recordState === RECORD_STATE.onSpeechEnd) {
@@ -21929,9 +22281,9 @@ var InputToolbar = class extends React94.Component {
             this.voiceHelper.startRecognizing();
           }
         },
-        style: styles74.stt_mic_main
+        style: styles76.stt_mic_main
       },
-      /* @__PURE__ */ React94.createElement(
+      /* @__PURE__ */ React96.createElement(
         SvgIcon,
         {
           name: this.state.recordState === RECORD_STATE.onSpeechEnd ? "SendIcon" : "MicIcon",
@@ -21940,19 +22292,19 @@ var InputToolbar = class extends React94.Component {
           color: Color_default.white
         }
       )
-    )), /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: {} }, /* @__PURE__ */ React94.createElement(
-      import_react_native90.Text,
+    )), /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: {} }, /* @__PURE__ */ React96.createElement(
+      import_react_native92.Text,
       {
         style: [
-          styles74.stt_title,
+          styles76.stt_title,
           {
             fontFamily: theme?.v3?.body?.font?.family || "Inter"
           }
         ]
       },
       this.getRecordTitle()
-    ), this.state.recordState !== RECORD_STATE.onSpeechStop && /* @__PURE__ */ React94.createElement(
-      import_react_native90.TouchableOpacity,
+    ), this.state.recordState !== RECORD_STATE.onSpeechStop && /* @__PURE__ */ React96.createElement(
+      import_react_native92.TouchableOpacity,
       {
         style: {
           backgroundColor: Color_default.transparent,
@@ -21977,8 +22329,8 @@ var InputToolbar = class extends React94.Component {
           );
         }
       },
-      /* @__PURE__ */ React94.createElement(
-        import_react_native90.Text,
+      /* @__PURE__ */ React96.createElement(
+        import_react_native92.Text,
         {
           style: {
             color: "#4B4EDE",
@@ -22009,7 +22361,7 @@ var InputToolbar = class extends React94.Component {
   }
   renderAccessory() {
     if (this.props.renderAccessory) {
-      return /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: [styles74.accessory, this.props.accessoryStyle] }, this.props.renderAccessory(this.props));
+      return /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: [styles76.accessory, this.props.accessoryStyle] }, this.props.renderAccessory(this.props));
     }
     return null;
   }
@@ -22035,22 +22387,22 @@ var InputToolbar = class extends React94.Component {
     const theme = this.context;
     const footerBgColor = theme?.v3?.footer?.bg_color || "#FFFFFF";
     const currentComposerHeight = this.state.composerHeight || this.props.composerHeight || 38;
-    return /* @__PURE__ */ React94.createElement(
-      import_react_native90.View,
+    return /* @__PURE__ */ React96.createElement(
+      import_react_native92.View,
       {
         style: [
-          styles74.container,
+          styles76.container,
           {
             backgroundColor: footerBgColor
           },
           this.props.containerStyle
         ]
       },
-      /* @__PURE__ */ React94.createElement(import_react_native90.View, { style: { flexDirection: "column" } }, this.renderSuggestionsView(), this.renderMediaView(), this.renderQuickRepliesView(theme), /* @__PURE__ */ React94.createElement(
-        import_react_native90.View,
+      /* @__PURE__ */ React96.createElement(import_react_native92.View, { style: { flexDirection: "column" } }, this.renderSuggestionsView(), this.renderMediaView(), this.renderQuickRepliesView(theme), /* @__PURE__ */ React96.createElement(
+        import_react_native92.View,
         {
           style: [
-            styles74.primary,
+            styles76.primary,
             {
               minHeight: currentComposerHeight,
               backgroundColor: "transparent"
@@ -22061,11 +22413,11 @@ var InputToolbar = class extends React94.Component {
         this.isShowActions() && this.renderActions(),
         theme?.v3?.footer?.buttons?.microphone?.show ? this.state.isSTTViewShow ? this.renderSTTView() : this.renderComposer() : this.renderComposer(),
         this.isShowActions() && this.renderSend()
-      ), /* @__PURE__ */ React94.createElement(
-        import_react_native90.Text,
+      ), /* @__PURE__ */ React96.createElement(
+        import_react_native92.Text,
         {
           style: [
-            styles74.disclaimerText,
+            styles76.disclaimerText,
             {
               fontFamily: theme?.v3?.body?.font?.family || "Inter"
             }
@@ -22081,19 +22433,19 @@ var InputToolbar = class extends React94.Component {
 
 // bot-sdk/chat/components/MessageContainer.tsx
 init_cjs_shims();
-var React99 = __toESM(require("react"));
+var React101 = __toESM(require("react"));
 var import_react40 = require("react");
-var import_react_native94 = require("react-native");
+var import_react_native96 = require("react-native");
 
 // bot-sdk/chat/components/Message.tsx
 init_cjs_shims();
-var React98 = __toESM(require("react"));
-var import_react_native93 = require("react-native");
+var React100 = __toESM(require("react"));
+var import_react_native95 = require("react-native");
 
 // bot-sdk/chat/components/Avatar.tsx
 init_cjs_shims();
 var import_react39 = __toESM(require("react"));
-var import_react_native91 = require("react-native");
+var import_react_native93 = require("react-native");
 init_helpers();
 var Avatar = class extends import_react39.Component {
   constructor(props) {
@@ -22128,7 +22480,7 @@ var Avatar = class extends import_react39.Component {
         UserAvatar,
         {
           avatarStyle: [
-            styles75[this.props.position].image,
+            styles77[this.props.position].image,
             this.props.imageStyle && this.props.imageStyle[this.props.position]
           ],
           textStyle: this.props.textStyle ? this.props.textStyle : {},
@@ -22159,19 +22511,19 @@ var Avatar = class extends import_react39.Component {
     }
     if (!showAvatarForEveryMessage && currentMessage && messageToCompare && isSameUser(currentMessage, messageToCompare) && isSameDay(currentMessage, messageToCompare)) {
       return /* @__PURE__ */ import_react39.default.createElement(
-        import_react_native91.View,
+        import_react_native93.View,
         {
           style: [
-            styles75[position].container,
-            styles75[position][computedStyle],
+            styles77[position].container,
+            styles77[position][computedStyle],
             containerStyle2 && containerStyle2[position]
           ]
         },
         renderAvatar ? /* @__PURE__ */ import_react39.default.createElement(
-          import_react_native91.View,
+          import_react_native93.View,
           {
             style: [
-              styles75[position].image,
+              styles77[position].image,
               imageStyle && imageStyle[position]
             ]
           }
@@ -22179,7 +22531,7 @@ var Avatar = class extends import_react39.Component {
           UserAvatar,
           {
             avatarStyle: [
-              styles75[position].image,
+              styles77[position].image,
               imageStyle && imageStyle[position]
             ]
           }
@@ -22187,11 +22539,11 @@ var Avatar = class extends import_react39.Component {
       );
     }
     return /* @__PURE__ */ import_react39.default.createElement(
-      import_react_native91.View,
+      import_react_native93.View,
       {
         style: [
-          styles75[position].container,
-          styles75[position][computedStyle],
+          styles77[position].container,
+          styles77[position][computedStyle],
           containerStyle2 && containerStyle2[position]
         ]
       },
@@ -22199,8 +22551,8 @@ var Avatar = class extends import_react39.Component {
     );
   }
 };
-var styles75 = {
-  left: import_react_native91.StyleSheet.create({
+var styles77 = {
+  left: import_react_native93.StyleSheet.create({
     container: {
       marginRight: 8
     },
@@ -22216,7 +22568,7 @@ var styles75 = {
       borderRadius: 18
     }
   }),
-  center: import_react_native91.StyleSheet.create({
+  center: import_react_native93.StyleSheet.create({
     container: {
       marginRight: 8
     },
@@ -22232,7 +22584,7 @@ var styles75 = {
       borderRadius: 18
     }
   }),
-  right: import_react_native91.StyleSheet.create({
+  right: import_react_native93.StyleSheet.create({
     container: {
       marginLeft: 8
     },
@@ -22252,15 +22604,15 @@ var styles75 = {
 
 // bot-sdk/chat/components/Bubble.tsx
 init_cjs_shims();
-var React97 = __toESM(require("react"));
-var import_react_native92 = require("react-native");
+var React99 = __toESM(require("react"));
+var import_react_native94 = require("react-native");
 init_Color();
 init_helpers();
 
 // bot-sdk/chat/BotChatContext.tsx
 init_cjs_shims();
-var React96 = __toESM(require("react"));
-var BotChatContext = React96.createContext({
+var React98 = __toESM(require("react"));
+var BotChatContext = React98.createContext({
   getLocale: () => "en",
   actionSheet: () => ({
     showActionSheetWithOptions: () => {
@@ -22272,7 +22624,7 @@ var BotChatContext = React96.createContext({
 init_Constant();
 var import_rn_kore_bot_socket_lib_v793 = __toESM(require("rn-kore-bot-socket-lib-v79"));
 init_PlatformCheck();
-var Bubble = class extends React97.Component {
+var Bubble = class extends React99.Component {
   static contextType = ThemeContext;
   actionSheet;
   static Bubble;
@@ -22280,9 +22632,9 @@ var Bubble = class extends React97.Component {
     super(props);
     this.actionSheet = BotChatContext;
     this.state = {
-      shakeAnim: new import_react_native92.Animated.Value(0),
+      shakeAnim: new import_react_native94.Animated.Value(0),
       // Initial X position
-      shakeInterpolate: new import_react_native92.Animated.Value(0)
+      shakeInterpolate: new import_react_native94.Animated.Value(0)
     };
   }
   static defaultProps;
@@ -22310,8 +22662,8 @@ var Bubble = class extends React97.Component {
   };
   shake = () => {
     this.state.shakeAnim.setValue(0);
-    import_react_native92.Animated.sequence([
-      import_react_native92.Animated.timing(this.state.shakeAnim, {
+    import_react_native94.Animated.sequence([
+      import_react_native94.Animated.timing(this.state.shakeAnim, {
         toValue: 1,
         duration: 500,
         // Duration of the shake
@@ -22340,12 +22692,12 @@ var Bubble = class extends React97.Component {
     } else {
       try {
         if (isAndroid) {
-          const androidVersion = parseInt(import_react_native92.Platform.Version, 10);
+          const androidVersion = parseInt(import_react_native94.Platform.Version, 10);
           if (androidVersion < 33) {
-            import_react_native92.ToastAndroid.showWithGravity(
+            import_react_native94.ToastAndroid.showWithGravity(
               "Copied",
-              import_react_native92.ToastAndroid.SHORT,
-              import_react_native92.ToastAndroid.BOTTOM
+              import_react_native94.ToastAndroid.SHORT,
+              import_react_native94.ToastAndroid.BOTTOM
             );
           }
         }
@@ -22357,7 +22709,7 @@ var Bubble = class extends React97.Component {
     const { currentMessage, nextMessage, position, containerToNextStyle } = this.props;
     if (currentMessage && nextMessage && position && isSameUser(currentMessage, nextMessage) && isSameDay(currentMessage, nextMessage)) {
       return [
-        styles76[position].containerToNext,
+        styles78[position].containerToNext,
         containerToNextStyle && containerToNextStyle[position]
       ];
     }
@@ -22372,7 +22724,7 @@ var Bubble = class extends React97.Component {
     } = this.props;
     if (currentMessage && previousMessage && position && isSameUser(currentMessage, previousMessage) && isSameDay(currentMessage, previousMessage)) {
       return [
-        styles76[position].containerToPrevious,
+        styles78[position].containerToPrevious,
         containerToPreviousStyle && containerToPreviousStyle[position]
       ];
     }
@@ -22397,10 +22749,10 @@ var Bubble = class extends React97.Component {
       return null;
     }
     if (typeof text !== "string") {
-      return /* @__PURE__ */ React97.createElement(React97.Fragment, null);
+      return /* @__PURE__ */ React99.createElement(React99.Fragment, null);
     }
     const theme = this.context;
-    return /* @__PURE__ */ React97.createElement(
+    return /* @__PURE__ */ React99.createElement(
       BotText,
       {
         text,
@@ -22416,7 +22768,7 @@ var Bubble = class extends React97.Component {
         return this.props.renderMessageText(messageTextProps);
       }
       const theme = this.context;
-      return /* @__PURE__ */ React97.createElement(MessageText_default, { ...messageTextProps, theme });
+      return /* @__PURE__ */ React99.createElement(MessageText_default, { ...messageTextProps, theme });
     }
     return null;
   };
@@ -22425,7 +22777,7 @@ var Bubble = class extends React97.Component {
   };
   renderBubbleViews = (templateType, payload, theme) => {
     const { containerStyle: containerStyle2, wrapperStyle, optionTitles, ...messageTextProps } = this.props;
-    return /* @__PURE__ */ React97.createElement(
+    return /* @__PURE__ */ React99.createElement(
       BotTemplate,
       {
         templateType,
@@ -22549,7 +22901,7 @@ var Bubble = class extends React97.Component {
       let CustomView = templateInjection?.get?.(templateType);
       if (CustomView) {
         try {
-          return /* @__PURE__ */ React97.createElement(
+          return /* @__PURE__ */ React99.createElement(
             CustomView,
             {
               payload,
@@ -22561,7 +22913,7 @@ var Bubble = class extends React97.Component {
         }
       }
     }
-    return /* @__PURE__ */ React97.createElement(import_react_native92.View, { style: { marginTop: normalize(0) } }, this.renderBubbleViews(templateType, payload, theme));
+    return /* @__PURE__ */ React99.createElement(import_react_native94.View, { style: { marginTop: normalize(0) } }, this.renderBubbleViews(templateType, payload, theme));
   };
   renderUsername = () => {
     return null;
@@ -22584,8 +22936,8 @@ var Bubble = class extends React97.Component {
     const primaryTextColor = theme?.v3?.general?.colors?.primary_text || "#111827";
     const fontFamily = theme?.v3?.body?.font?.family || "Inter";
     if (isUserMessage) {
-      return /* @__PURE__ */ React97.createElement(
-        import_react_native92.View,
+      return /* @__PURE__ */ React99.createElement(
+        import_react_native94.View,
         {
           style: {
             flexDirection: "row",
@@ -22594,7 +22946,7 @@ var Bubble = class extends React97.Component {
             marginBottom: 6
           }
         },
-        /* @__PURE__ */ React97.createElement(
+        /* @__PURE__ */ React99.createElement(
           Time,
           {
             createdOn,
@@ -22603,8 +22955,8 @@ var Bubble = class extends React97.Component {
             theme
           }
         ),
-        /* @__PURE__ */ React97.createElement(
-          import_react_native92.Text,
+        /* @__PURE__ */ React99.createElement(
+          import_react_native94.Text,
           {
             style: {
               fontSize: 13,
@@ -22619,13 +22971,13 @@ var Bubble = class extends React97.Component {
           },
           "You"
         ),
-        /* @__PURE__ */ React97.createElement(UserSilhouetteIcon, { width: 12, height: 12, color: primaryTextColor })
+        /* @__PURE__ */ React99.createElement(UserSilhouetteIcon, { width: 12, height: 12, color: primaryTextColor })
       );
     } else {
       const liveAgentInfo = extractLiveAgentInfo(this.props.currentMessage);
       const displayName = liveAgentInfo?.senderType === "user" && liveAgentInfo?.screenName || botName;
-      return /* @__PURE__ */ React97.createElement(
-        import_react_native92.View,
+      return /* @__PURE__ */ React99.createElement(
+        import_react_native94.View,
         {
           style: {
             flexDirection: "row",
@@ -22634,8 +22986,8 @@ var Bubble = class extends React97.Component {
             marginBottom: 6
           }
         },
-        /* @__PURE__ */ React97.createElement(
-          import_react_native92.Text,
+        /* @__PURE__ */ React99.createElement(
+          import_react_native94.Text,
           {
             style: {
               fontSize: 13,
@@ -22649,7 +23001,7 @@ var Bubble = class extends React97.Component {
           },
           displayName
         ),
-        /* @__PURE__ */ React97.createElement(
+        /* @__PURE__ */ React99.createElement(
           Time,
           {
             createdOn,
@@ -22678,49 +23030,49 @@ var Bubble = class extends React97.Component {
     const theme = this.context;
     const liveAgentInfo = extractLiveAgentInfo(this.props.currentMessage);
     const isLiveAgentSystem = liveAgentInfo?.senderType === "system" || position === "center";
-    return /* @__PURE__ */ React97.createElement(
-      import_react_native92.View,
+    return /* @__PURE__ */ React99.createElement(
+      import_react_native94.View,
       {
         style: [
-          styles76[position].container,
+          styles78[position].container,
           containerStyle2 && containerStyle2[position]
         ]
       },
       !isLiveAgentSystem && theme?.v3?.body?.time_stamp?.show !== false && theme?.v3?.body?.time_stamp?.position !== "bottom" && this.renderTime(),
-      /* @__PURE__ */ React97.createElement(
-        import_react_native92.View,
+      /* @__PURE__ */ React99.createElement(
+        import_react_native94.View,
         {
           style: [
-            styles76[position].wrapper,
+            styles78[position].wrapper,
             this.styledBubbleToNext(),
             this.styledBubbleToPrevious(),
             wrapperStyle && wrapperStyle[position]
           ]
         },
-        /* @__PURE__ */ React97.createElement(
-          import_react_native92.TouchableWithoutFeedback,
+        /* @__PURE__ */ React99.createElement(
+          import_react_native94.TouchableWithoutFeedback,
           {
             onPress: (event) => {
-              import_react_native92.Keyboard.dismiss();
+              import_react_native94.Keyboard.dismiss();
               this.props.onPress?.(this.props.currentMessage);
             },
             onLongPress: (event) => this.onLongPress(event, position === "right"),
             accessibilityRole: "text",
             ...this.props.touchableProps
           },
-          /* @__PURE__ */ React97.createElement(
-            import_react_native92.Animated.View,
+          /* @__PURE__ */ React99.createElement(
+            import_react_native94.Animated.View,
             {
               style: [
                 { transform: [{ translateX: this.state.shakeInterpolate }] }
               ]
             },
             this.renderBubbleContent(),
-            /* @__PURE__ */ React97.createElement(
-              import_react_native92.View,
+            /* @__PURE__ */ React99.createElement(
+              import_react_native94.View,
               {
                 style: [
-                  styles76[position].bottom,
+                  styles78[position].bottom,
                   bottomContainerStyle && bottomContainerStyle[position]
                 ]
               },
@@ -22734,8 +23086,8 @@ var Bubble = class extends React97.Component {
     );
   }
 };
-var styles76 = {
-  left: import_react_native92.StyleSheet.create({
+var styles78 = {
+  left: import_react_native94.StyleSheet.create({
     container: {
       flex: 1,
       alignItems: "flex-start"
@@ -22754,7 +23106,7 @@ var styles76 = {
       justifyContent: "flex-start"
     }
   }),
-  right: import_react_native92.StyleSheet.create({
+  right: import_react_native94.StyleSheet.create({
     container: {
       flex: 1,
       alignItems: "flex-end"
@@ -22773,7 +23125,7 @@ var styles76 = {
       justifyContent: "flex-end"
     }
   }),
-  content: import_react_native92.StyleSheet.create({
+  content: import_react_native94.StyleSheet.create({
     tick: {
       fontSize: normalize(10),
       backgroundColor: Color_default.backgroundTransparent,
@@ -22795,7 +23147,7 @@ var styles76 = {
       marginHorizontal: 10
     }
   }),
-  center: import_react_native92.StyleSheet.create({
+  center: import_react_native94.StyleSheet.create({
     containerToNext: {},
     containerToPrevious: {},
     container: {
@@ -22824,7 +23176,7 @@ var TIMESTAMP_OFFSET_TRIM = normalize(7);
 var effectiveTimestampAvatarOffset = () => Math.max(0, TIMESTAMP_ROW_OFFSET - TIMESTAMP_OFFSET_TRIM);
 var effectiveTimestampAvatarOffsetWhenTsBelow = () => TIMESTAMP_ROW_OFFSET;
 var AVATAR_MARGIN_BOTTOM_TS_TOP_ICON_BOTTOM = normalize(6);
-var styles77 = {
+var styles79 = {
   bot_icon: {
     height: normalize(23),
     width: normalize(23),
@@ -22845,7 +23197,7 @@ var styles77 = {
     resizeMode: "stretch",
     margin: 0
   },
-  left: import_react_native93.StyleSheet.create({
+  left: import_react_native95.StyleSheet.create({
     container: {
       flexDirection: "row",
       alignItems: "flex-start",
@@ -22854,7 +23206,7 @@ var styles77 = {
       marginRight: 0
     }
   }),
-  center: import_react_native93.StyleSheet.create({
+  center: import_react_native95.StyleSheet.create({
     container: {
       flexDirection: "row",
       alignItems: "stretch",
@@ -22863,7 +23215,7 @@ var styles77 = {
       marginRight: 0
     }
   }),
-  right: import_react_native93.StyleSheet.create({
+  right: import_react_native95.StyleSheet.create({
     container: {
       flexDirection: "row",
       alignItems: "flex-end",
@@ -22873,7 +23225,7 @@ var styles77 = {
     }
   })
 };
-var Message = class extends React98.Component {
+var Message = class extends React100.Component {
   botIconUrl = null;
   state = {
     imageLoadFailed: false
@@ -22958,11 +23310,11 @@ var Message = class extends React98.Component {
   renderDefaultBotAvatar = (avatarProps) => {
     const currentMessage = avatarProps.currentMessage || this.props.currentMessage;
     const iconUrl = currentMessage?.icon || this.props.fallbackBotIcon || null;
-    return /* @__PURE__ */ React98.createElement(
-      import_react_native93.View,
+    return /* @__PURE__ */ React100.createElement(
+      import_react_native95.View,
       {
         style: [
-          styles77.bot_icon_con2,
+          styles79.bot_icon_con2,
           {
             backgroundColor: Color_default.transparent,
             alignItems: "center",
@@ -22970,14 +23322,14 @@ var Message = class extends React98.Component {
           }
         ]
       },
-      /* @__PURE__ */ React98.createElement(
-        import_react_native93.Image,
+      /* @__PURE__ */ React100.createElement(
+        import_react_native95.Image,
         {
           source: this.state.imageLoadFailed || !iconUrl ? placeholder.default_bot_icon : {
             uri: iconUrl
           },
           resizeMode: "cover",
-          style: [styles77.bot_icon, { alignSelf: "center" }],
+          style: [styles79.bot_icon, { alignSelf: "center" }],
           onError: () => {
             this.setState({ imageLoadFailed: true });
           }
@@ -22997,7 +23349,7 @@ var Message = class extends React98.Component {
     const customRender = this.props.renderAvatar;
     const renderFn = customRender != null ? customRender : this.renderDefaultBotAvatar;
     const containerOffset = this.getTimestampAvatarOffset();
-    return /* @__PURE__ */ React98.createElement(
+    return /* @__PURE__ */ React100.createElement(
       Avatar,
       {
         renderAvatar: renderFn,
@@ -23010,7 +23362,7 @@ var Message = class extends React98.Component {
         onPressAvatar: this.props.onPressAvatar,
         onLongPressAvatar: this.props.onLongPressAvatar,
         containerStyle: {
-          [newPosition]: [styles77.bot_icon_con, containerOffset]
+          [newPosition]: [styles79.bot_icon_con, containerOffset]
         }
       }
     );
@@ -23032,7 +23384,7 @@ var Message = class extends React98.Component {
       onListItemClick: this.props.onListItemClick,
       onSendText: this.props.onSendText
     };
-    return /* @__PURE__ */ React98.createElement(Bubble, { ...newProps });
+    return /* @__PURE__ */ React100.createElement(Bubble, { ...newProps });
   }
   render() {
     const { currentMessage, nextMessage, position, containerStyle: containerStyle2 } = this.props;
@@ -23046,11 +23398,11 @@ var Message = class extends React98.Component {
       }
       const sameUser = isSameUser(currentMessage, nextMessage);
       const newPosition = position ? position : "left";
-      return /* @__PURE__ */ React98.createElement(import_react_native93.View, { style: { marginBottom: 16 } }, /* @__PURE__ */ React98.createElement(import_react_native93.View, { style: { flexDirection: "column" } }, this.renderDay(), /* @__PURE__ */ React98.createElement(import_react_native93.View, { style: { flexDirection: "row" } }, this.renderBotAvatarSlot(), /* @__PURE__ */ React98.createElement(
-        import_react_native93.View,
+      return /* @__PURE__ */ React100.createElement(import_react_native95.View, { style: { marginBottom: 16 } }, /* @__PURE__ */ React100.createElement(import_react_native95.View, { style: { flexDirection: "column" } }, this.renderDay(), /* @__PURE__ */ React100.createElement(import_react_native95.View, { style: { flexDirection: "row" } }, this.renderBotAvatarSlot(), /* @__PURE__ */ React100.createElement(
+        import_react_native95.View,
         {
           style: [
-            styles77[newPosition].container,
+            styles79[newPosition].container,
             containerStyle2 && containerStyle2[position ? position : "left"],
             { flex: 1 }
           ]
@@ -23058,7 +23410,7 @@ var Message = class extends React98.Component {
         this.renderBubble()
       ))));
     }
-    return /* @__PURE__ */ React98.createElement(React98.Fragment, null);
+    return /* @__PURE__ */ React100.createElement(React100.Fragment, null);
   }
 };
 
@@ -23067,7 +23419,7 @@ init_Color();
 init_Constant();
 var import_rn_kore_bot_socket_lib_v794 = __toESM(require("rn-kore-bot-socket-lib-v79"));
 init_helpers();
-var styles78 = import_react_native94.StyleSheet.create({
+var styles80 = import_react_native96.StyleSheet.create({
   container: {
     flex: 1
   },
@@ -23287,7 +23639,7 @@ var MessageContainer = class extends import_react40.PureComponent {
         return this.props.renderMessage(messageProps);
       }
       const theme = this.context;
-      return /* @__PURE__ */ React99.createElement(Message, { ...messageProps, theme });
+      return /* @__PURE__ */ React101.createElement(Message, { ...messageProps, theme });
     }
     return null;
   };
@@ -23299,28 +23651,28 @@ var MessageContainer = class extends import_react40.PureComponent {
   };
   renderChatEmpty = () => {
     if (this.props.renderChatEmpty) {
-      return this.props.inverted ? /* @__PURE__ */ React99.createElement(import_react_native94.View, { style: styles78.emptyChatContainer }, this.props.renderChatEmpty()) : this.props.renderChatEmpty();
+      return this.props.inverted ? /* @__PURE__ */ React101.createElement(import_react_native96.View, { style: styles80.emptyChatContainer }, this.props.renderChatEmpty()) : this.props.renderChatEmpty();
     }
-    return /* @__PURE__ */ React99.createElement(import_react_native94.View, { style: styles78.container });
+    return /* @__PURE__ */ React101.createElement(import_react_native96.View, { style: styles80.container });
   };
   renderHeaderWrapper = () => {
     const loadEarlierContent = this.renderLoadEarlier();
     if (!loadEarlierContent) {
       return null;
     }
-    return /* @__PURE__ */ React99.createElement(import_react_native94.View, { style: styles78.headerWrapper }, loadEarlierContent);
+    return /* @__PURE__ */ React101.createElement(import_react_native96.View, { style: styles80.headerWrapper }, loadEarlierContent);
   };
   renderScrollBottomComponent() {
     const { scrollToBottomComponent } = this.props;
     if (scrollToBottomComponent) {
       return scrollToBottomComponent();
     }
-    return /* @__PURE__ */ React99.createElement(import_react_native94.Text, null, "V");
+    return /* @__PURE__ */ React101.createElement(import_react_native96.Text, null, "V");
   }
   renderScrollToBottomWrapper() {
     const propsStyle = this.props.scrollToBottomStyle || {};
-    return /* @__PURE__ */ React99.createElement(import_react_native94.View, { style: [styles78.scrollToBottomStyle, propsStyle] }, /* @__PURE__ */ React99.createElement(
-      import_react_native94.TouchableOpacity,
+    return /* @__PURE__ */ React101.createElement(import_react_native96.View, { style: [styles80.scrollToBottomStyle, propsStyle] }, /* @__PURE__ */ React101.createElement(
+      import_react_native96.TouchableOpacity,
       {
         onPress: () => this.scrollToBottom(false),
         hitSlop: { top: 5, left: 5, right: 5, bottom: 5 }
@@ -23352,7 +23704,7 @@ var MessageContainer = class extends import_react40.PureComponent {
   };
   onEndReached = (distanceFromEnd) => {
     const { loadEarlier, onLoadEarlier, infiniteScroll, isLoadingEarlier } = this.props;
-    if (infiniteScroll && distanceFromEnd > 0 && distanceFromEnd <= 100 && loadEarlier && onLoadEarlier && !isLoadingEarlier && import_react_native94.Platform.OS !== "web") {
+    if (infiniteScroll && distanceFromEnd > 0 && distanceFromEnd <= 100 && loadEarlier && onLoadEarlier && !isLoadingEarlier && import_react_native96.Platform.OS !== "web") {
       onLoadEarlier();
     }
   };
@@ -23405,20 +23757,20 @@ var MessageContainer = class extends import_react40.PureComponent {
   };
   render() {
     const { inverted } = this.props;
-    return /* @__PURE__ */ React99.createElement(
-      import_react_native94.View,
+    return /* @__PURE__ */ React101.createElement(
+      import_react_native96.View,
       {
         style: [
-          this.props.alignTop ? styles78.containerAlignTop : styles78.container,
+          this.props.alignTop ? styles80.containerAlignTop : styles80.container,
           { backgroundColor: this.getBackgroundColor() }
         ],
         onTouchStart: () => {
-          import_react_native94.Keyboard.dismiss();
+          import_react_native96.Keyboard.dismiss();
         }
       },
       this.state.showScrollBottom && this.props.scrollToBottom ? this.renderScrollToBottomWrapper() : null,
-      /* @__PURE__ */ React99.createElement(
-        import_react_native94.FlatList,
+      /* @__PURE__ */ React101.createElement(
+        import_react_native96.FlatList,
         {
           ref: this.props.forwardRef,
           extraData: [this.props.extraData, this.props.isTyping],
@@ -23429,7 +23781,7 @@ var MessageContainer = class extends import_react40.PureComponent {
           showsVerticalScrollIndicator: false,
           data: this.props.messages,
           contentContainerStyle: [
-            styles78.contentContainerStyle,
+            styles80.contentContainerStyle,
             this.props.listViewProps?.contentContainerStyle
           ],
           renderItem: this.renderRow,
@@ -23460,13 +23812,13 @@ var MessageContainer = class extends import_react40.PureComponent {
           }
         }
       ),
-      this.state.loadingHistory ? /* @__PURE__ */ React99.createElement(
-        import_react_native94.ActivityIndicator,
+      this.state.loadingHistory ? /* @__PURE__ */ React101.createElement(
+        import_react_native96.ActivityIndicator,
         {
           size: "large",
           style: { flex: 1, width: getWindowWidth(), position: "absolute" }
         }
-      ) : /* @__PURE__ */ React99.createElement(React99.Fragment, null)
+      ) : /* @__PURE__ */ React101.createElement(React101.Fragment, null)
     );
   }
   getBackgroundColor = () => {
@@ -23485,7 +23837,7 @@ var import_rn_kore_bot_socket_lib_v799 = __toESM(require("rn-kore-bot-socket-lib
 
 // bot-sdk/utils/patchKoreBotClient.ts
 init_cjs_shims();
-var import_react_native95 = require("react-native");
+var import_react_native97 = require("react-native");
 var import_rn_kore_bot_socket_lib_v795 = __toESM(require("rn-kore-bot-socket-lib-v79"));
 function applyKoreBotClientPatches() {
   try {
@@ -23573,7 +23925,7 @@ function applyKoreBotClientPatches() {
         name: botName,
         _id: botId,
         customData: mergedCustomData,
-        channelClient: import_react_native95.Platform.OS
+        channelClient: import_react_native97.Platform.OS
       };
       if (typeof client.initialize === "function") {
         client.initialize(client.botInfo, client.botCustomData);
@@ -23786,8 +24138,8 @@ init_helpers();
 
 // bot-sdk/templates/QuickReplies.tsx
 init_cjs_shims();
-var React100 = __toESM(require("react"));
-var import_react_native96 = require("react-native");
+var React102 = __toESM(require("react"));
+var import_react_native98 = require("react-native");
 init_helpers();
 var QuickReplies = class extends BaseView_default {
   constructor(props) {
@@ -23805,12 +24157,12 @@ var QuickReplies = class extends BaseView_default {
   }
   renderQuickRepliesView = () => {
     if (!this.props?.quick_replies) {
-      return /* @__PURE__ */ React100.createElement(React100.Fragment, null);
+      return /* @__PURE__ */ React102.createElement(React102.Fragment, null);
     }
     const btheme = getBubbleTheme(this.props?.theme);
     const views = this.props?.quick_replies.map((item, index) => {
-      return /* @__PURE__ */ React100.createElement(
-        import_react_native96.TouchableOpacity,
+      return /* @__PURE__ */ React102.createElement(
+        import_react_native98.TouchableOpacity,
         {
           key: index + "",
           onPress: () => {
@@ -23820,11 +24172,11 @@ var QuickReplies = class extends BaseView_default {
             this.props?.itemClick?.(item);
           }
         },
-        /* @__PURE__ */ React100.createElement(
-          import_react_native96.View,
+        /* @__PURE__ */ React102.createElement(
+          import_react_native98.View,
           {
             style: this.props.quick_container_style ? this.props.quick_container_style : [
-              styles79.quick_container,
+              styles81.quick_container,
               {
                 borderColor: btheme?.BUBBLE_LEFT_BG_COLOR || "#3F51B5",
                 backgroundColor: btheme?.BUBBLE_LEFT_BG_COLOR || "#3F51B5",
@@ -23832,20 +24184,20 @@ var QuickReplies = class extends BaseView_default {
               }
             ]
           },
-          item?.image_url && /* @__PURE__ */ React100.createElement(import_react_native96.View, { style: styles79.image_bg }, /* @__PURE__ */ React100.createElement(
-            import_react_native96.Image,
+          item?.image_url && /* @__PURE__ */ React102.createElement(import_react_native98.View, { style: styles81.image_bg }, /* @__PURE__ */ React102.createElement(
+            import_react_native98.Image,
             {
               source: { uri: item?.image_url },
               style: [
-                this.props.quick_image_style ? this.props.quick_image_style : styles79.image,
+                this.props.quick_image_style ? this.props.quick_image_style : styles81.image,
                 {
                   borderRadius: normalize(30)
                 }
               ]
             }
           )),
-          /* @__PURE__ */ React100.createElement(
-            import_react_native96.Text,
+          /* @__PURE__ */ React102.createElement(
+            import_react_native98.Text,
             {
               style: this.props.quck_text_style ? this.props.quck_text_style : [
                 {
@@ -23863,8 +24215,8 @@ var QuickReplies = class extends BaseView_default {
         )
       );
     });
-    return views && views.length > 0 ? /* @__PURE__ */ React100.createElement(
-      import_react_native96.ScrollView,
+    return views && views.length > 0 ? /* @__PURE__ */ React102.createElement(
+      import_react_native98.ScrollView,
       {
         pointerEvents: this.state.isClickedItem ? "none" : "auto",
         contentContainerStyle: {
@@ -23879,13 +24231,13 @@ var QuickReplies = class extends BaseView_default {
         keyboardShouldPersistTaps: "handled",
         horizontal: !this.props.isVertical
       },
-      /* @__PURE__ */ React100.createElement(
-        import_react_native96.View,
+      /* @__PURE__ */ React102.createElement(
+        import_react_native98.View,
         {
-          style: styles79.quick_main_container
+          style: styles81.quick_main_container
         },
-        /* @__PURE__ */ React100.createElement(
-          import_react_native96.View,
+        /* @__PURE__ */ React102.createElement(
+          import_react_native98.View,
           {
             style: {
               height: 1,
@@ -23898,13 +24250,13 @@ var QuickReplies = class extends BaseView_default {
         ),
         views
       )
-    ) : /* @__PURE__ */ React100.createElement(React100.Fragment, null);
+    ) : /* @__PURE__ */ React102.createElement(React102.Fragment, null);
   };
   render() {
     return this.renderQuickRepliesView();
   }
 };
-var styles79 = import_react_native96.StyleSheet.create({
+var styles81 = import_react_native98.StyleSheet.create({
   image_bg: {
     justifyContent: "center",
     alignItems: "center"
@@ -23961,14 +24313,14 @@ init_Color();
 
 // bot-sdk/chat/components/BotTypingIndicator.tsx
 init_cjs_shims();
-var React101 = __toESM(require("react"));
+var React103 = __toESM(require("react"));
 var import_react41 = require("react");
-var import_react_native97 = require("react-native");
+var import_react_native99 = require("react-native");
 init_helpers();
 var TypingIndicator = class extends import_react41.Component {
   static contextType = ThemeContext;
   typingTimer = null;
-  animatedColor = new import_react_native97.Animated.Value(0);
+  animatedColor = new import_react_native99.Animated.Value(0);
   animationLoop = null;
   _isMounted = false;
   constructor(props) {
@@ -24022,11 +24374,11 @@ var TypingIndicator = class extends import_react41.Component {
       this.animationLoop.stop();
     }
     this.animatedColor.setValue(0);
-    this.animationLoop = import_react_native97.Animated.loop(
-      import_react_native97.Animated.timing(this.animatedColor, {
+    this.animationLoop = import_react_native99.Animated.loop(
+      import_react_native99.Animated.timing(this.animatedColor, {
         toValue: 1,
         duration: 1200,
-        easing: import_react_native97.Easing.linear,
+        easing: import_react_native99.Easing.linear,
         useNativeDriver: false
       })
     );
@@ -24058,11 +24410,11 @@ var TypingIndicator = class extends import_react41.Component {
       inputRange: [0, 1 / 3, 2 / 3, 1],
       outputRange: ["#B3D1EB", "#DBE7F2", "#C3DAEB", "#B3D1EB"]
     });
-    return /* @__PURE__ */ React101.createElement(import_react_native97.View, { style: styles80.container }, /* @__PURE__ */ React101.createElement(import_react_native97.View, { style: [styles80.box, styles80.box1] }, /* @__PURE__ */ React101.createElement(import_react_native97.View, { style: styles80.row }, /* @__PURE__ */ React101.createElement(
-      import_react_native97.Text,
+    return /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.container }, /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: [styles82.box, styles82.box1] }, /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.row }, /* @__PURE__ */ React103.createElement(
+      import_react_native99.Text,
       {
         style: [
-          styles80.text,
+          styles82.text,
           {
             color: botMsgColor,
             ...fontFamily ? { fontFamily } : {}
@@ -24070,36 +24422,36 @@ var TypingIndicator = class extends import_react41.Component {
         ]
       },
       this.state.indicatorText
-    ), /* @__PURE__ */ React101.createElement(import_react_native97.View, { style: styles80.dotsContainer }, /* @__PURE__ */ React101.createElement(
-      import_react_native97.Animated.View,
+    ), /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.dotsContainer }, /* @__PURE__ */ React103.createElement(
+      import_react_native99.Animated.View,
       {
         style: [
-          styles80.dot,
-          styles80.dotSpacing,
+          styles82.dot,
+          styles82.dotSpacing,
           { backgroundColor: dot1Color }
         ]
       }
-    ), /* @__PURE__ */ React101.createElement(
-      import_react_native97.Animated.View,
+    ), /* @__PURE__ */ React103.createElement(
+      import_react_native99.Animated.View,
       {
         style: [
-          styles80.dot,
-          styles80.dotSpacing,
+          styles82.dot,
+          styles82.dotSpacing,
           { backgroundColor: dot2Color }
         ]
       }
-    ), /* @__PURE__ */ React101.createElement(
-      import_react_native97.Animated.View,
+    ), /* @__PURE__ */ React103.createElement(
+      import_react_native99.Animated.View,
       {
         style: [
-          styles80.dot,
+          styles82.dot,
           { backgroundColor: dot3Color }
         ]
       }
     )))));
   }
 };
-var styles80 = import_react_native97.StyleSheet.create({
+var styles82 = import_react_native99.StyleSheet.create({
   container: {
     justifyContent: "center",
     alignItems: "center",
@@ -24140,20 +24492,20 @@ var styles80 = import_react_native97.StyleSheet.create({
 
 // bot-sdk/chat/components/header/ChatHeader.tsx
 init_cjs_shims();
-var React105 = __toESM(require("react"));
-var import_react_native101 = require("react-native");
+var React107 = __toESM(require("react"));
+var import_react_native103 = require("react-native");
 init_Constant();
 
 // bot-sdk/chat/components/header/CompactHeader.tsx
 init_cjs_shims();
-var React103 = __toESM(require("react"));
-var import_react_native99 = require("react-native");
+var React105 = __toESM(require("react"));
+var import_react_native101 = require("react-native");
 init_helpers();
 
 // bot-sdk/chat/components/header/BaseHeader.tsx
 init_cjs_shims();
 var import_react42 = __toESM(require("react"));
-var import_react_native98 = require("react-native");
+var import_react_native100 = require("react-native");
 init_helpers();
 init_Constant();
 init_Color();
@@ -24200,10 +24552,10 @@ var BaseHeader = class extends import_react42.default.Component {
       return /* @__PURE__ */ import_react42.default.createElement(import_react42.default.Fragment, null);
     }
     if (type === "custom" && theme?.v3?.header?.icon?.icon_url) {
-      return /* @__PURE__ */ import_react42.default.createElement(import_react_native98.View, { style: styles81.header_icon_main }, /* @__PURE__ */ import_react42.default.createElement(
-        import_react_native98.Image,
+      return /* @__PURE__ */ import_react42.default.createElement(import_react_native100.View, { style: styles83.header_icon_main }, /* @__PURE__ */ import_react42.default.createElement(
+        import_react_native100.Image,
         {
-          style: styles81.header_icon_main,
+          style: styles83.header_icon_main,
           testID: "image-custom",
           source: {
             uri: theme?.v3?.header?.icon?.icon_url
@@ -24214,10 +24566,10 @@ var BaseHeader = class extends import_react42.default.Component {
       ));
     }
     return /* @__PURE__ */ import_react42.default.createElement(
-      import_react_native98.View,
+      import_react_native100.View,
       {
         style: [
-          styles81.header_icon_main,
+          styles83.header_icon_main,
           customProps,
           {
             backgroundColor: theme?.v3?.body?.user_message?.bg_color ? theme?.v3?.body?.user_message?.bg_color : Color_default.header_blue
@@ -24238,11 +24590,11 @@ var BaseHeader = class extends import_react42.default.Component {
     if (!iconName) {
       return /* @__PURE__ */ import_react42.default.createElement(import_react42.default.Fragment, null);
     }
-    const Wrapper = id ? import_react_native98.TouchableOpacity : import_react_native98.View;
+    const Wrapper = id ? import_react_native100.TouchableOpacity : import_react_native100.View;
     return /* @__PURE__ */ import_react42.default.createElement(
       Wrapper,
       {
-        style: [styles81.icon_container, {}, styleProps, {}],
+        style: [styles83.icon_container, {}, styleProps, {}],
         onPress: () => this.onHeaderIconPress(id)
       },
       /* @__PURE__ */ import_react42.default.createElement(
@@ -24263,7 +24615,7 @@ var BaseHeader = class extends import_react42.default.Component {
   };
   onDropdownMenuView = (theme, iconColor) => {
     let buttons = theme?.v3?.header?.buttons;
-    return /* @__PURE__ */ import_react42.default.createElement(import_react_native98.View, { style: styles81.dropdown_main }, /* @__PURE__ */ import_react42.default.createElement(
+    return /* @__PURE__ */ import_react42.default.createElement(import_react_native100.View, { style: styles83.dropdown_main }, /* @__PURE__ */ import_react42.default.createElement(
       LazyPopover_default,
       {
         mode: "rn-modal",
@@ -24275,9 +24627,9 @@ var BaseHeader = class extends import_react42.default.Component {
           });
         },
         from: /* @__PURE__ */ import_react42.default.createElement(
-          import_react_native98.TouchableOpacity,
+          import_react_native100.TouchableOpacity,
           {
-            style: [styles81.pop_main, styles81.header_right_button],
+            style: [styles83.pop_main, styles83.header_right_button],
             onPress: () => {
               this.setState({
                 showPopover: true
@@ -24295,7 +24647,7 @@ var BaseHeader = class extends import_react42.default.Component {
           )
         )
       },
-      /* @__PURE__ */ import_react42.default.createElement(import_react_native98.View, { style: styles81.pop_sub }, buttons?.help?.show && this.renderMenuItem(HeaderIconsId.HELP, "Help", "HeaderHelp"), buttons?.live_agent?.show && this.renderMenuItem(
+      /* @__PURE__ */ import_react42.default.createElement(import_react_native100.View, { style: styles83.pop_sub }, buttons?.help?.show && this.renderMenuItem(HeaderIconsId.HELP, "Help", "HeaderHelp"), buttons?.live_agent?.show && this.renderMenuItem(
         HeaderIconsId.LIVE_AGENT,
         "Live Agent",
         "HeaderTalk"
@@ -24308,7 +24660,7 @@ var BaseHeader = class extends import_react42.default.Component {
   };
   renderMenuItem = (id, title, iconId = "HeaderHelp") => {
     return /* @__PURE__ */ import_react42.default.createElement(
-      import_react_native98.TouchableOpacity,
+      import_react_native100.TouchableOpacity,
       {
         onPress: () => {
           this.setState({
@@ -24316,12 +24668,12 @@ var BaseHeader = class extends import_react42.default.Component {
           });
           this.onHeaderIconPress(id);
         },
-        style: styles81.popover_main_2
+        style: styles83.popover_main_2
       },
-      /* @__PURE__ */ import_react42.default.createElement(import_react_native98.View, { style: styles81.popover_item_main }, this.renderIcon(void 0, iconId, 17, 17, {
+      /* @__PURE__ */ import_react42.default.createElement(import_react_native100.View, { style: styles83.popover_item_main }, this.renderIcon(void 0, iconId, 17, 17, {
         marginStart: 0
-      }), /* @__PURE__ */ import_react42.default.createElement(import_react_native98.View, { style: styles81.popover_item_text_main }, /* @__PURE__ */ import_react42.default.createElement(
-        import_react_native98.Text,
+      }), /* @__PURE__ */ import_react42.default.createElement(import_react_native100.View, { style: styles83.popover_item_text_main }, /* @__PURE__ */ import_react42.default.createElement(
+        import_react_native100.Text,
         {
           style: {
             fontSize: normalize(13),
@@ -24345,7 +24697,7 @@ var BaseHeader = class extends import_react42.default.Component {
       stylePropsMain = {};
     }
     return /* @__PURE__ */ import_react42.default.createElement(
-      import_react_native98.View,
+      import_react_native100.View,
       {
         style: [
           {
@@ -24362,7 +24714,7 @@ var BaseHeader = class extends import_react42.default.Component {
         "HeaderMenu",
         20,
         20,
-        [styleProps, styles81.header_right_button],
+        [styleProps, styles83.header_right_button],
         iconColor
       ),
       buttons?.help?.show !== false && this.renderIcon(
@@ -24370,7 +24722,7 @@ var BaseHeader = class extends import_react42.default.Component {
         "HeaderHelp",
         20,
         20,
-        [styleProps, styles81.header_right_button],
+        [styleProps, styles83.header_right_button],
         iconColor
       ),
       buttons?.live_agent?.show && this.renderIcon(
@@ -24378,7 +24730,7 @@ var BaseHeader = class extends import_react42.default.Component {
         "HeaderTalk",
         20,
         20,
-        [styleProps, styles81.header_right_button],
+        [styleProps, styles83.header_right_button],
         iconColor
       ),
       buttons?.close?.show !== false && this.renderIcon(
@@ -24386,7 +24738,7 @@ var BaseHeader = class extends import_react42.default.Component {
         "HeaderClose",
         20,
         20,
-        [styleProps, styles81.header_right_button],
+        [styleProps, styles83.header_right_button],
         iconColor
       ),
       buttons?.threeDots?.show && this.onDropdownMenuView(theme, iconColor)
@@ -24412,7 +24764,7 @@ var BaseHeader = class extends import_react42.default.Component {
     return SHOW_BUTTONS_LIMIT < count;
   }
 };
-var styles81 = import_react_native98.StyleSheet.create({
+var styles83 = import_react_native100.StyleSheet.create({
   header_icon_main: {
     backgroundColor: Color_default.header_blue,
     width: normalize(30),
@@ -24522,11 +24874,11 @@ var CompactHeader = class extends BaseHeader {
     const paddingRight = this.props.headerPaddingRight !== void 0 ? this.props.headerPaddingRight : this.props.headerPaddingHorizontal !== void 0 ? this.props.headerPaddingHorizontal : 16;
     const paddingTop = 12;
     const paddingBottom = 10;
-    return /* @__PURE__ */ React103.createElement(
-      import_react_native99.View,
+    return /* @__PURE__ */ React105.createElement(
+      import_react_native101.View,
       {
         style: [
-          styles82.main,
+          styles84.main,
           {
             backgroundColor: headerColor,
             borderBottomColor: headerColor,
@@ -24538,16 +24890,16 @@ var CompactHeader = class extends BaseHeader {
           this.props.headerStyle
         ]
       },
-      /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.sub_con }, this.renderBackIcon(
+      /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.sub_con }, this.renderBackIcon(
         {},
         {},
         theme?.v3?.header?.icons_color || invertColor(headerColor, true)
-      ), /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.sub_con1 }, theme?.v3?.header?.icon?.show && /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.back_icon_container }, this.renderHeaderIcon(theme)), /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.title_main }, /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.title_sub_con }, /* @__PURE__ */ React103.createElement(
-        import_react_native99.Text,
+      ), /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.sub_con1 }, theme?.v3?.header?.icon?.show && /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.back_icon_container }, this.renderHeaderIcon(theme)), /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.title_main }, /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.title_sub_con }, /* @__PURE__ */ React105.createElement(
+        import_react_native101.Text,
         {
           numberOfLines: 1,
           style: [
-            styles82.title_text,
+            styles84.title_text,
             {
               color: theme?.v3?.header?.sub_title?.color || "#6B7280",
               fontFamily
@@ -24555,12 +24907,12 @@ var CompactHeader = class extends BaseHeader {
           ]
         },
         topText
-      )), /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.title_sub_con1 }, /* @__PURE__ */ React103.createElement(
-        import_react_native99.Text,
+      )), /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.title_sub_con1 }, /* @__PURE__ */ React105.createElement(
+        import_react_native101.Text,
         {
           numberOfLines: 1,
           style: [
-            styles82.title_sub_text,
+            styles84.title_sub_text,
             {
               color: theme?.v3?.header?.title?.color || "#111827",
               fontFamily
@@ -24568,7 +24920,7 @@ var CompactHeader = class extends BaseHeader {
           ]
         },
         bottomText
-      )))), /* @__PURE__ */ React103.createElement(import_react_native99.View, { style: styles82.right_icon_container }, this.renderRightSideIcons(
+      )))), /* @__PURE__ */ React105.createElement(import_react_native101.View, { style: styles84.right_icon_container }, this.renderRightSideIcons(
         theme,
         {},
         {},
@@ -24577,7 +24929,7 @@ var CompactHeader = class extends BaseHeader {
     );
   }
 };
-var styles82 = import_react_native99.StyleSheet.create({
+var styles84 = import_react_native101.StyleSheet.create({
   sub_con1: {
     flex: 1,
     flexDirection: "row",
@@ -24648,8 +25000,8 @@ var styles82 = import_react_native99.StyleSheet.create({
 
 // bot-sdk/chat/components/header/MediumHeader.tsx
 init_cjs_shims();
-var React104 = __toESM(require("react"));
-var import_react_native100 = require("react-native");
+var React106 = __toESM(require("react"));
+var import_react_native102 = require("react-native");
 init_helpers();
 var MediumHeader = class extends BaseHeader {
   constructor(props) {
@@ -24687,11 +25039,11 @@ var MediumHeader = class extends BaseHeader {
     const paddingRight = this.props.headerPaddingRight !== void 0 ? this.props.headerPaddingRight : this.props.headerPaddingHorizontal !== void 0 ? this.props.headerPaddingHorizontal : 16;
     const paddingTop = 12;
     const paddingBottom = 10;
-    return /* @__PURE__ */ React104.createElement(
-      import_react_native100.View,
+    return /* @__PURE__ */ React106.createElement(
+      import_react_native102.View,
       {
         style: [
-          styles83.main,
+          styles85.main,
           {
             backgroundColor: headerColor,
             borderBottomColor: headerColor,
@@ -24703,18 +25055,18 @@ var MediumHeader = class extends BaseHeader {
           this.props.headerStyle
         ]
       },
-      /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.sub_con }, this.renderBackIcon(
+      /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.sub_con }, this.renderBackIcon(
         {},
         {},
         theme?.v3?.header?.icons_color || invertColor(headerColor, true)
-      ), /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.sub_con1 }, theme?.v3?.header?.icon?.show && /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.back_icon_container }, this.renderHeaderIcon(theme, {
+      ), /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.sub_con1 }, theme?.v3?.header?.icon?.show && /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.back_icon_container }, this.renderHeaderIcon(theme, {
         marginStart: 0
-      })), /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.title_main }, /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.title_sub_con }, /* @__PURE__ */ React104.createElement(
-        import_react_native100.Text,
+      })), /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.title_main }, /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.title_sub_con }, /* @__PURE__ */ React106.createElement(
+        import_react_native102.Text,
         {
           numberOfLines: 1,
           style: [
-            styles83.title_text,
+            styles85.title_text,
             {
               color: theme?.v3?.header?.sub_title?.color || "#6B7280",
               fontFamily
@@ -24722,12 +25074,12 @@ var MediumHeader = class extends BaseHeader {
           ]
         },
         topText
-      )), /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.title_sub_con1 }, /* @__PURE__ */ React104.createElement(
-        import_react_native100.Text,
+      )), /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.title_sub_con1 }, /* @__PURE__ */ React106.createElement(
+        import_react_native102.Text,
         {
           numberOfLines: 1,
           style: [
-            styles83.title_sub_text,
+            styles85.title_sub_text,
             {
               color: theme?.v3?.header?.title?.color || "#111827",
               fontFamily
@@ -24735,7 +25087,7 @@ var MediumHeader = class extends BaseHeader {
           ]
         },
         bottomText
-      )))), /* @__PURE__ */ React104.createElement(import_react_native100.View, { style: styles83.right_icon_container }, this.renderRightSideIcons(
+      )))), /* @__PURE__ */ React106.createElement(import_react_native102.View, { style: styles85.right_icon_container }, this.renderRightSideIcons(
         theme,
         {},
         {},
@@ -24744,7 +25096,7 @@ var MediumHeader = class extends BaseHeader {
     );
   }
 };
-var styles83 = import_react_native100.StyleSheet.create({
+var styles85 = import_react_native102.StyleSheet.create({
   itemProps: {
     marginEnd: 0
   },
@@ -24827,7 +25179,7 @@ var styles83 = import_react_native100.StyleSheet.create({
 
 // bot-sdk/chat/components/header/ChatHeader.tsx
 init_PlatformCheck();
-var ChatHeader = class extends React105.Component {
+var ChatHeader = class extends React107.Component {
   static contextType = ThemeContext;
   componentDidMount() {
     this.updateStatusBarColor();
@@ -24850,7 +25202,7 @@ var ChatHeader = class extends React105.Component {
     const fontFamily = this.props.fontFamily || theme?.v3?.body?.font?.family;
     switch (type) {
       case ChatHeaderType.REGULAR:
-        return /* @__PURE__ */ React105.createElement(
+        return /* @__PURE__ */ React107.createElement(
           MediumHeader,
           {
             ...this.props,
@@ -24859,7 +25211,7 @@ var ChatHeader = class extends React105.Component {
           }
         );
       case ChatHeaderType.LARGE:
-        return /* @__PURE__ */ React105.createElement(
+        return /* @__PURE__ */ React107.createElement(
           CompactHeader,
           {
             ...this.props,
@@ -24868,7 +25220,7 @@ var ChatHeader = class extends React105.Component {
           }
         );
       case ChatHeaderType.COMPACT:
-        return /* @__PURE__ */ React105.createElement(
+        return /* @__PURE__ */ React107.createElement(
           CompactHeader,
           {
             ...this.props,
@@ -24877,7 +25229,7 @@ var ChatHeader = class extends React105.Component {
           }
         );
       default:
-        return /* @__PURE__ */ React105.createElement(
+        return /* @__PURE__ */ React107.createElement(
           CompactHeader,
           {
             ...this.props,
@@ -24888,7 +25240,7 @@ var ChatHeader = class extends React105.Component {
     }
   };
   render() {
-    return /* @__PURE__ */ React105.createElement(import_react_native101.View, { onTouchStart: () => import_react_native101.Keyboard.dismiss() }, this.renderHeaderView());
+    return /* @__PURE__ */ React107.createElement(import_react_native103.View, { onTouchStart: () => import_react_native103.Keyboard.dismiss() }, this.renderHeaderView());
   }
 };
 
@@ -25520,12 +25872,12 @@ var import_react_native_toast_message4 = __toESM(require("react-native-toast-mes
 // bot-sdk/components/WelcomeScreen/index.tsx
 init_cjs_shims();
 var import_react50 = __toESM(require("react"));
-var import_react_native110 = require("react-native");
+var import_react_native112 = require("react-native");
 
 // bot-sdk/components/WelcomeScreen/body.tsx
 init_cjs_shims();
-var React107 = __toESM(require("react"));
-var import_react_native104 = require("react-native");
+var React109 = __toESM(require("react"));
+var import_react_native106 = require("react-native");
 
 // bot-sdk/components/WelcomeScreen/WelcomeBaseView.tsx
 init_cjs_shims();
@@ -25536,20 +25888,20 @@ var WelcomeBaseView = class extends import_react43.default.Component {
 // bot-sdk/components/WelcomeScreen/body.tsx
 init_helpers();
 init_Color();
-var windowWidth28 = import_react_native104.Dimensions.get("window").width;
+var windowWidth28 = import_react_native106.Dimensions.get("window").width;
 var WelcomeBody = class extends WelcomeBaseView {
   quickStartBtns = () => {
     const startBox = this.props?.activetheme?.v3?.welcome_screen?.starter_box || void 0;
     if (!startBox || !startBox?.quick_start_buttons?.show) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
     if (!startBox?.quick_start_buttons?.buttons || startBox?.quick_start_buttons?.buttons?.length === 0) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
-    return /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.btn_main }, startBox?.quick_start_buttons?.buttons.map(
+    return /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.btn_main }, startBox?.quick_start_buttons?.buttons.map(
       (btn, index) => {
-        return /* @__PURE__ */ React107.createElement(
-          import_react_native104.TouchableOpacity,
+        return /* @__PURE__ */ React109.createElement(
+          import_react_native106.TouchableOpacity,
           {
             key: index + "_",
             onPress: () => {
@@ -25557,9 +25909,9 @@ var WelcomeBody = class extends WelcomeBaseView {
                 this.props?.onStartConversationClick(btn?.title);
               }
             },
-            style: styles84.quick_btn
+            style: styles86.quick_btn
           },
-          /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.btn_text }, btn?.title)
+          /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.btn_text }, btn?.title)
         );
       }
     ));
@@ -25589,29 +25941,29 @@ var WelcomeBody = class extends WelcomeBaseView {
     const startBox = this.props?.activetheme?.v3?.welcome_screen?.starter_box || void 0;
     const headerIcon = this.props?.activetheme?.v3?.header?.icon || void 0;
     if (!startBox || !headerIcon || !startBox?.show || !startBox?.icon?.show || !headerIcon?.show) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
     if (headerIcon?.type === "custom") {
     }
-    return /* @__PURE__ */ React107.createElement(
-      import_react_native104.View,
+    return /* @__PURE__ */ React109.createElement(
+      import_react_native106.View,
       {
         style: [
-          styles84.icon_main,
+          styles86.icon_main,
           {
             backgroundColor: this.props?.activetheme?.v3?.header?.bg_color || "#EAECF0"
           }
         ]
       },
-      headerIcon?.type === "custom" ? /* @__PURE__ */ React107.createElement(
-        import_react_native104.Image,
+      headerIcon?.type === "custom" ? /* @__PURE__ */ React109.createElement(
+        import_react_native106.Image,
         {
           source: {
             uri: headerIcon?.icon_url
           },
-          style: styles84.image
+          style: styles86.image
         }
-      ) : /* @__PURE__ */ React107.createElement(
+      ) : /* @__PURE__ */ React109.createElement(
         SvgIcon,
         {
           name: this.getIconName(),
@@ -25625,10 +25977,10 @@ var WelcomeBody = class extends WelcomeBaseView {
   renderStarterBox = () => {
     const startBox = this.props?.activetheme?.v3?.welcome_screen?.starter_box || void 0;
     if (!startBox || !startBox?.show) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
-    return /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.box_main }, /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.box_sub }, this.getBoxIcon(), /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.title_main }, startBox?.title && /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.title }, startBox?.title), startBox?.sub_text && /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.sub_text }, startBox?.sub_text))), /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.quick_btn_main }, this.quickStartBtns()), startBox?.quick_start_buttons?.action && /* @__PURE__ */ React107.createElement(
-      import_react_native104.TouchableOpacity,
+    return /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.box_main }, /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.box_sub }, this.getBoxIcon(), /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.title_main }, startBox?.title && /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.title }, startBox?.title), startBox?.sub_text && /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.sub_text }, startBox?.sub_text))), /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.quick_btn_main }, this.quickStartBtns()), startBox?.quick_start_buttons?.action && /* @__PURE__ */ React109.createElement(
+      import_react_native106.TouchableOpacity,
       {
         onPress: () => {
           if (this.props?.onStartConversationClick) {
@@ -25636,24 +25988,24 @@ var WelcomeBody = class extends WelcomeBaseView {
           }
         },
         style: [
-          styles84.conversation_main,
+          styles86.conversation_main,
           {
             backgroundColor: this.props?.activetheme?.v3?.welcome_screen?.background?.color || "#4B4EDE"
           }
         ]
       },
-      /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.conversation_sub }, /* @__PURE__ */ React107.createElement(
-        import_react_native104.Text,
+      /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.conversation_sub }, /* @__PURE__ */ React109.createElement(
+        import_react_native106.Text,
         {
           style: [
-            styles84.conversation_text,
+            styles86.conversation_text,
             {
               color: this.props?.activetheme?.v3?.welcome_screen?.top_fonts?.color || Color_default.white
             }
           ]
         },
         startBox?.quick_start_buttons?.action?.value
-      ), /* @__PURE__ */ React107.createElement(
+      ), /* @__PURE__ */ React109.createElement(
         SvgIcon,
         {
           name: "Right",
@@ -25680,8 +26032,8 @@ var WelcomeBody = class extends WelcomeBaseView {
     }
   };
   getSingleLinkView = (link, index, isFromCarousel) => {
-    const Wrapper = link?.action?.type === "url" ? import_react_native104.TouchableOpacity : import_react_native104.View;
-    return /* @__PURE__ */ React107.createElement(
+    const Wrapper = link?.action?.type === "url" ? import_react_native106.TouchableOpacity : import_react_native106.View;
+    return /* @__PURE__ */ React109.createElement(
       Wrapper,
       {
         key: index + "_" + index,
@@ -25689,22 +26041,22 @@ var WelcomeBody = class extends WelcomeBaseView {
           this.itemClick(link?.action);
         },
         style: [
-          styles84.sin_link_main,
+          styles86.sin_link_main,
           isFromCarousel && { width: windowWidth28 / 4 * 2.9 }
         ]
       },
-      /* @__PURE__ */ React107.createElement(
-        import_react_native104.View,
+      /* @__PURE__ */ React109.createElement(
+        import_react_native106.View,
         {
           style: [
-            styles84.sin_link_sub,
+            styles86.sin_link_sub,
             isFromCarousel && {
               minHeight: normalize(65)
             }
           ]
         },
-        /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: { flex: 1, marginRight: normalize(5) } }, /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.sin_link_title }, link?.title), /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.sin_link_desc }, link?.description)),
-        /* @__PURE__ */ React107.createElement(
+        /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: { flex: 1, marginRight: normalize(5) } }, /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.sin_link_title }, link?.title), /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.sin_link_desc }, link?.description)),
+        /* @__PURE__ */ React109.createElement(
           SvgIcon,
           {
             name: "Right",
@@ -25724,18 +26076,18 @@ var WelcomeBody = class extends WelcomeBaseView {
   renderStaticLinks = () => {
     const static_links = this.props?.activetheme?.v3?.welcome_screen?.static_links || void 0;
     if (!static_links || !static_links?.show) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
-    return /* @__PURE__ */ React107.createElement(import_react_native104.View, null, /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: styles84.box_main }, /* @__PURE__ */ React107.createElement(import_react_native104.Text, { style: styles84.header_link_title }, "Links"), static_links?.layout === "carousel" ? (
+    return /* @__PURE__ */ React109.createElement(import_react_native106.View, null, /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: styles86.box_main }, /* @__PURE__ */ React109.createElement(import_react_native106.Text, { style: styles86.header_link_title }, "Links"), static_links?.layout === "carousel" ? (
       // <View>
-      /* @__PURE__ */ React107.createElement(
-        import_react_native104.ScrollView,
+      /* @__PURE__ */ React109.createElement(
+        import_react_native106.ScrollView,
         {
           showsHorizontalScrollIndicator: false,
           horizontal: true,
           style: {}
         },
-        /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: { flexDirection: "row" } }, this.renderLinkViews(static_links, true))
+        /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: { flexDirection: "row" } }, this.renderLinkViews(static_links, true))
       )
     ) : (
       // {/* <Carousel
@@ -25754,18 +26106,18 @@ var WelcomeBody = class extends WelcomeBaseView {
       //   }
       // /> */}
       // {/* </View> */}
-      /* @__PURE__ */ React107.createElement(import_react_native104.View, { style: {} }, this.renderLinkViews(static_links, false))
+      /* @__PURE__ */ React109.createElement(import_react_native106.View, { style: {} }, this.renderLinkViews(static_links, false))
     )));
   };
   renderPromotionContent = () => {
     const promotional_content = this.props?.activetheme?.v3?.welcome_screen?.promotional_content || void 0;
     if (!promotional_content || !promotional_content?.show || promotional_content?.promotions?.length === 0) {
-      return /* @__PURE__ */ React107.createElement(React107.Fragment, null);
+      return /* @__PURE__ */ React109.createElement(React109.Fragment, null);
     }
     const promotionsList = promotional_content?.promotions;
-    return /* @__PURE__ */ React107.createElement(import_react_native104.View, null, promotionsList?.map((item, index) => {
-      return /* @__PURE__ */ React107.createElement(
-        import_react_native104.TouchableOpacity,
+    return /* @__PURE__ */ React109.createElement(import_react_native106.View, null, promotionsList?.map((item, index) => {
+      return /* @__PURE__ */ React109.createElement(
+        import_react_native106.TouchableOpacity,
         {
           key: index + "__",
           onPress: () => {
@@ -25773,21 +26125,21 @@ var WelcomeBody = class extends WelcomeBaseView {
           },
           style: { marginBottom: normalize(16) }
         },
-        /* @__PURE__ */ React107.createElement(
-          import_react_native104.Image,
+        /* @__PURE__ */ React109.createElement(
+          import_react_native106.Image,
           {
             source: {
               uri: item?.banner
             },
-            style: styles84.promotion_image
+            style: styles86.promotion_image
           }
         )
       );
     }));
   };
   render() {
-    return /* @__PURE__ */ React107.createElement(
-      import_react_native104.View,
+    return /* @__PURE__ */ React109.createElement(
+      import_react_native106.View,
       {
         style: { padding: normalize(16), backgroundColor: Color_default.transparent }
       },
@@ -25797,7 +26149,7 @@ var WelcomeBody = class extends WelcomeBaseView {
     );
   }
 };
-var styles84 = import_react_native104.StyleSheet.create({
+var styles86 = import_react_native106.StyleSheet.create({
   promotion_image: {
     height: normalize(200),
     width: windowWidth28 * 0.91
@@ -25929,11 +26281,11 @@ var styles84 = import_react_native104.StyleSheet.create({
 // bot-sdk/components/WelcomeScreen/footer.tsx
 init_cjs_shims();
 var import_react44 = __toESM(require("react"));
-var import_react_native105 = require("react-native");
+var import_react_native107 = require("react-native");
 init_Color();
 var WelcomeFooter = class extends import_react44.default.Component {
   render() {
-    return /* @__PURE__ */ import_react44.default.createElement(import_react_native105.View, { style: { backgroundColor: Color_default.transparent, padding: normalizeText_default(4) } }, /* @__PURE__ */ import_react44.default.createElement(import_react_native105.View, { style: styles85.main }, /* @__PURE__ */ import_react44.default.createElement(import_react_native105.Text, { style: styles85.text }, "Powered by"), /* @__PURE__ */ import_react44.default.createElement(
+    return /* @__PURE__ */ import_react44.default.createElement(import_react_native107.View, { style: { backgroundColor: Color_default.transparent, padding: normalizeText_default(4) } }, /* @__PURE__ */ import_react44.default.createElement(import_react_native107.View, { style: styles87.main }, /* @__PURE__ */ import_react44.default.createElement(import_react_native107.Text, { style: styles87.text }, "Powered by"), /* @__PURE__ */ import_react44.default.createElement(
       SvgIcon,
       {
         name: "Koreai_logo",
@@ -25944,7 +26296,7 @@ var WelcomeFooter = class extends import_react44.default.Component {
     )));
   }
 };
-var styles85 = import_react_native105.StyleSheet.create({
+var styles87 = import_react_native107.StyleSheet.create({
   main: {
     flexDirection: "row",
     alignItems: "center",
@@ -25968,7 +26320,7 @@ init_Constant();
 // bot-sdk/components/WelcomeScreen/Header/largeHeader.tsx
 init_cjs_shims();
 var import_react45 = __toESM(require("react"));
-var import_react_native106 = require("react-native");
+var import_react_native108 = require("react-native");
 init_helpers();
 init_Color();
 var LargeHeader = class extends WelcomeBaseView {
@@ -25979,50 +26331,50 @@ var LargeHeader = class extends WelcomeBaseView {
     }
     const isValidLogo = obj?.logo?.logo_url?.trim?.()?.length || false;
     return /* @__PURE__ */ import_react45.default.createElement(
-      import_react_native106.View,
+      import_react_native108.View,
       {
         style: [
-          styles86.main_container,
+          styles88.main_container,
           { backgroundColor: obj?.background?.color || "#4B4EDE" },
           { paddingTop: normalize(20) },
           !isValidLogo ? { paddingBottom: normalize(20) } : {}
         ]
       },
       /* @__PURE__ */ import_react45.default.createElement(
-        import_react_native106.Text,
+        import_react_native108.Text,
         {
-          style: [styles86.title, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles88.title, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.title?.name
       ),
       /* @__PURE__ */ import_react45.default.createElement(
-        import_react_native106.Text,
+        import_react_native108.Text,
         {
           style: [
-            styles86.sub_title,
+            styles88.sub_title,
             { color: obj?.top_fonts?.color || Color_default.white }
           ]
         },
         obj?.sub_title?.name
       ),
       /* @__PURE__ */ import_react45.default.createElement(
-        import_react_native106.Text,
+        import_react_native108.Text,
         {
-          style: [styles86.note, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles88.note, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.note?.name
       ),
-      obj?.logo?.logo_url && /* @__PURE__ */ import_react45.default.createElement(import_react_native106.View, { style: styles86.sub_container }, /* @__PURE__ */ import_react45.default.createElement(
-        import_react_native106.Image,
+      obj?.logo?.logo_url && /* @__PURE__ */ import_react45.default.createElement(import_react_native108.View, { style: styles88.sub_container }, /* @__PURE__ */ import_react45.default.createElement(
+        import_react_native108.Image,
         {
           source: { uri: obj?.logo?.logo_url },
-          style: styles86.image
+          style: styles88.image
         }
       ))
     );
   }
 };
-var styles86 = import_react_native106.StyleSheet.create({
+var styles88 = import_react_native108.StyleSheet.create({
   note: {
     fontSize: normalize(14),
     marginTop: normalize(5),
@@ -26069,7 +26421,7 @@ var styles86 = import_react_native106.StyleSheet.create({
 // bot-sdk/components/WelcomeScreen/Header/mediumHeader.tsx
 init_cjs_shims();
 var import_react46 = __toESM(require("react"));
-var import_react_native107 = require("react-native");
+var import_react_native109 = require("react-native");
 init_helpers();
 init_Color();
 var MediumHeader2 = class extends WelcomeBaseView {
@@ -26080,49 +26432,49 @@ var MediumHeader2 = class extends WelcomeBaseView {
     }
     const isValidLogo = obj?.logo?.logo_url?.trim?.()?.length || false;
     return /* @__PURE__ */ import_react46.default.createElement(
-      import_react_native107.View,
+      import_react_native109.View,
       {
         style: [
-          styles87.main_container,
+          styles89.main_container,
           { backgroundColor: obj?.background?.color || "#4B4EDE" },
           !isValidLogo && { paddingTop: normalize(20) }
         ]
       },
-      obj?.logo?.logo_url && /* @__PURE__ */ import_react46.default.createElement(import_react_native107.View, { style: styles87.sub_container }, /* @__PURE__ */ import_react46.default.createElement(
-        import_react_native107.Image,
+      obj?.logo?.logo_url && /* @__PURE__ */ import_react46.default.createElement(import_react_native109.View, { style: styles89.sub_container }, /* @__PURE__ */ import_react46.default.createElement(
+        import_react_native109.Image,
         {
           source: { uri: obj?.logo?.logo_url },
-          style: styles87.image
+          style: styles89.image
         }
       )),
       /* @__PURE__ */ import_react46.default.createElement(
-        import_react_native107.Text,
+        import_react_native109.Text,
         {
-          style: [styles87.title, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles89.title, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.title?.name
       ),
       /* @__PURE__ */ import_react46.default.createElement(
-        import_react_native107.Text,
+        import_react_native109.Text,
         {
           style: [
-            styles87.sub_title,
+            styles89.sub_title,
             { color: obj?.top_fonts?.color || Color_default.white }
           ]
         },
         obj?.sub_title?.name
       ),
       /* @__PURE__ */ import_react46.default.createElement(
-        import_react_native107.Text,
+        import_react_native109.Text,
         {
-          style: [styles87.note, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles89.note, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.note?.name
       )
     );
   }
 };
-var styles87 = import_react_native107.StyleSheet.create({
+var styles89 = import_react_native109.StyleSheet.create({
   note: {
     fontSize: normalize(14),
     marginTop: normalize(5),
@@ -26167,7 +26519,7 @@ var styles87 = import_react_native107.StyleSheet.create({
 // bot-sdk/components/WelcomeScreen/Header/compactHeader.tsx
 init_cjs_shims();
 var import_react47 = __toESM(require("react"));
-var import_react_native108 = require("react-native");
+var import_react_native110 = require("react-native");
 init_helpers();
 init_Color();
 var CompactHeader2 = class extends WelcomeBaseView {
@@ -26178,43 +26530,43 @@ var CompactHeader2 = class extends WelcomeBaseView {
     }
     const isValidLogo = obj?.logo?.logo_url?.trim?.()?.length || false;
     return /* @__PURE__ */ import_react47.default.createElement(
-      import_react_native108.View,
+      import_react_native110.View,
       {
         style: [
-          styles88.main_container,
+          styles90.main_container,
           { backgroundColor: obj?.background?.color || "#4B4EDE" },
           isValidLogo ? { paddingTop: normalize(20) } : {}
         ]
       },
       obj?.logo?.logo_url && false,
       /* @__PURE__ */ import_react47.default.createElement(
-        import_react_native108.Text,
+        import_react_native110.Text,
         {
-          style: [styles88.title, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles90.title, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.title?.name
       ),
       /* @__PURE__ */ import_react47.default.createElement(
-        import_react_native108.Text,
+        import_react_native110.Text,
         {
           style: [
-            styles88.sub_title,
+            styles90.sub_title,
             { color: obj?.top_fonts?.color || Color_default.white }
           ]
         },
         obj?.sub_title?.name
       ),
       /* @__PURE__ */ import_react47.default.createElement(
-        import_react_native108.Text,
+        import_react_native110.Text,
         {
-          style: [styles88.note, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles90.note, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.note?.name
       )
     );
   }
 };
-var styles88 = import_react_native108.StyleSheet.create({
+var styles90 = import_react_native110.StyleSheet.create({
   note: {
     fontSize: normalize(14),
     marginTop: normalize(5),
@@ -26257,7 +26609,7 @@ var styles88 = import_react_native108.StyleSheet.create({
 // bot-sdk/components/WelcomeScreen/Header/regularHeader.tsx
 init_cjs_shims();
 var import_react48 = __toESM(require("react"));
-var import_react_native109 = require("react-native");
+var import_react_native111 = require("react-native");
 init_helpers();
 init_Color();
 var RegularHeader = class extends WelcomeBaseView {
@@ -26268,49 +26620,49 @@ var RegularHeader = class extends WelcomeBaseView {
     }
     const isValidLogo = obj?.logo?.logo_url?.trim?.()?.length || false;
     return /* @__PURE__ */ import_react48.default.createElement(
-      import_react_native109.View,
+      import_react_native111.View,
       {
         style: [
-          styles89.main_container,
+          styles91.main_container,
           { backgroundColor: obj?.background?.color || "#4B4EDE" },
           isValidLogo ? { paddingTop: normalize(20) } : {}
         ]
       },
-      obj?.logo?.logo_url && /* @__PURE__ */ import_react48.default.createElement(import_react_native109.View, { style: styles89.sub_container }, /* @__PURE__ */ import_react48.default.createElement(
-        import_react_native109.Image,
+      obj?.logo?.logo_url && /* @__PURE__ */ import_react48.default.createElement(import_react_native111.View, { style: styles91.sub_container }, /* @__PURE__ */ import_react48.default.createElement(
+        import_react_native111.Image,
         {
           source: { uri: obj?.logo?.logo_url },
-          style: styles89.image
+          style: styles91.image
         }
       )),
       /* @__PURE__ */ import_react48.default.createElement(
-        import_react_native109.Text,
+        import_react_native111.Text,
         {
-          style: [styles89.title, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles91.title, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.title?.name
       ),
       /* @__PURE__ */ import_react48.default.createElement(
-        import_react_native109.Text,
+        import_react_native111.Text,
         {
           style: [
-            styles89.sub_title,
+            styles91.sub_title,
             { color: obj?.top_fonts?.color || Color_default.white }
           ]
         },
         obj?.sub_title?.name
       ),
       /* @__PURE__ */ import_react48.default.createElement(
-        import_react_native109.Text,
+        import_react_native111.Text,
         {
-          style: [styles89.note, { color: obj?.top_fonts?.color || Color_default.white }]
+          style: [styles91.note, { color: obj?.top_fonts?.color || Color_default.white }]
         },
         obj?.note?.name
       )
     );
   }
 };
-var styles89 = import_react_native109.StyleSheet.create({
+var styles91 = import_react_native111.StyleSheet.create({
   note: {
     fontSize: normalize(14),
     marginTop: normalize(5),
@@ -26377,7 +26729,7 @@ var Welcome = class extends WelcomeBaseView {
     const isWhiteStatus = isWhiteStatusBar(bgColor);
     const isBlackStatus = isBlackStatusBar(bgColor);
     return /* @__PURE__ */ import_react50.default.createElement(
-      import_react_native110.SafeAreaView,
+      import_react_native112.SafeAreaView,
       {
         style: {
           flex: 1,
@@ -26386,7 +26738,7 @@ var Welcome = class extends WelcomeBaseView {
         }
       },
       /* @__PURE__ */ import_react50.default.createElement(
-        import_react_native110.View,
+        import_react_native112.View,
         {
           style: {
             backgroundColor: this.props.activetheme?.v3?.welcome_screen?.bottom_background?.color || Color_default.white,
@@ -26394,20 +26746,20 @@ var Welcome = class extends WelcomeBaseView {
           }
         },
         bgColor && !isWhiteStatus ? /* @__PURE__ */ import_react50.default.createElement(
-          import_react_native110.StatusBar,
+          import_react_native112.StatusBar,
           {
             barStyle: isBlackStatus ? "default" : "dark-content",
             backgroundColor: bgColor
           }
         ) : /* @__PURE__ */ import_react50.default.createElement(
-          import_react_native110.StatusBar,
+          import_react_native112.StatusBar,
           {
             barStyle: "dark-content",
             backgroundColor: Color_default.white
           }
         ),
         /* @__PURE__ */ import_react50.default.createElement(WelcomeHeader, { ...this.props }),
-        /* @__PURE__ */ import_react50.default.createElement(import_react_native110.ScrollView, { style: { flex: 1, backgroundColor: Color_default.transparent } }, /* @__PURE__ */ import_react50.default.createElement(WelcomeBody, { ...this.props })),
+        /* @__PURE__ */ import_react50.default.createElement(import_react_native112.ScrollView, { style: { flex: 1, backgroundColor: Color_default.transparent } }, /* @__PURE__ */ import_react50.default.createElement(WelcomeBody, { ...this.props })),
         /* @__PURE__ */ import_react50.default.createElement(WelcomeFooter, { ...this.props })
       )
     );
@@ -26417,7 +26769,7 @@ var Welcome = class extends WelcomeBaseView {
 // bot-sdk/components/CustomAlertComponent.tsx
 init_cjs_shims();
 var import_react51 = __toESM(require("react"));
-var import_react_native111 = require("react-native");
+var import_react_native113 = require("react-native");
 init_helpers();
 init_Color();
 var CustomAlertComponent = class extends import_react51.Component {
@@ -26448,7 +26800,7 @@ var CustomAlertComponent = class extends import_react51.Component {
   };
   render() {
     const { isModalVisible, title, message } = this.state;
-    return /* @__PURE__ */ import_react51.default.createElement(import_react_native111.View, { style: styles90.container }, /* @__PURE__ */ import_react51.default.createElement(
+    return /* @__PURE__ */ import_react51.default.createElement(import_react_native113.View, { style: styles92.container }, /* @__PURE__ */ import_react51.default.createElement(
       CustomModal_default,
       {
         isVisible: isModalVisible,
@@ -26457,11 +26809,11 @@ var CustomAlertComponent = class extends import_react51.Component {
         useNativeDriver: true,
         hideModalContentWhileAnimating: true
       },
-      /* @__PURE__ */ import_react51.default.createElement(import_react_native111.View, { style: styles90.alertBox }, /* @__PURE__ */ import_react51.default.createElement(import_react_native111.Text, { style: styles90.alertTitle }, title), /* @__PURE__ */ import_react51.default.createElement(import_react_native111.Text, { style: styles90.alertMessage }, message), /* @__PURE__ */ import_react51.default.createElement(import_react_native111.View, { style: styles90.btn }, /* @__PURE__ */ import_react51.default.createElement(import_react_native111.Button, { title: " Ok ", onPress: this.hideAlert })))
+      /* @__PURE__ */ import_react51.default.createElement(import_react_native113.View, { style: styles92.alertBox }, /* @__PURE__ */ import_react51.default.createElement(import_react_native113.Text, { style: styles92.alertTitle }, title), /* @__PURE__ */ import_react51.default.createElement(import_react_native113.Text, { style: styles92.alertMessage }, message), /* @__PURE__ */ import_react51.default.createElement(import_react_native113.View, { style: styles92.btn }, /* @__PURE__ */ import_react51.default.createElement(import_react_native113.Button, { title: " Ok ", onPress: this.hideAlert })))
     ));
   }
 };
-var styles90 = import_react_native111.StyleSheet.create({
+var styles92 = import_react_native113.StyleSheet.create({
   btn: {
     alignItems: "flex-end",
     justifyContent: "flex-end"
@@ -26494,7 +26846,7 @@ var CustomAlertComponent_default = CustomAlertComponent;
 // bot-sdk/chat/components/TemplateBottomSheet.tsx
 init_cjs_shims();
 var import_react52 = require("react");
-var import_react_native112 = require("react-native");
+var import_react_native114 = require("react-native");
 init_Constant();
 init_helpers();
 init_Color();
@@ -26506,7 +26858,7 @@ var TemplateBottomSheet = class extends import_react52.PureComponent {
   render() {
     let payload = this.props.payload;
     return /* @__PURE__ */ React.createElement(
-      import_react_native112.Modal,
+      import_react_native114.Modal,
       {
         animationType: "slide",
         transparent: true,
@@ -26515,11 +26867,11 @@ var TemplateBottomSheet = class extends import_react52.PureComponent {
             this.props.onSliderClosed();
         }
       },
-      /* @__PURE__ */ React.createElement(import_react_native112.View, { style: {
+      /* @__PURE__ */ React.createElement(import_react_native114.View, { style: {
         flex: 1,
         justifyContent: "flex-end",
         backgroundColor: "rgba(0, 0, 0, 0.5)"
-      } }, /* @__PURE__ */ React.createElement(import_react_native112.View, { style: {
+      } }, /* @__PURE__ */ React.createElement(import_react_native114.View, { style: {
         backgroundColor: "#fff",
         paddingHorizontal: 20,
         paddingVertical: 10,
@@ -26531,7 +26883,7 @@ var TemplateBottomSheet = class extends import_react52.PureComponent {
         shadowRadius: 10,
         elevation: 10
       } }, this.props.templateType !== TEMPLATE_TYPES.FEEDBACK_TEMPLATE && /* @__PURE__ */ React.createElement(
-        import_react_native112.TouchableOpacity,
+        import_react_native114.TouchableOpacity,
         {
           style: {
             marginBottom: 10,
@@ -26602,7 +26954,7 @@ try {
 }
 import_dayjs9.default.extend(import_localizedFormat.default);
 var imageFilesTypes2 = ["jpg", "jpeg", "png"];
-var windowWidth29 = import_react_native113.Dimensions.get("window").width;
+var windowWidth29 = import_react_native115.Dimensions.get("window").width;
 var isAgentConnect = false;
 var isMinimizedWindow = false;
 var historyMessages = 1;
@@ -26618,7 +26970,7 @@ var clearModuleSessionState = () => {
 import_rn_kore_bot_socket_lib_v799.default.getInstance()?.onSessionReset?.(
   clearModuleSessionState
 );
-var KoreChat = class _KoreChat extends React116.Component {
+var KoreChat = class _KoreChat extends React118.Component {
   /**
    * Resets the active Kore chatbot session, clearing any minimized/cached
    * message history, disconnecting the WebSocket, and wiping stored credentials.
@@ -26627,11 +26979,11 @@ var KoreChat = class _KoreChat extends React116.Component {
   static resetSession = () => {
     resetSession();
   };
-  _messageContainerRef = React116.createRef();
+  _messageContainerRef = React118.createRef();
   ttsModule = null;
   isTTSAvailable = false;
   textInput = null;
-  alertRef = React116.createRef();
+  alertRef = React118.createRef();
   _isFirstLayout = true;
   _locale = "en";
   invertibleScrollViewProps = {};
@@ -26773,10 +27125,10 @@ var KoreChat = class _KoreChat extends React116.Component {
           if (this.props.navigation?.canGoBack?.()) {
             this.props.navigation?.goBack?.();
           } else {
-            import_react_native113.BackHandler.exitApp();
+            import_react_native115.BackHandler.exitApp();
           }
         } catch (error) {
-          import_react_native113.BackHandler.exitApp();
+          import_react_native115.BackHandler.exitApp();
         }
       }, 5e3);
       return;
@@ -26957,16 +27309,38 @@ var KoreChat = class _KoreChat extends React116.Component {
         this.allowNavigation = true;
         this.props.navigation?.goBack?.();
       } else {
-        import_react_native113.BackHandler.exitApp();
+        import_react_native115.BackHandler.exitApp();
       }
     } catch (error) {
-      import_react_native113.BackHandler.exitApp();
+      import_react_native115.BackHandler.exitApp();
     }
     return true;
   };
   handleDialogCancel = () => {
     this.setState({ showBackButtonDialog: false });
     this.allowNavigation = false;
+  };
+  // Silent client event sent alongside 'initSurveyFlow' when the user confirms closing the chat.
+  // Mirrors the sendMessage frame, with resourceid '/bot.clientEvent' plus customEvent and message.type.
+  sendAbandonedInteractionEvent = (botClient) => {
+    const clientMessageId = Date.now();
+    botClient?.send?.({
+      clientMessageId,
+      message: {
+        body: "ABANDONED_INTERACTION",
+        type: "text",
+        customData: {
+          botToken: botClient?.getBotAccessToken?.(),
+          kmToken: botClient?.getAccessToken?.(),
+          kmUId: botClient?.getUserId?.()
+        }
+      },
+      customEvent: { event: "ABANDONED_INTERACTION" },
+      resourceid: "/bot.clientEvent",
+      botInfo: botClient?.getBotInfo?.(),
+      id: clientMessageId,
+      client: import_react_native115.Platform.OS
+    });
   };
   handleDialogClose = () => {
     isMinimizedWindow = false;
@@ -26977,6 +27351,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     this.setState({ showBackButtonDialog: false });
     try {
       botClient?.sendMessage?.("initSurveyFlow");
+      this.sendAbandonedInteractionEvent(botClient);
       if (isAgentConnect) {
         botClient?.sendEvent?.("close_agent_chat");
       } else {
@@ -26995,10 +27370,10 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.allowNavigation = true;
           this.props.navigation.goBack();
         } else {
-          import_react_native113.BackHandler.exitApp();
+          import_react_native115.BackHandler.exitApp();
         }
       } catch (error) {
-        import_react_native113.BackHandler.exitApp();
+        import_react_native115.BackHandler.exitApp();
       }
     }, 100);
   };
@@ -27011,10 +27386,10 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.allowNavigation = true;
           this.props.navigation.goBack();
         } else {
-          import_react_native113.BackHandler.exitApp();
+          import_react_native115.BackHandler.exitApp();
         }
       } catch (error) {
-        import_react_native113.BackHandler.exitApp();
+        import_react_native115.BackHandler.exitApp();
       }
     }, 100);
   };
@@ -27064,16 +27439,16 @@ var KoreChat = class _KoreChat extends React116.Component {
     });
     botClient.setSessionActive(true);
     if (isAndroid) {
-      this.backHandler = import_react_native113.BackHandler.addEventListener("hardwareBackPress", this.handleBackPress);
+      this.backHandler = import_react_native115.BackHandler.addEventListener("hardwareBackPress", this.handleBackPress);
     }
     const { text } = this.props;
     this.setisChatMounted(true);
     this.initLocale();
     this.setTextFromProp(text);
     this.stopTTS();
-    const showEvent = import_react_native113.Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    this.keyboardListener = import_react_native113.Keyboard.addListener(showEvent, (e) => {
-      if (import_react_native113.Platform.OS === "android") {
+    const showEvent = import_react_native115.Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    this.keyboardListener = import_react_native115.Keyboard.addListener(showEvent, (e) => {
+      if (import_react_native115.Platform.OS === "android") {
         const keyboardHeight = e?.endCoordinates?.height || 0;
         if (keyboardHeight > 100) {
           this.currentKeyboardHeight = keyboardHeight;
@@ -27087,18 +27462,18 @@ var KoreChat = class _KoreChat extends React116.Component {
       }
       setTimeout(() => this.scrollToBottom(true), 150);
     });
-    const hideEvent = import_react_native113.Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    this.keyboardHideListener = import_react_native113.Keyboard.addListener(hideEvent, () => {
-      if (import_react_native113.Platform.OS === "android") {
+    const hideEvent = import_react_native115.Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    this.keyboardHideListener = import_react_native115.Keyboard.addListener(hideEvent, () => {
+      if (import_react_native115.Platform.OS === "android") {
         this.currentKeyboardHeight = 0;
         this.isKeyboardVisible = false;
         if (this.state.androidKeyboardPadding !== 0) {
-          if (import_react_native113.UIManager.setLayoutAnimationEnabledExperimental) {
-            import_react_native113.UIManager.setLayoutAnimationEnabledExperimental(true);
+          if (import_react_native115.UIManager.setLayoutAnimationEnabledExperimental) {
+            import_react_native115.UIManager.setLayoutAnimationEnabledExperimental(true);
           }
-          import_react_native113.LayoutAnimation.configureNext({
+          import_react_native115.LayoutAnimation.configureNext({
             duration: 150,
-            update: { type: import_react_native113.LayoutAnimation.Types.easeInEaseOut }
+            update: { type: import_react_native115.LayoutAnimation.Types.easeInEaseOut }
           });
           this.setState({ androidKeyboardPadding: 0 });
         }
@@ -27596,7 +27971,7 @@ var KoreChat = class _KoreChat extends React116.Component {
   };
   renderMessages = () => {
     const { messagesContainerStyle, ...messagesContainerProps } = this.props;
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: [messagesContainerStyle, { flex: 1 }] }, /* @__PURE__ */ React116.createElement(
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: [messagesContainerStyle, { flex: 1 }] }, /* @__PURE__ */ React118.createElement(
       MessageContainer,
       {
         ...messagesContainerProps,
@@ -27615,8 +27990,8 @@ var KoreChat = class _KoreChat extends React116.Component {
     let message = this.state.messageBottomSheet;
     let isShow = this.state.showTemplateBottomSheet;
     if (!message)
-      return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
-    return /* @__PURE__ */ React116.createElement(
+      return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
+    return /* @__PURE__ */ React118.createElement(
       TemplateBottomSheet,
       {
         isShow: isShow && message,
@@ -27654,7 +28029,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     };
   };
   onSendText = (message, shouldResetInputToolbar = true, data_type = "") => {
-    import_react_native113.Keyboard.dismiss();
+    import_react_native115.Keyboard.dismiss();
     this.stopTTS();
     if (this.props.onSend) {
       this.props.onSend(message.text, data_type);
@@ -27691,7 +28066,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     if (this.props?.renderQuickRepliesView) {
       return this.props.renderQuickRepliesView({ ...props, itemClick });
     }
-    return /* @__PURE__ */ React116.createElement(QuickReplies, { ...props, itemClick });
+    return /* @__PURE__ */ React118.createElement(QuickReplies, { ...props, itemClick });
   };
   renderMediaView = (props) => {
     if (this.props.renderMediaView) {
@@ -27716,12 +28091,12 @@ var KoreChat = class _KoreChat extends React116.Component {
   renderInternalMediaView = () => {
     const media = this.state.mediaPayload || [];
     if (media?.length === 0) {
-      return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
+      return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
     }
-    return /* @__PURE__ */ React116.createElement(import_react_native113.ScrollView, { horizontal: true }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.media_main }, media?.map((m, index) => {
+    return /* @__PURE__ */ React118.createElement(import_react_native115.ScrollView, { horizontal: true }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.media_main }, media?.map((m, index) => {
       let fileType = this.getFileType(m?.fileName);
-      return /* @__PURE__ */ React116.createElement(import_react_native113.View, { key: index + "", style: styles91.media_sub1 }, /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+      return /* @__PURE__ */ React118.createElement(import_react_native115.View, { key: index + "", style: styles93.media_sub1 }, /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
           onPress: () => {
             if (!m?.fileId) {
@@ -27734,9 +28109,9 @@ var KoreChat = class _KoreChat extends React116.Component {
               mediaPayload: filterList
             });
           },
-          style: styles91.close_icon_main
+          style: styles93.close_icon_main
         },
-        /* @__PURE__ */ React116.createElement(
+        /* @__PURE__ */ React118.createElement(
           SvgIcon,
           {
             name: "HeaderClose",
@@ -27745,13 +28120,13 @@ var KoreChat = class _KoreChat extends React116.Component {
             color: "#697586"
           }
         )
-      ), /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: { marginTop: 6 } }, imageFilesTypes2.includes(fileType) ? renderImage({
+      ), /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: { marginTop: 6 } }, imageFilesTypes2.includes(fileType) ? renderImage({
         image: m?.uri,
         iconShape: null,
         iconSize: null,
         width: 50,
         height: 50
-      }) : /* @__PURE__ */ React116.createElement(FileIcon, { fileType, size: 45 }), !m?.status && /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.progress_main }, /* @__PURE__ */ React116.createElement(
+      }) : /* @__PURE__ */ React118.createElement(FileIcon, { fileType, size: 45 }), !m?.status && /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.progress_main }, /* @__PURE__ */ React118.createElement(
         Progress.Circle,
         {
           progress: m?.progress / 100 || 0,
@@ -27778,7 +28153,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     data_type = "",
     isDisplayUserMessage = true
   } = {}) => {
-    import_react_native113.Keyboard.dismiss();
+    import_react_native115.Keyboard.dismiss();
     this.clearQuickReplies();
     if (shouldResetInputToolbar === true) {
       this.setIsTypingDisabled(true);
@@ -27838,9 +28213,9 @@ var KoreChat = class _KoreChat extends React116.Component {
       return;
     }
     if (navUrl.includes("://")) {
-      import_react_native113.Linking.canOpenURL(navUrl).then((supported) => {
+      import_react_native115.Linking.canOpenURL(navUrl).then((supported) => {
         if (supported) {
-          import_react_native113.Linking.openURL(navUrl).catch((err) => {
+          import_react_native115.Linking.openURL(navUrl).catch((err) => {
             console.warn("Linking error for navUrl:", navUrl, err);
             if (this.props.navigation?.navigate) {
               const routeName = this.resolveRouteNameFromUrl(navUrl);
@@ -27997,6 +28372,16 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.computePostBack(item, template_type);
         }
         break;
+      case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
+        if (!isFromViewMore) {
+          const botClient = import_rn_kore_bot_socket_lib_v799.default.getInstance();
+          try {
+            botClient?.sendMessage?.(item?.payload || "skip");
+          } catch (error) {
+            console.warn("Unable to send the survey skip message:", error);
+          }
+        }
+        break;
       case TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE:
         if (!isFromViewMore) {
           const title = item?.title?.trim() || "";
@@ -28039,7 +28424,7 @@ var KoreChat = class _KoreChat extends React116.Component {
         if (!isFromViewMore) {
           this.computePostBack(item, template_type);
         } else if (isFromViewMore) {
-          import_react_native113.Keyboard.dismiss();
+          import_react_native115.Keyboard.dismiss();
           const dataPayload = [
             {
               title: "Tab1",
@@ -28122,13 +28507,13 @@ var KoreChat = class _KoreChat extends React116.Component {
   };
   onInputSizeChanged = (_size) => {
     if (this.state.composerHeight !== _size.height) {
-      if (import_react_native113.Platform.OS === "android" && import_react_native113.UIManager.setLayoutAnimationEnabledExperimental) {
-        import_react_native113.UIManager.setLayoutAnimationEnabledExperimental(true);
+      if (import_react_native115.Platform.OS === "android" && import_react_native115.UIManager.setLayoutAnimationEnabledExperimental) {
+        import_react_native115.UIManager.setLayoutAnimationEnabledExperimental(true);
       }
-      import_react_native113.LayoutAnimation.configureNext({
+      import_react_native115.LayoutAnimation.configureNext({
         duration: 150,
         update: {
-          type: import_react_native113.LayoutAnimation.Types.easeInEaseOut
+          type: import_react_native115.LayoutAnimation.Types.easeInEaseOut
         }
       });
       this.setState({ composerHeight: _size.height });
@@ -28183,7 +28568,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     });
   };
   adjustAndroidKeyboardPadding = (keyboardHeight, currentHeight) => {
-    if (import_react_native113.Platform.OS !== "android" || this.props.isKeyboardInternallyHandled === false) {
+    if (import_react_native115.Platform.OS !== "android" || this.props.isKeyboardInternallyHandled === false) {
       return;
     }
     if (!keyboardHeight) {
@@ -28192,7 +28577,7 @@ var KoreChat = class _KoreChat extends React116.Component {
       }
       return;
     }
-    const windowHeight = import_react_native113.Dimensions.get("window").height;
+    const windowHeight = import_react_native115.Dimensions.get("window").height;
     const initialH = this.initialContainerHeight && this.initialContainerHeight > 0 ? this.initialContainerHeight : windowHeight;
     const currH = currentHeight || initialH;
     const amountAlreadyShrunk = Math.max(0, initialH - currH);
@@ -28209,12 +28594,12 @@ var KoreChat = class _KoreChat extends React116.Component {
       );
     }
     if (this.state.androidKeyboardPadding !== neededPadding) {
-      if (import_react_native113.UIManager.setLayoutAnimationEnabledExperimental) {
-        import_react_native113.UIManager.setLayoutAnimationEnabledExperimental(true);
+      if (import_react_native115.UIManager.setLayoutAnimationEnabledExperimental) {
+        import_react_native115.UIManager.setLayoutAnimationEnabledExperimental(true);
       }
-      import_react_native113.LayoutAnimation.configureNext({
+      import_react_native115.LayoutAnimation.configureNext({
         duration: 200,
-        update: { type: import_react_native113.LayoutAnimation.Types.easeInEaseOut }
+        update: { type: import_react_native115.LayoutAnimation.Types.easeInEaseOut }
       });
       this.setState({ androidKeyboardPadding: neededPadding }, () => {
         setTimeout(() => this.scrollToBottom(true), 100);
@@ -28230,7 +28615,7 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.initialContainerHeight || 0,
           height
         );
-      } else if (import_react_native113.Platform.OS === "android") {
+      } else if (import_react_native115.Platform.OS === "android") {
         this.adjustAndroidKeyboardPadding(this.currentKeyboardHeight, height);
       }
     }
@@ -28260,9 +28645,9 @@ var KoreChat = class _KoreChat extends React116.Component {
     if (this.props.textInputProps?.onFocus) {
       this.props.textInputProps.onFocus(e);
     }
-    if (import_react_native113.Platform.OS === "android" && this.props.isKeyboardInternallyHandled !== false) {
+    if (import_react_native115.Platform.OS === "android" && this.props.isKeyboardInternallyHandled !== false) {
       this.isKeyboardVisible = true;
-      const kbHeight = this.currentKeyboardHeight > 0 ? this.currentKeyboardHeight : this.lastAndroidKeyboardHeight || Math.round(import_react_native113.Dimensions.get("window").height * 0.36);
+      const kbHeight = this.currentKeyboardHeight > 0 ? this.currentKeyboardHeight : this.lastAndroidKeyboardHeight || Math.round(import_react_native115.Dimensions.get("window").height * 0.36);
       this.adjustAndroidKeyboardPadding(kbHeight, this.currentContainerHeight);
       setTimeout(() => this.scrollToBottom(true), 120);
     }
@@ -28318,11 +28703,11 @@ var KoreChat = class _KoreChat extends React116.Component {
           );
           return;
         }
-        import_react_native113.Keyboard.dismiss();
+        import_react_native115.Keyboard.dismiss();
         this.setState({ showAttachmentModal: true });
       },
       onMenuItemClick: (menuItems) => {
-        import_react_native113.Keyboard.dismiss();
+        import_react_native115.Keyboard.dismiss();
         this.setState({
           menuItems
         });
@@ -28331,7 +28716,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     if (this.props.renderInputToolbar) {
       return this.props.renderInputToolbar(inputToolbarProps);
     }
-    return /* @__PURE__ */ React116.createElement(InputToolbar, { ...inputToolbarProps });
+    return /* @__PURE__ */ React118.createElement(InputToolbar, { ...inputToolbarProps });
   };
   renderChatFooter = () => {
     if (this.props.renderChatFooter) {
@@ -28353,13 +28738,13 @@ var KoreChat = class _KoreChat extends React116.Component {
         isTypingIndicator
       });
     }
-    return /* @__PURE__ */ React116.createElement(TypingIndicator, { isTypingIndicator });
+    return /* @__PURE__ */ React118.createElement(TypingIndicator, { isTypingIndicator });
   };
   renderSTTview(value) {
     if (!value) {
-      return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
+      return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
     }
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.stt_main }, /* @__PURE__ */ React116.createElement(import_react_native113.View, null, /* @__PURE__ */ React116.createElement(import_react_native113.Text, { numberOfLines: 0, style: styles91.stt_text }, value)));
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.stt_main }, /* @__PURE__ */ React118.createElement(import_react_native115.View, null, /* @__PURE__ */ React118.createElement(import_react_native115.Text, { numberOfLines: 0, style: styles93.stt_text }, value)));
   }
   refreshView = () => {
     this.resetInputToolbar();
@@ -28367,11 +28752,11 @@ var KoreChat = class _KoreChat extends React116.Component {
   getViewMoreView() {
     let viewMoreObj = this.state.viewMoreObj;
     if (!viewMoreObj || !viewMoreObj.payload || !viewMoreObj.template_type) {
-      return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
+      return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
     }
     switch (viewMoreObj.template_type) {
       case TEMPLATE_TYPES.TABLE_TEMPLATE:
-        return /* @__PURE__ */ React116.createElement(
+        return /* @__PURE__ */ React118.createElement(
           TableTemplate,
           {
             payload: viewMoreObj.payload,
@@ -28380,12 +28765,12 @@ var KoreChat = class _KoreChat extends React116.Component {
           }
         );
     }
-    return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
+    return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
   }
   openFullScreenDialog = () => {
     const { modalVisible } = this.state;
-    return /* @__PURE__ */ React116.createElement(
-      import_react_native113.Modal,
+    return /* @__PURE__ */ React118.createElement(
+      import_react_native115.Modal,
       {
         animationType: "slide",
         transparent: true,
@@ -28394,19 +28779,19 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.setState({ modalVisible: false });
         }
       },
-      /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.modalContainer }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.modalContent }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.m_con2 }, /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+      /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.modalContainer }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.modalContent }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.m_con2 }, /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
-          style: styles91.close_btn_con,
+          style: styles93.close_btn_con,
           onPress: () => this.setState({ modalVisible: false, viewMoreObj: void 0 })
         },
-        /* @__PURE__ */ React116.createElement(import_react_native113.Text, { style: styles91.close_btn_txt }, "X")
-      )), /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.m_main_con }, this.getViewMoreView())))
+        /* @__PURE__ */ React118.createElement(import_react_native115.Text, { style: styles93.close_btn_txt }, "X")
+      )), /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.m_main_con }, this.getViewMoreView())))
     );
   };
   renderAttachedBottomSheet() {
-    return /* @__PURE__ */ React116.createElement(
-      import_react_native113.Modal,
+    return /* @__PURE__ */ React118.createElement(
+      import_react_native115.Modal,
       {
         visible: this.state.showAttachmentModal || false,
         animationType: "slide",
@@ -28415,11 +28800,11 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.setState({ showAttachmentModal: false });
         }
       },
-      /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         flex: 1,
         justifyContent: "flex-end",
         backgroundColor: "rgba(0, 0, 0, 0.5)"
-      } }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      } }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         backgroundColor: "#fff",
         padding: 20,
         borderTopLeftRadius: 20,
@@ -28429,15 +28814,15 @@ var KoreChat = class _KoreChat extends React116.Component {
         shadowOpacity: 0.25,
         shadowRadius: 10,
         elevation: 10
-      } }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      } }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         width: 40,
         height: 4,
         backgroundColor: "#ccc",
         borderRadius: 2,
         alignSelf: "center",
         marginBottom: 20
-      } }), /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+      } }), /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
           style: {
             position: "absolute",
@@ -28454,7 +28839,7 @@ var KoreChat = class _KoreChat extends React116.Component {
             this.setState({ showAttachmentModal: false });
           }
         },
-        /* @__PURE__ */ React116.createElement(
+        /* @__PURE__ */ React118.createElement(
           SvgIcon,
           {
             name: "HeaderClose",
@@ -28468,8 +28853,8 @@ var KoreChat = class _KoreChat extends React116.Component {
   }
   renderMenuBottomSheet() {
     const shouldShowModal = Array.isArray(this.state.menuItems) && this.state.menuItems.length > 0;
-    return /* @__PURE__ */ React116.createElement(
-      import_react_native113.Modal,
+    return /* @__PURE__ */ React118.createElement(
+      import_react_native115.Modal,
       {
         visible: shouldShowModal,
         animationType: "slide",
@@ -28478,15 +28863,15 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.setState({ menuItems: void 0 });
         }
       },
-      /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableWithoutFeedback,
+      /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableWithoutFeedback,
         {
           onPress: () => {
             this.setState({ menuItems: void 0 });
           }
         },
-        /* @__PURE__ */ React116.createElement(
-          import_react_native113.View,
+        /* @__PURE__ */ React118.createElement(
+          import_react_native115.View,
           {
             style: {
               flex: 1,
@@ -28494,14 +28879,14 @@ var KoreChat = class _KoreChat extends React116.Component {
               backgroundColor: "rgba(0, 0, 0, 0.5)"
             }
           },
-          /* @__PURE__ */ React116.createElement(
-            import_react_native113.TouchableWithoutFeedback,
+          /* @__PURE__ */ React118.createElement(
+            import_react_native115.TouchableWithoutFeedback,
             {
               onPress: () => {
               }
             },
-            /* @__PURE__ */ React116.createElement(
-              import_react_native113.View,
+            /* @__PURE__ */ React118.createElement(
+              import_react_native115.View,
               {
                 style: {
                   minHeight: 300,
@@ -28517,8 +28902,8 @@ var KoreChat = class _KoreChat extends React116.Component {
                   maxHeight: "75%"
                 }
               },
-              /* @__PURE__ */ React116.createElement(
-                import_react_native113.View,
+              /* @__PURE__ */ React118.createElement(
+                import_react_native115.View,
                 {
                   style: {
                     width: 40,
@@ -28530,8 +28915,8 @@ var KoreChat = class _KoreChat extends React116.Component {
                   }
                 }
               ),
-              /* @__PURE__ */ React116.createElement(
-                import_react_native113.TouchableOpacity,
+              /* @__PURE__ */ React118.createElement(
+                import_react_native115.TouchableOpacity,
                 {
                   style: {
                     position: "absolute",
@@ -28548,7 +28933,7 @@ var KoreChat = class _KoreChat extends React116.Component {
                     this.setState({ menuItems: void 0 });
                   }
                 },
-                /* @__PURE__ */ React116.createElement(
+                /* @__PURE__ */ React118.createElement(
                   SvgIcon,
                   {
                     name: "HeaderClose",
@@ -28558,8 +28943,8 @@ var KoreChat = class _KoreChat extends React116.Component {
                   }
                 )
               ),
-              /* @__PURE__ */ React116.createElement(
-                import_react_native113.Text,
+              /* @__PURE__ */ React118.createElement(
+                import_react_native115.Text,
                 {
                   style: {
                     fontSize: 18,
@@ -28585,9 +28970,9 @@ var KoreChat = class _KoreChat extends React116.Component {
       case TEMPLATE_TYPES.LIST_VIEW_TEMPLATE:
         const data = this.state.currentTemplateData;
         const selectedItem = data?.filter((d) => d?.isChecked);
-        return /* @__PURE__ */ React116.createElement(import_react_native113.View, null, /* @__PURE__ */ React116.createElement(import_react_native113.View, null, this.state?.currentTemplateHeading && /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.sub_container_title1 }, /* @__PURE__ */ React116.createElement(import_react_native113.Text, { style: [styles91.displayTextHeaderStyle, { fontWeight: 600 }] }, this.state?.currentTemplateHeading)), /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: { flexDirection: "row" } }, data?.map((tab, index) => {
-          return /* @__PURE__ */ React116.createElement(
-            import_react_native113.TouchableOpacity,
+        return /* @__PURE__ */ React118.createElement(import_react_native115.View, null, /* @__PURE__ */ React118.createElement(import_react_native115.View, null, this.state?.currentTemplateHeading && /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.sub_container_title1 }, /* @__PURE__ */ React118.createElement(import_react_native115.Text, { style: [styles93.displayTextHeaderStyle, { fontWeight: 600 }] }, this.state?.currentTemplateHeading)), /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: { flexDirection: "row" } }, data?.map((tab, index) => {
+          return /* @__PURE__ */ React118.createElement(
+            import_react_native115.TouchableOpacity,
             {
               onPress: () => {
                 if (tab?.isChecked) {
@@ -28611,13 +28996,13 @@ var KoreChat = class _KoreChat extends React116.Component {
                   currentTemplateData: dataList
                 });
               },
-              style: [styles91.tab_title_main]
+              style: [styles93.tab_title_main]
             },
-            /* @__PURE__ */ React116.createElement(
-              import_react_native113.Text,
+            /* @__PURE__ */ React118.createElement(
+              import_react_native115.Text,
               {
                 style: [
-                  styles91.tab_title,
+                  styles93.tab_title,
                   tab?.isChecked ? {
                     backgroundColor: bubbleTheme.BUBBLE_RIGHT_BG_COLOR,
                     color: Color_default.white
@@ -28630,7 +29015,7 @@ var KoreChat = class _KoreChat extends React116.Component {
               tab?.title
             )
           );
-        })), /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.line })), /* @__PURE__ */ React116.createElement(import_react_native113.ScrollView, { horizontal: false, style: styles91.scrollView }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.sroll_sub }, /* @__PURE__ */ React116.createElement(
+        })), /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.line })), /* @__PURE__ */ React118.createElement(import_react_native115.ScrollView, { horizontal: false, style: styles93.scrollView }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.sroll_sub }, /* @__PURE__ */ React118.createElement(
           ListViewTemplate,
           {
             payload: {
@@ -28653,12 +29038,12 @@ var KoreChat = class _KoreChat extends React116.Component {
         break;
       case TEMPLATE_TYPES.ARTICLE_TEMPLATE:
         const payload = this.state.currentTemplateData;
-        return /* @__PURE__ */ React116.createElement(import_react_native113.ScrollView, { horizontal: false, style: [styles91.scrollView, { marginBottom: normalize(10) }] }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.sroll_sub }, /* @__PURE__ */ React116.createElement(ArticleTemplate, { payload, theme: this.state.themeData, onListItemClick: this.props.onListItemClick, onBottomSheetClose: {} }), ";"));
+        return /* @__PURE__ */ React118.createElement(import_react_native115.ScrollView, { horizontal: false, style: [styles93.scrollView, { marginBottom: normalize(10) }] }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.sroll_sub }, /* @__PURE__ */ React118.createElement(ArticleTemplate, { payload, theme: this.state.themeData, onListItemClick: this.props.onListItemClick, onBottomSheetClose: {} }), ";"));
     }
   }
   renderSeeMoreBottomSheet() {
-    return /* @__PURE__ */ React116.createElement(
-      import_react_native113.Modal,
+    return /* @__PURE__ */ React118.createElement(
+      import_react_native115.Modal,
       {
         visible: this.state.showSeeMoreModal || false,
         animationType: "slide",
@@ -28667,11 +29052,11 @@ var KoreChat = class _KoreChat extends React116.Component {
           this.setState({ showSeeMoreModal: false });
         }
       },
-      /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         flex: 1,
         justifyContent: "flex-end",
         backgroundColor: "rgba(0, 0, 0, 0.5)"
-      } }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      } }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         backgroundColor: "#fff",
         padding: 20,
         borderTopLeftRadius: 20,
@@ -28682,15 +29067,15 @@ var KoreChat = class _KoreChat extends React116.Component {
         shadowRadius: 10,
         elevation: 10,
         maxHeight: "75%"
-      } }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: {
+      } }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: {
         width: 40,
         height: 4,
         backgroundColor: "#ccc",
         borderRadius: 2,
         alignSelf: "center",
         marginBottom: 20
-      } }), /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+      } }), /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
           style: {
             position: "absolute",
@@ -28707,7 +29092,7 @@ var KoreChat = class _KoreChat extends React116.Component {
             this.setState({ showSeeMoreModal: false });
           }
         },
-        /* @__PURE__ */ React116.createElement(
+        /* @__PURE__ */ React118.createElement(
           SvgIcon,
           {
             name: "HeaderClose",
@@ -28721,9 +29106,9 @@ var KoreChat = class _KoreChat extends React116.Component {
   }
   renderMenuPopupComponent() {
     let buttons = this.state.menuItems || [];
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: [styles91.pop_sub] }, buttons.map((btn, index) => {
-      return /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: [styles93.pop_sub] }, buttons.map((btn, index) => {
+      return /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
           key: index + "",
           onPress: () => {
@@ -28734,8 +29119,8 @@ var KoreChat = class _KoreChat extends React116.Component {
           },
           style: { padding: 15, backgroundColor: Color_default.white, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" }
         },
-        /* @__PURE__ */ React116.createElement(
-          import_react_native113.Text,
+        /* @__PURE__ */ React118.createElement(
+          import_react_native115.Text,
           {
             style: {
               fontSize: normalize(16),
@@ -28757,9 +29142,9 @@ var KoreChat = class _KoreChat extends React116.Component {
     });
   };
   renderAssetPopupComponent() {
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: [styles91.pop_sub] }, attach_menu_buttons.map((btn, index) => {
-      return /* @__PURE__ */ React116.createElement(
-        import_react_native113.TouchableOpacity,
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: [styles93.pop_sub] }, attach_menu_buttons.map((btn, index) => {
+      return /* @__PURE__ */ React118.createElement(
+        import_react_native115.TouchableOpacity,
         {
           key: index + "",
           onPress: async () => {
@@ -28833,8 +29218,8 @@ var KoreChat = class _KoreChat extends React116.Component {
           },
           style: { padding: 15, backgroundColor: Color_default.white, borderBottomWidth: 1, borderBottomColor: "#f0f0f0" }
         },
-        /* @__PURE__ */ React116.createElement(
-          import_react_native113.Text,
+        /* @__PURE__ */ React118.createElement(
+          import_react_native115.Text,
           {
             style: {
               fontSize: normalize(16),
@@ -28987,17 +29372,17 @@ var KoreChat = class _KoreChat extends React116.Component {
             this.allowNavigation = true;
             this.props.navigation?.goBack?.();
           } else {
-            import_react_native113.BackHandler.exitApp();
+            import_react_native115.BackHandler.exitApp();
           }
         } catch (error) {
-          import_react_native113.BackHandler.exitApp();
+          import_react_native115.BackHandler.exitApp();
         }
         break;
       case HeaderIconsId.MINIMISE:
         this.handleDialogMinimize();
         break;
       case HeaderIconsId.CLOSE:
-        import_react_native113.Keyboard.dismiss();
+        import_react_native115.Keyboard.dismiss();
         this.setState((prevState) => ({
           showBackButtonDialog: !prevState.showBackButtonDialog
         }));
@@ -29035,7 +29420,7 @@ var KoreChat = class _KoreChat extends React116.Component {
         this.onHeaderActionsClick(item);
       }
     };
-    return /* @__PURE__ */ React116.createElement(
+    return /* @__PURE__ */ React118.createElement(
       ChatHeader,
       {
         onHeaderActionsClick: onClick,
@@ -29046,19 +29431,19 @@ var KoreChat = class _KoreChat extends React116.Component {
   }
   renderLoader = () => {
     if (this.state.showLoader) {
-      return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.load }, /* @__PURE__ */ React116.createElement(
-        import_react_native113.ActivityIndicator,
+      return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.load }, /* @__PURE__ */ React118.createElement(
+        import_react_native115.ActivityIndicator,
         {
           animating: true,
-          style: styles91.indicator,
+          style: styles93.indicator,
           size: 25,
           color: "#517BD2"
         }
-      ), /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.indicator_sub }, /* @__PURE__ */ React116.createElement(
-        import_react_native113.Text,
+      ), /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.indicator_sub }, /* @__PURE__ */ React118.createElement(
+        import_react_native115.Text,
         {
           style: [
-            styles91.loader_text,
+            styles93.loader_text,
             {
               fontFamily: this.state.themeData?.v3?.body?.font?.family || "Inter"
             }
@@ -29067,10 +29452,10 @@ var KoreChat = class _KoreChat extends React116.Component {
         "Please wait"
       )));
     }
-    return /* @__PURE__ */ React116.createElement(React116.Fragment, null);
+    return /* @__PURE__ */ React118.createElement(React118.Fragment, null);
   };
   renderWelcomeComponent = () => {
-    return /* @__PURE__ */ React116.createElement(
+    return /* @__PURE__ */ React118.createElement(
       Welcome,
       {
         activetheme: this.state.activetheme,
@@ -29099,8 +29484,8 @@ var KoreChat = class _KoreChat extends React116.Component {
     );
   };
   renderWelcomeScreenModel = () => {
-    return /* @__PURE__ */ React116.createElement(
-      import_react_native113.Modal,
+    return /* @__PURE__ */ React118.createElement(
+      import_react_native115.Modal,
       {
         visible: this.state.wlcomeModalVisible,
         animationType: "slide",
@@ -29137,31 +29522,31 @@ var KoreChat = class _KoreChat extends React116.Component {
     const subtitleColor = this.props.leaveChatSubtitleColor || "#282828";
     const textAlign = this.props.leaveChatTextAlign || "left";
     const fontFamily = this.props.fontFamily || this.state.themeData?.v3?.body?.font?.family || TEMPLATE_STYLE_VALUES.FONT_FAMILY;
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.leave_modal_container }, /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.leave_modal_card }, /* @__PURE__ */ React116.createElement(
-      import_react_native113.Text,
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.leave_modal_container }, /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.leave_modal_card }, /* @__PURE__ */ React118.createElement(
+      import_react_native115.Text,
       {
         style: [
-          styles91.leave_modal_title,
+          styles93.leave_modal_title,
           { textAlign, color: titleColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       title
-    ), /* @__PURE__ */ React116.createElement(
-      import_react_native113.Text,
+    ), /* @__PURE__ */ React118.createElement(
+      import_react_native115.Text,
       {
         style: [
-          styles91.leave_modal_desc,
+          styles93.leave_modal_desc,
           { textAlign, color: subtitleColor },
           fontFamily ? { fontFamily } : null
         ]
       },
       description
-    ), /* @__PURE__ */ React116.createElement(
-      import_react_native113.TouchableOpacity,
+    ), /* @__PURE__ */ React118.createElement(
+      import_react_native115.TouchableOpacity,
       {
         style: [
-          styles91.leave_modal_btn_primary,
+          styles93.leave_modal_btn_primary,
           {
             backgroundColor: primaryColor,
             borderColor: primaryBorderColor,
@@ -29171,22 +29556,22 @@ var KoreChat = class _KoreChat extends React116.Component {
         activeOpacity: 0.8,
         onPress: this.handleDialogClose
       },
-      /* @__PURE__ */ React116.createElement(
-        import_react_native113.Text,
+      /* @__PURE__ */ React118.createElement(
+        import_react_native115.Text,
         {
           style: [
-            styles91.leave_modal_btn_primary_text,
+            styles93.leave_modal_btn_primary_text,
             { color: primaryTextColor },
             fontFamily ? { fontFamily } : null
           ]
         },
         confirmText
       )
-    ), /* @__PURE__ */ React116.createElement(
-      import_react_native113.TouchableOpacity,
+    ), /* @__PURE__ */ React118.createElement(
+      import_react_native115.TouchableOpacity,
       {
         style: [
-          styles91.leave_modal_btn_secondary,
+          styles93.leave_modal_btn_secondary,
           {
             backgroundColor: secondaryBgColor,
             borderColor: secondaryBorderColor,
@@ -29196,11 +29581,11 @@ var KoreChat = class _KoreChat extends React116.Component {
         activeOpacity: 0.8,
         onPress: this.handleDialogCancel
       },
-      /* @__PURE__ */ React116.createElement(
-        import_react_native113.Text,
+      /* @__PURE__ */ React118.createElement(
+        import_react_native115.Text,
         {
           style: [
-            styles91.leave_modal_btn_secondary_text,
+            styles93.leave_modal_btn_secondary_text,
             { color: secondaryTextColor },
             fontFamily ? { fontFamily } : null
           ]
@@ -29212,16 +29597,16 @@ var KoreChat = class _KoreChat extends React116.Component {
   render() {
     if (this.state.isInitialized === true && this.state.isThemeLoaded) {
       const { wrapInSafeArea } = this.props;
-      const Wrapper = wrapInSafeArea ? import_react_native113.SafeAreaView : import_react_native113.View;
+      const Wrapper = wrapInSafeArea ? import_react_native115.SafeAreaView : import_react_native115.View;
       const bgColor = this.state.themeData?.v3?.header?.bg_color || "#EAECF0";
       const isWhiteStatus = isWhiteStatusBar(bgColor);
       const isBlackStatus = isBlackStatusBar(bgColor);
-      return /* @__PURE__ */ React116.createElement(import_react_native_safe_area_context.SafeAreaInsetsContext.Consumer, null, (insets) => {
+      return /* @__PURE__ */ React118.createElement(import_react_native_safe_area_context.SafeAreaInsetsContext.Consumer, null, (insets) => {
         const insetsTop = insets?.top ?? import_react_native_safe_area_context.initialWindowMetrics?.insets?.top ?? 0;
         const rawTopInset = insetsTop;
-        const statusBarHeight = import_react_native113.Platform.OS === "android" ? import_react_native113.StatusBar.currentHeight || 0 : 0;
-        const screenH = import_react_native113.Dimensions.get("screen").height;
-        const windowH = import_react_native113.Dimensions.get("window").height;
+        const statusBarHeight = import_react_native115.Platform.OS === "android" ? import_react_native115.StatusBar.currentHeight || 0 : 0;
+        const screenH = import_react_native115.Dimensions.get("screen").height;
+        const windowH = import_react_native115.Dimensions.get("window").height;
         const potentialNavBar = Math.max(
           0,
           Math.round(screenH - windowH - (statusBarHeight || 0))
@@ -29231,17 +29616,17 @@ var KoreChat = class _KoreChat extends React116.Component {
         let androidTopPadding = 0;
         if (this.props.headerPaddingTop !== void 0) {
           androidTopPadding = this.props.headerPaddingTop;
-        } else if (import_react_native113.Platform.OS === "android") {
+        } else if (import_react_native115.Platform.OS === "android") {
           if (wrapInSafeArea !== false) {
             androidTopPadding = insetsTop > 0 ? Math.max(insetsTop, statusBarHeight) : statusBarHeight > 0 ? statusBarHeight : 36;
           }
         }
-        const defaultBottomPadding = this.state.androidKeyboardPadding === 0 && import_react_native113.Platform.OS === "android" && wrapInSafeArea !== false && rawBottomInset > 0 ? rawBottomInset : 0;
-        return /* @__PURE__ */ React116.createElement(ThemeProvider, { theme: this.state.themeData || null }, /* @__PURE__ */ React116.createElement(Wrapper, { style: [styles91.safeArea, { backgroundColor: bgColor }] }, /* @__PURE__ */ React116.createElement(
-          import_react_native113.View,
+        const defaultBottomPadding = this.state.androidKeyboardPadding === 0 && import_react_native115.Platform.OS === "android" && wrapInSafeArea !== false && rawBottomInset > 0 ? rawBottomInset : 0;
+        return /* @__PURE__ */ React118.createElement(ThemeProvider, { theme: this.state.themeData || null }, /* @__PURE__ */ React118.createElement(Wrapper, { style: [styles93.safeArea, { backgroundColor: bgColor }] }, /* @__PURE__ */ React118.createElement(
+          import_react_native115.View,
           {
             style: [
-              styles91.container,
+              styles93.container,
               {
                 flexDirection: "column",
                 paddingTop: androidTopPadding
@@ -29249,24 +29634,24 @@ var KoreChat = class _KoreChat extends React116.Component {
             ],
             onLayout: this.onMainViewLayout
           },
-          bgColor && !isWhiteStatus ? /* @__PURE__ */ React116.createElement(
-            import_react_native113.StatusBar,
+          bgColor && !isWhiteStatus ? /* @__PURE__ */ React118.createElement(
+            import_react_native115.StatusBar,
             {
               barStyle: isBlackStatus ? "default" : "dark-content",
               backgroundColor: bgColor
             }
-          ) : /* @__PURE__ */ React116.createElement(
-            import_react_native113.StatusBar,
+          ) : /* @__PURE__ */ React118.createElement(
+            import_react_native115.StatusBar,
             {
               barStyle: "dark-content",
               backgroundColor: Color_default.white
             }
           ),
           this.renderHeader(),
-          import_react_native113.Platform.OS === "ios" ? this.props.isKeyboardInternallyHandled !== false ? /* @__PURE__ */ React116.createElement(
-            import_react_native113.KeyboardAvoidingView,
+          import_react_native115.Platform.OS === "ios" ? this.props.isKeyboardInternallyHandled !== false ? /* @__PURE__ */ React118.createElement(
+            import_react_native115.KeyboardAvoidingView,
             {
-              style: styles91.chat_body_container,
+              style: styles93.chat_body_container,
               behavior: "padding",
               keyboardVerticalOffset: (this.props.bottomOffset || 0) + (rawTopInset || 0)
             },
@@ -29281,12 +29666,12 @@ var KoreChat = class _KoreChat extends React116.Component {
             this.renderSeeMoreBottomSheet(),
             this.renderWelcomeScreenModel(),
             this.renderBackButtonDialog(),
-            /* @__PURE__ */ React116.createElement(CustomAlertComponent_default, { ref: this.alertRef })
-          ) : /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.chat_body_container }, this.openFullScreenDialog(), this.renderMessages(), this.renderTypingIndicator(), this.renderSTTview(this.state?.onSTTValue), this.renderInputToolbar(), this.state.activetheme && this.renderLoader(), this.renderAttachedBottomSheet(), this.renderMenuBottomSheet(), this.renderSeeMoreBottomSheet(), this.renderWelcomeScreenModel(), this.renderBackButtonDialog(), /* @__PURE__ */ React116.createElement(CustomAlertComponent_default, { ref: this.alertRef })) : /* @__PURE__ */ React116.createElement(
-            import_react_native113.View,
+            /* @__PURE__ */ React118.createElement(CustomAlertComponent_default, { ref: this.alertRef })
+          ) : /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.chat_body_container }, this.openFullScreenDialog(), this.renderMessages(), this.renderTypingIndicator(), this.renderSTTview(this.state?.onSTTValue), this.renderInputToolbar(), this.state.activetheme && this.renderLoader(), this.renderAttachedBottomSheet(), this.renderMenuBottomSheet(), this.renderSeeMoreBottomSheet(), this.renderWelcomeScreenModel(), this.renderBackButtonDialog(), /* @__PURE__ */ React118.createElement(CustomAlertComponent_default, { ref: this.alertRef })) : /* @__PURE__ */ React118.createElement(
+            import_react_native115.View,
             {
               style: [
-                styles91.chat_body_container,
+                styles93.chat_body_container,
                 {
                   paddingBottom: this.state.androidKeyboardPadding > 0 ? this.state.androidKeyboardPadding : defaultBottomPadding
                 }
@@ -29303,12 +29688,12 @@ var KoreChat = class _KoreChat extends React116.Component {
             this.renderSeeMoreBottomSheet(),
             this.renderWelcomeScreenModel(),
             this.renderBackButtonDialog(),
-            /* @__PURE__ */ React116.createElement(CustomAlertComponent_default, { ref: this.alertRef })
+            /* @__PURE__ */ React118.createElement(CustomAlertComponent_default, { ref: this.alertRef })
           )
         )));
       });
     }
-    return /* @__PURE__ */ React116.createElement(import_react_native113.View, { style: styles91.container, onLayout: this.onInitialLayoutViewLayout }, this.renderLoading(), /* @__PURE__ */ React116.createElement(CustomAlertComponent_default, { ref: this.alertRef }));
+    return /* @__PURE__ */ React118.createElement(import_react_native115.View, { style: styles93.container, onLayout: this.onInitialLayoutViewLayout }, this.renderLoading(), /* @__PURE__ */ React118.createElement(CustomAlertComponent_default, { ref: this.alertRef }));
   }
   onHistoryLoaded = (historyMessages2) => {
     const cleanHistory = (historyMessages2 || []).filter((msg) => {
@@ -29335,7 +29720,7 @@ var KoreChat = class _KoreChat extends React116.Component {
     });
   };
 };
-var styles91 = import_react_native113.StyleSheet.create({
+var styles93 = import_react_native115.StyleSheet.create({
   displayTextHeaderStyle: {
     fontSize: TEMPLATE_STYLE_VALUES.TEXT_SIZE,
     fontStyle: "normal",
@@ -29366,7 +29751,7 @@ var styles91 = import_react_native113.StyleSheet.create({
   },
   line: {
     width: windowWidth29 * 0.9,
-    height: import_react_native113.StyleSheet.hairlineWidth,
+    height: import_react_native115.StyleSheet.hairlineWidth,
     backgroundColor: Color_default.black,
     marginBottom: 10,
     marginTop: 10
@@ -29403,7 +29788,7 @@ var styles91 = import_react_native113.StyleSheet.create({
     borderBottomRightRadius: 10,
     borderWidth: 1,
     borderColor: "#4B4EDE",
-    margin: import_react_native113.StyleSheet.hairlineWidth,
+    margin: import_react_native115.StyleSheet.hairlineWidth,
     padding: 10,
     flexShrink: 1,
     flexGrow: 1,
@@ -29439,7 +29824,7 @@ var styles91 = import_react_native113.StyleSheet.create({
   menu_item_main: { padding: 10, backgroundColor: Color_default.white },
   menu_item_text: { fontSize: normalize(16), color: Color_default.black },
   line1: {
-    height: import_react_native113.StyleSheet.hairlineWidth,
+    height: import_react_native115.StyleSheet.hairlineWidth,
     backgroundColor: Color_default.gray,
     width: "100%",
     marginBottom: 7
@@ -29733,7 +30118,7 @@ KoreChat.defaultProps = {
   onPressActionButton: null,
   bottomOffset: 0,
   minInputToolbarHeight: 44,
-  keyboardShouldPersistTaps: import_react_native113.Platform.select({
+  keyboardShouldPersistTaps: import_react_native115.Platform.select({
     ios: "never",
     android: "always",
     default: "never"
