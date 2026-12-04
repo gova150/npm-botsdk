@@ -17718,6 +17718,12 @@ var hidePdfDownloadLoader = (success = false) => {
 var PdfDownloadLoader_default = PdfDownloadLoaderManager;
 
 // bot-sdk/templates/PdfDownloadTemplate.tsx
+var loaderIdByButtons = /* @__PURE__ */ new WeakMap();
+var createLoaderId = () => `pdf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+var getButtonsFromPayload = (rawPayload) => {
+  const payload = rawPayload?.payload && typeof rawPayload.payload === "object" ? rawPayload.payload : rawPayload;
+  return Array.isArray(payload?.buttons) ? payload.buttons : [];
+};
 var DownloadIcon = ({
   size = 14,
   color = "#FFFFFF"
@@ -17730,27 +17736,42 @@ var DownloadIcon = ({
 ));
 var PdfDownloadTemplate = class extends BaseView_default {
   unsubscribeLoader;
-  /**
-   * Stable id for this template, persisted on the payload so it survives
-   * remounts (list virtualization). Used to scope the download loader.
-   */
+  /** Used only when the template has no buttons array to key on. */
+  fallbackLoaderId = createLoaderId();
+  /** Stable id for this template, used to scope the download loader. */
   getLoaderId = () => {
-    const raw = this.props?.payload;
-    if (!raw) {
-      return "";
+    const buttons = getButtonsFromPayload(this.props?.payload);
+    if (!buttons.length) {
+      return this.fallbackLoaderId;
     }
-    if (!raw.__pdfLoaderId) {
-      raw.__pdfLoaderId = `pdf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    let id = loaderIdByButtons.get(buttons);
+    if (!id) {
+      id = createLoaderId();
+      loaderIdByButtons.set(buttons, id);
     }
-    return raw.__pdfLoaderId;
+    return id;
   };
   /** null owner = legacy "all templates" loader. */
   isLoaderOwner = (ownerId) => ownerId == null || ownerId === this.getLoaderId();
-  setPendingIndices = (indices) => {
-    const raw = this.props?.payload;
-    if (raw) {
-      raw.__pdfPendingIndices = indices ? Array.from(indices) : void 0;
-    }
+  /**
+   * Persists the download result on the button objects, independent of this
+   * component's lifecycle (it may be unmounted while scrolled off-screen).
+   */
+  watchDownloadResult = (loaderId, button) => {
+    const manager = PdfDownloadLoader_default.getInstance();
+    const unsubscribe = manager.subscribe((loading, success, ownerId) => {
+      if (loading || ownerId !== loaderId) {
+        return;
+      }
+      unsubscribe();
+      if (button) {
+        button.__pdfPending = false;
+        if (success === true) {
+          button.isDownloaded = true;
+          button.disabled = true;
+        }
+      }
+    });
   };
   constructor(props) {
     super(props);
@@ -17764,28 +17785,37 @@ var PdfDownloadTemplate = class extends BaseView_default {
       }
     });
     const manager = PdfDownloadLoader_default.getInstance();
-    const raw = rawPayload;
-    const ownsLoader = manager.getIsLoading() && !!raw?.__pdfLoaderId && manager.getOwnerId() === raw.__pdfLoaderId;
+    const ownerId = manager.getOwnerId();
+    const isDownloading = manager.getIsLoading();
+    const ownsLoader = isDownloading && ownerId === this.getLoaderId();
+    const pendingIndices = /* @__PURE__ */ new Set();
+    if (ownsLoader) {
+      buttons.forEach((btn, idx) => {
+        if (btn?.__pdfPending) {
+          pendingIndices.add(idx);
+        }
+      });
+    }
     this.state = {
       isLoading: ownsLoader,
-      clickedIndices: new Set(
-        ownsLoader && Array.isArray(raw?.__pdfPendingIndices) ? raw.__pdfPendingIndices : []
-      ),
-      disabledIndices: initialDisabled
+      clickedIndices: pendingIndices,
+      disabledIndices: initialDisabled,
+      isOtherDownloadActive: isDownloading && ownerId != null && !ownsLoader
     };
   }
   componentDidMount() {
     this.unsubscribeLoader = PdfDownloadLoader_default.getInstance().subscribe(
       (loading, success, ownerId) => {
         if (!this.isLoaderOwner(ownerId)) {
+          if (this.state.isOtherDownloadActive !== loading) {
+            this.setState({ isOtherDownloadActive: loading });
+          }
           return;
-        }
-        if (!loading) {
-          this.setPendingIndices(void 0);
         }
         this.setState((prevState) => {
           if (loading) {
             return {
+              isOtherDownloadActive: false,
               isLoading: true,
               clickedIndices: prevState.clickedIndices,
               disabledIndices: prevState.disabledIndices
@@ -17804,12 +17834,14 @@ var PdfDownloadTemplate = class extends BaseView_default {
               }
             });
             return {
+              isOtherDownloadActive: false,
               isLoading: false,
               clickedIndices: /* @__PURE__ */ new Set(),
               disabledIndices: nextDisabled
             };
           } else {
             return {
+              isOtherDownloadActive: false,
               isLoading: false,
               clickedIndices: /* @__PURE__ */ new Set(),
               disabledIndices: prevState.disabledIndices
@@ -17830,7 +17862,7 @@ var PdfDownloadTemplate = class extends BaseView_default {
     const isLastButton = index === totalButtons - 1;
     const isPermanentlyDisabled = button?.isDownloaded === true || button?.disabled === true || this.state.disabledIndices.has(index);
     const isCurrentlyClicked = this.state.clickedIndices.has(index);
-    const isButtonDisabled = isPermanentlyDisabled || isCurrentlyClicked || this.state.isLoading;
+    const isButtonDisabled = isPermanentlyDisabled || isCurrentlyClicked || this.state.isLoading || this.state.isOtherDownloadActive;
     return /* @__PURE__ */ React81.createElement(
       View68,
       {
@@ -17878,9 +17910,8 @@ var PdfDownloadTemplate = class extends BaseView_default {
             if (PdfDownloadLoader_default.getInstance().getIsLoading()) {
               return;
             }
-            const pendingIndices = new Set(this.state.clickedIndices);
-            pendingIndices.add(index);
-            this.setPendingIndices(pendingIndices);
+            const loaderId = this.getLoaderId();
+            button.__pdfPending = true;
             this.setState((prevState) => {
               const nextClicked = new Set(prevState.clickedIndices);
               nextClicked.add(index);
@@ -17890,7 +17921,8 @@ var PdfDownloadTemplate = class extends BaseView_default {
                 disabledIndices: prevState.disabledIndices
               };
             });
-            showPdfDownloadLoader(this.getLoaderId());
+            showPdfDownloadLoader(loaderId);
+            this.watchDownloadResult(loaderId, button);
             if (this.props.onListItemClick) {
               this.props.onListItemClick(
                 templateType || TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE,

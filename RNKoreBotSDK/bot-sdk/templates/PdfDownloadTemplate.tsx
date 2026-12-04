@@ -50,7 +50,27 @@ export interface PdfDownloadTemplateState extends BaseViewState {
   isLoading: boolean;
   clickedIndices: Set<number>;
   disabledIndices: Set<number>;
+  /** Another template's download is in progress: grey buttons, no spinner. */
+  isOtherDownloadActive: boolean;
 }
+
+/**
+ * Template id per `buttons` array. Bubble rebuilds the payload object on every
+ * render, but the nested `buttons` array (and its button objects) come straight
+ * from the message, so they are stable across re-renders and remounts.
+ */
+const loaderIdByButtons = new WeakMap<object, string>();
+
+const createLoaderId = (): string =>
+  `pdf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+const getButtonsFromPayload = (rawPayload: any): PdfDownloadButtonItem[] => {
+  const payload =
+    rawPayload?.payload && typeof rawPayload.payload === 'object'
+      ? rawPayload.payload
+      : rawPayload;
+  return Array.isArray(payload?.buttons) ? payload.buttons : [];
+};
 
 const DownloadIcon = ({
   size = 14,
@@ -72,33 +92,46 @@ export default class PdfDownloadTemplate extends BaseView<
   PdfDownloadTemplateState
 > {
   private unsubscribeLoader?: () => void;
+  /** Used only when the template has no buttons array to key on. */
+  private fallbackLoaderId: string = createLoaderId();
 
-  /**
-   * Stable id for this template, persisted on the payload so it survives
-   * remounts (list virtualization). Used to scope the download loader.
-   */
+  /** Stable id for this template, used to scope the download loader. */
   private getLoaderId = (): string => {
-    const raw: any = this.props?.payload;
-    if (!raw) {
-      return '';
+    const buttons: any = getButtonsFromPayload(this.props?.payload);
+    if (!buttons.length) {
+      return this.fallbackLoaderId;
     }
-    if (!raw.__pdfLoaderId) {
-      raw.__pdfLoaderId = `pdf-${Date.now()}-${Math.random()
-        .toString(36)
-        .slice(2, 10)}`;
+    let id = loaderIdByButtons.get(buttons);
+    if (!id) {
+      id = createLoaderId();
+      loaderIdByButtons.set(buttons, id);
     }
-    return raw.__pdfLoaderId;
+    return id;
   };
 
   /** null owner = legacy "all templates" loader. */
   private isLoaderOwner = (ownerId?: string | null): boolean =>
     ownerId == null || ownerId === this.getLoaderId();
 
-  private setPendingIndices = (indices?: Set<number>) => {
-    const raw: any = this.props?.payload;
-    if (raw) {
-      raw.__pdfPendingIndices = indices ? Array.from(indices) : undefined;
-    }
+  /**
+   * Persists the download result on the button objects, independent of this
+   * component's lifecycle (it may be unmounted while scrolled off-screen).
+   */
+  private watchDownloadResult = (loaderId: string, button: any) => {
+    const manager = PdfDownloadLoaderManager.getInstance();
+    const unsubscribe = manager.subscribe((loading, success, ownerId) => {
+      if (loading || ownerId !== loaderId) {
+        return;
+      }
+      unsubscribe();
+      if (button) {
+        button.__pdfPending = false;
+        if (success === true) {
+          button.isDownloaded = true;
+          button.disabled = true;
+        }
+      }
+    });
   };
 
   constructor(props: PdfDownloadTemplateProps) {
@@ -116,38 +149,43 @@ export default class PdfDownloadTemplate extends BaseView<
       }
     });
 
-    // Restore an in-flight download if this template started it and was remounted.
+    // Restore loader state after a remount (e.g. scrolled back into view).
     const manager = PdfDownloadLoaderManager.getInstance();
-    const raw: any = rawPayload;
-    const ownsLoader =
-      manager.getIsLoading() &&
-      !!raw?.__pdfLoaderId &&
-      manager.getOwnerId() === raw.__pdfLoaderId;
+    const ownerId = manager.getOwnerId();
+    const isDownloading = manager.getIsLoading();
+    const ownsLoader = isDownloading && ownerId === this.getLoaderId();
+    const pendingIndices = new Set<number>();
+    if (ownsLoader) {
+      buttons.forEach((btn: any, idx) => {
+        if (btn?.__pdfPending) {
+          pendingIndices.add(idx);
+        }
+      });
+    }
 
     this.state = {
       isLoading: ownsLoader,
-      clickedIndices: new Set<number>(
-        ownsLoader && Array.isArray(raw?.__pdfPendingIndices)
-          ? raw.__pdfPendingIndices
-          : [],
-      ),
+      clickedIndices: pendingIndices,
       disabledIndices: initialDisabled,
+      isOtherDownloadActive: isDownloading && ownerId != null && !ownsLoader,
     };
   }
 
   componentDidMount() {
     this.unsubscribeLoader = PdfDownloadLoaderManager.getInstance().subscribe(
       (loading: boolean, success?: boolean, ownerId?: string | null) => {
-        // Another template's download: leave this one untouched.
+        // Another template's download: grey this template's buttons while it
+        // runs (no spinner), restore them when it ends.
         if (!this.isLoaderOwner(ownerId)) {
+          if (this.state.isOtherDownloadActive !== loading) {
+            this.setState({isOtherDownloadActive: loading});
+          }
           return;
-        }
-        if (!loading) {
-          this.setPendingIndices(undefined);
         }
         this.setState(prevState => {
           if (loading) {
             return {
+              isOtherDownloadActive: false,
               isLoading: true,
               clickedIndices: prevState.clickedIndices,
               disabledIndices: prevState.disabledIndices,
@@ -174,6 +212,7 @@ export default class PdfDownloadTemplate extends BaseView<
             });
 
             return {
+              isOtherDownloadActive: false,
               isLoading: false,
               clickedIndices: new Set<number>(),
               disabledIndices: nextDisabled,
@@ -181,6 +220,7 @@ export default class PdfDownloadTemplate extends BaseView<
           } else {
             // FAILED / NOT ABLE TO DOWNLOAD: Re-enable the button for another try
             return {
+              isOtherDownloadActive: false,
               isLoading: false,
               clickedIndices: new Set<number>(),
               disabledIndices: prevState.disabledIndices,
@@ -218,7 +258,10 @@ export default class PdfDownloadTemplate extends BaseView<
       this.state.disabledIndices.has(index);
     const isCurrentlyClicked = this.state.clickedIndices.has(index);
     const isButtonDisabled =
-      isPermanentlyDisabled || isCurrentlyClicked || this.state.isLoading;
+      isPermanentlyDisabled ||
+      isCurrentlyClicked ||
+      this.state.isLoading ||
+      this.state.isOtherDownloadActive;
 
     return (
       <View
@@ -269,9 +312,8 @@ export default class PdfDownloadTemplate extends BaseView<
             if (PdfDownloadLoaderManager.getInstance().getIsLoading()) {
               return;
             }
-            const pendingIndices = new Set(this.state.clickedIndices);
-            pendingIndices.add(index);
-            this.setPendingIndices(pendingIndices);
+            const loaderId = this.getLoaderId();
+            (button as any).__pdfPending = true;
             this.setState(prevState => {
               const nextClicked = new Set(prevState.clickedIndices);
               nextClicked.add(index);
@@ -282,7 +324,8 @@ export default class PdfDownloadTemplate extends BaseView<
               };
             });
 
-            showPdfDownloadLoader(this.getLoaderId());
+            showPdfDownloadLoader(loaderId);
+            this.watchDownloadResult(loaderId, button);
 
             if (this.props.onListItemClick) {
               this.props.onListItemClick(

@@ -1163,17 +1163,22 @@ interface PdfDownloadTemplateState extends BaseViewState {
     isLoading: boolean;
     clickedIndices: Set<number>;
     disabledIndices: Set<number>;
+    /** Another template's download is in progress: grey buttons, no spinner. */
+    isOtherDownloadActive: boolean;
 }
 declare class PdfDownloadTemplate extends BaseView<PdfDownloadTemplateProps, PdfDownloadTemplateState> {
     private unsubscribeLoader?;
-    /**
-     * Stable id for this template, persisted on the payload so it survives
-     * remounts (list virtualization). Used to scope the download loader.
-     */
+    /** Used only when the template has no buttons array to key on. */
+    private fallbackLoaderId;
+    /** Stable id for this template, used to scope the download loader. */
     private getLoaderId;
     /** null owner = legacy "all templates" loader. */
     private isLoaderOwner;
-    private setPendingIndices;
+    /**
+     * Persists the download result on the button objects, independent of this
+     * component's lifecycle (it may be unmounted while scrolled off-screen).
+     */
+    private watchDownloadResult;
     constructor(props: PdfDownloadTemplateProps);
     componentDidMount(): void;
     componentWillUnmount(): void;

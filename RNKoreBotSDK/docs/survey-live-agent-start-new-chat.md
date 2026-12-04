@@ -494,8 +494,8 @@ The feature uses **two templates** that work together:
 User taps "Download" on card A
       │
       ▼
-① Card A shows the loader overlay; its buttons turn grey
-   (other PDF cards are NOT affected)
+① Card A shows the loader overlay; all of card A's buttons turn grey
+   • Buttons on every other PDF card turn grey too (no spinner)
       │
       ▼
 ② Silent request sent to the bot: payload or "DD_Download, <title>"
@@ -511,9 +511,10 @@ User taps "Download" on card A
    • PDF opens in the file viewer (or the native Share sheet)
       │
       ▼
-⑤ Loader removed on card A
-   • Success → the tapped button is disabled permanently ("already downloaded")
-   • Failure → the button is enabled again so the user can retry
+⑤ Loader removed on card A; other cards' buttons become active again
+   • Success → the tapped button is disabled permanently ("already downloaded");
+     the other buttons in card A become active
+   • Failure → all buttons are enabled again so the user can retry
 ```
 
 ### 5.3 PDF data response (`pdf_dataResponse`)
@@ -544,33 +545,97 @@ User taps "Download" on card A
 
 | Rule | Detail |
 | ---- | ------ |
-| Scope | The loader shows **only on the card that was tapped**. Other PDF cards in the chat keep their normal look. |
-| One at a time | While a download is pending, taps on other PDF cards are ignored. |
-| Look | White overlay at 75% over the card, with a spinner (size 42, theme button colour) |
-| Scrolling | If the card scrolls away and comes back during the download, the loader is still shown |
-| Timeout | No response within **25 seconds** removes the loader and treats the download as failed, so the button is enabled again |
-| Socket error | Removes the loader |
+| Spinner scope | The loader (spinner overlay) shows **only on the card that was tapped** |
+| Spinner look | White overlay at 75% over the card, with a spinner (size 42, theme button colour) |
+| One download at a time | While a download is in progress, the buttons on **every other PDF card** use the disabled grey style (`#DDDDDD` / `#7D7D7D`, no spinner) and can't be tapped. This tells the user they have to wait. |
+| Why one at a time | `pdf_dataResponse` has no request id, so the SDK can't tell which tap a response belongs to (see 5.5) |
+| Scrolling | A card that scrolls away and comes back during the download shows the same state: a spinner on the tapped card, grey buttons on the others. A result that arrives while the card is off screen is still recorded. |
+| Timeout | No response within **25 seconds** removes the loader and treats the download as failed |
+| Socket error | Removes the loader; same as a failure |
 
-### 5.5 Acceptance criteria
+**Button states**
+
+| Moment | Tapped button | Other buttons in the same card | Buttons on other PDF cards |
+| ------ | ------------- | ------------------------------ | -------------------------- |
+| Before the tap | Active | Active | Active |
+| Download in progress | Grey, with the spinner over the card | Grey | Grey (no spinner) |
+| Success (`pdf_dataResponse` received and saved) | **Grey permanently** (already downloaded) | Active | Active |
+| Failure (save failed, 25 s timeout or socket error) | **Active again** (retry) | Active | Active |
+
+Each button is disabled permanently only after its own download succeeds. For example, in a card with 3 buttons, downloading the first one leaves the other two available.
+
+#### How already-downloaded buttons stay disabled
+
+A button can be grey for two different reasons. The SDK keeps them separate:
+
+| Kind | Stored in | Set when | Cleared when |
+| ---- | --------- | -------- | ------------ |
+| **Permanent**: already downloaded | `button.isDownloaded = true` / `button.disabled = true` on the button object, plus the card's list of downloaded buttons | That button's own download succeeds, or the payload already contains `disabled: true` / `isDownloaded: true` | **Never** |
+| **Temporary**: a download is in progress | `isLoading` (tapped card), `isOtherDownloadActive` (other cards), `clickedIndices` (the tapped button) | Any download starts | That download succeeds, fails or times out |
+
+Each button's state is recalculated on every render from both kinds:
+
+```ts
+isButtonDisabled =
+  isPermanentlyDisabled          // isDownloaded / disabled / list of downloaded buttons
+  || isCurrentlyClicked          // temporary
+  || this.state.isLoading        // temporary
+  || this.state.isOtherDownloadActive;  // temporary
+```
+
+When a download ends, **only the temporary flags are cleared**. Buttons that are already downloaded are never reset: they stay grey because of their own permanent flag.
+
+**Example**
+
+- Card 1 has 3 buttons; card 2 has 4 buttons.
+- C1-B1 and C2-B3 were downloaded earlier, so they are permanently disabled.
+- The user now taps C1-B2.
+
+| Button | Before the tap | C1-B2 in progress | After success | After failure or timeout |
+| ------ | -------------- | ----------------- | ------------- | ------------------------ |
+| C1-B1 | Grey (permanent) | Grey (permanent + temporary) | **Grey** (permanent) | **Grey** (permanent) |
+| C1-B2 | Active | Grey + spinner (temporary) | **Grey** (now permanent) | Active (retry) |
+| C1-B3 | Active | Grey (temporary) | Active | Active |
+| C2-B1, C2-B2, C2-B4 | Active | Grey (temporary, no spinner) | Active | Active |
+| C2-B3 | Grey (permanent) | Grey (permanent + temporary) | **Grey** (permanent) | **Grey** (permanent) |
+
+- **On success:** only the tapped button (C1-B2) is added to the permanent list.
+- **On failure:** nothing is added to the permanent list.
+- **Rebuilt cards:** the permanent flag is stored on the button objects of the original message. A card rebuilt after scrolling or reopening reads those flags, so its downloaded buttons are grey from the start.
+
+### 5.5 Why only one download can run at a time
+
+The `pdf_dataResponse` only contains the PDF data and the file name. It does not say which button or request it answers. If two requests were in progress, the SDK would have to guess:
+
+- **By arrival order:** wrong if the bot answers the second request first.
+- **By matching the file name to the button title:** fragile, because names can differ, repeat or be missing.
+
+A wrong guess would leave one card loading and mark the wrong button as downloaded. To allow several downloads in progress at once, the bot must return an identifier in `pdf_dataResponse`, for example the same `payload` the button sent, or a request id. The SDK can then match each response to its card.
+
+### 5.6 Acceptance criteria
 
 - [ ] Tapping Download sends the button payload, or `DD_Download, <title>`, silently.
-- [ ] Only the tapped card shows the loader. Other PDF cards look unchanged.
-- [ ] While one download is pending, tapping another card's button does nothing.
+- [ ] Only the tapped card shows the spinner, and all of its buttons are grey.
+- [ ] While one download is in progress, the buttons on every other PDF card are grey and do nothing when tapped.
+- [ ] When the download finishes (success or failure), the other cards' buttons become active again.
 - [ ] When `pdf_dataResponse` arrives:
   - [ ] the file is saved;
   - [ ] the success toast appears;
   - [ ] the PDF opens;
   - [ ] the loader disappears;
-  - [ ] the tapped button stays disabled.
-- [ ] If there is no response or the save fails, the loader disappears and the button can be tapped again.
+  - [ ] the tapped button stays disabled;
+  - [ ] the other buttons in the same card become active.
+- [ ] If there is no response within 25 seconds, the save fails or the socket errors, the loader disappears and the button can be tapped again.
+- [ ] A card scrolled away during a download comes back in the correct state.
+- [ ] Buttons that were already downloaded stay grey after another download succeeds, fails or times out. Only buttons that were never downloaded become active again.
 - [ ] `pdf_dataResponse` never appears as a chat bubble, live or in history.
 - [ ] Reopening the chat does not download PDFs again from history.
 
-### 5.6 Developer notes
+### 5.7 Developer notes
 
 | File | Responsibility |
 | ---- | -------------- |
-| `templates/PdfDownloadTemplate.tsx` | Card UI, per-card loader, button states. Each card has a stable id saved on its payload. |
+| `templates/PdfDownloadTemplate.tsx` | Card UI, per-card loader and button states. The card id is tied to the card's `buttons` array, which stays the same on every render (the payload object is rebuilt on each render). The pending and downloaded state is stored on the button objects. |
 | `utils/PdfDownloadLoader.ts` | Loader manager that tracks which card started the download. `showPdfDownloadLoader(ownerId?)` / `hidePdfDownloadLoader(success)`. Without an `ownerId` (for example from the host app), every card shows the loader. |
 | `templates/PdfDataResponseTemplate.tsx` | `downloadPdfDataResponse()`: decode, save, toast, open/share, dedupe, and hide the loader |
 | `chat/KoreChat.tsx` | Sends the silent download request (`PDF_DOWNLOAD_TEMPLATE`). Routes `pdf_dataResponse` to the downloader and skips it in history. |
