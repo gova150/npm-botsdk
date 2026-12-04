@@ -84,25 +84,11 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
       (this.props?.theme?.v3?.body as any)?.button;
     const bodyBtnBg =
       bodyBtn?.bg_color || bodyBtn?.bgColor || btheme.ACTIVE_BG_COLOR;
-    const bodyBtnColor =
-      bodyBtn?.color || bodyBtn?.textColor || btheme.ACTIVE_TXT_COLOR;
 
-    const isBackgroundInverted = payload.variation === 'backgroundInverted';
-    const isTextInverted = payload.variation === 'textInverted';
-
-    let btnBgColor = bodyBtnBg || '#1B365D';
+    // Outlined pill for every variation: text and border use body.buttons.bg_color.
+    let btnBgColor = 'transparent';
     let btnBorderColor = bodyBtnBg || '#1B365D';
-    let btnTextColor = bodyBtnColor || '#FFFFFF';
-
-    if (isTextInverted) {
-      btnBgColor = Color.white;
-      btnBorderColor = bodyBtnBg || '#1B365D';
-      btnTextColor = bodyBtnBg || '#1B365D';
-    } else if (isBackgroundInverted) {
-      btnBgColor = bodyBtnBg || bbtheme.BUBBLE_RIGHT_BG_COLOR;
-      btnBorderColor = bodyBtnBg || bbtheme.BUBBLE_RIGHT_BG_COLOR;
-      btnTextColor = bodyBtnColor || bbtheme.BUBBLE_RIGHT_TEXT_COLOR;
-    }
+    let btnTextColor = bodyBtnBg || '#1B365D';
 
     if (isButtonDisabled) {
       btnBgColor = '#DDDDDD';
@@ -122,7 +108,6 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
               width: payload.fullWidth ? getWindowWidth() * 0.75 : undefined,
               backgroundColor: btnBgColor,
               borderColor: btnBorderColor,
-              borderWidth: isTextInverted || isButtonDisabled ? 1 : 0,
             },
           ]}
           onPress={() => {
@@ -157,8 +142,6 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
                 fontFamily:
                   this.props?.theme?.v3?.body?.font?.family || 'Inter',
               },
-              botStyles[this.props?.theme?.v3?.body?.font?.size || 'medium']
-                .size,
             ]}>
             {item.title}
           </Text>
@@ -231,7 +214,10 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
                 theme={this.props.theme}
               />
             )}
-            {this.renderButtonsView(this.props.payload)}
+            {/* 12px gap above the buttons (BotText already adds a 5px marginBottom). */}
+            <View style={{marginTop: this.props.payload?.text ? 7 : 12}}>
+              {this.renderButtonsView(this.props.payload)}
+            </View>
           </View>
         )}
       </View>
@@ -245,7 +231,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
     marginBottom: 5,
     marginRight: 10,
-    marginTop: 5,
   },
   mainContainer: {
     backgroundColor: Color.white,
@@ -279,18 +264,20 @@ const styles = StyleSheet.create({
   btn_view: {
     flexDirection: 'column',
     alignItems: 'center',
-    borderRadius: 5,
-    padding: 10,
-    fontWeight: 'bold',
+    borderRadius: 9999,
+    borderWidth: 1.5,
+    borderStyle: 'solid',
+    paddingVertical: 8,
+    paddingHorizontal: 20,
   },
 
+  // lineHeight intentionally unset ("normal").
   item_text: {
     fontFamily: TEMPLATE_STYLE_VALUES.FONT_FAMILY,
     alignSelf: 'center',
-    color: Color.blue,
-    fontSize: TEMPLATE_STYLE_VALUES.TEXT_SIZE,
-    fontWeight: 'normal',
-    //marginTop: 10,
+    fontStyle: 'normal',
+    fontSize: 14,
+    fontWeight: '400',
   },
   main_view_1: {
     padding: 5,

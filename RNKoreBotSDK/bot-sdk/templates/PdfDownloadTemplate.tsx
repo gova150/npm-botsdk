@@ -73,6 +73,34 @@ export default class PdfDownloadTemplate extends BaseView<
 > {
   private unsubscribeLoader?: () => void;
 
+  /**
+   * Stable id for this template, persisted on the payload so it survives
+   * remounts (list virtualization). Used to scope the download loader.
+   */
+  private getLoaderId = (): string => {
+    const raw: any = this.props?.payload;
+    if (!raw) {
+      return '';
+    }
+    if (!raw.__pdfLoaderId) {
+      raw.__pdfLoaderId = `pdf-${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 10)}`;
+    }
+    return raw.__pdfLoaderId;
+  };
+
+  /** null owner = legacy "all templates" loader. */
+  private isLoaderOwner = (ownerId?: string | null): boolean =>
+    ownerId == null || ownerId === this.getLoaderId();
+
+  private setPendingIndices = (indices?: Set<number>) => {
+    const raw: any = this.props?.payload;
+    if (raw) {
+      raw.__pdfPendingIndices = indices ? Array.from(indices) : undefined;
+    }
+  };
+
   constructor(props: PdfDownloadTemplateProps) {
     super(props);
     const initialDisabled = new Set<number>();
@@ -88,16 +116,35 @@ export default class PdfDownloadTemplate extends BaseView<
       }
     });
 
+    // Restore an in-flight download if this template started it and was remounted.
+    const manager = PdfDownloadLoaderManager.getInstance();
+    const raw: any = rawPayload;
+    const ownsLoader =
+      manager.getIsLoading() &&
+      !!raw?.__pdfLoaderId &&
+      manager.getOwnerId() === raw.__pdfLoaderId;
+
     this.state = {
-      isLoading: false,
-      clickedIndices: new Set<number>(),
+      isLoading: ownsLoader,
+      clickedIndices: new Set<number>(
+        ownsLoader && Array.isArray(raw?.__pdfPendingIndices)
+          ? raw.__pdfPendingIndices
+          : [],
+      ),
       disabledIndices: initialDisabled,
     };
   }
 
   componentDidMount() {
     this.unsubscribeLoader = PdfDownloadLoaderManager.getInstance().subscribe(
-      (loading: boolean, success?: boolean) => {
+      (loading: boolean, success?: boolean, ownerId?: string | null) => {
+        // Another template's download: leave this one untouched.
+        if (!this.isLoaderOwner(ownerId)) {
+          return;
+        }
+        if (!loading) {
+          this.setPendingIndices(undefined);
+        }
         this.setState(prevState => {
           if (loading) {
             return {
@@ -218,6 +265,13 @@ export default class PdfDownloadTemplate extends BaseView<
             if (isButtonDisabled) {
               return;
             }
+            // One download at a time: a single pdfDataResponse ends the loader.
+            if (PdfDownloadLoaderManager.getInstance().getIsLoading()) {
+              return;
+            }
+            const pendingIndices = new Set(this.state.clickedIndices);
+            pendingIndices.add(index);
+            this.setPendingIndices(pendingIndices);
             this.setState(prevState => {
               const nextClicked = new Set(prevState.clickedIndices);
               nextClicked.add(index);
@@ -228,7 +282,7 @@ export default class PdfDownloadTemplate extends BaseView<
               };
             });
 
-            showPdfDownloadLoader();
+            showPdfDownloadLoader(this.getLoaderId());
 
             if (this.props.onListItemClick) {
               this.props.onListItemClick(

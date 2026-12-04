@@ -102,27 +102,27 @@ export default SurveySkipButton;
 const styles = StyleSheet.create({
   bubble: {
     width: SURVEY_BUBBLE_WIDTH,
-    marginBottom: 5,
     paddingVertical: 12,
     paddingHorizontal: 16,
   },
   skipContainer: {
     alignSelf: 'stretch',
     alignItems: 'flex-end',
-    marginTop: 14,
+    marginTop: 12,
   },
   skipButton: {
-    borderWidth: 2,
-    borderRadius: 11,
+    borderWidth: 1.5,
+    borderStyle: 'solid',
+    borderRadius: 9999,
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // lineHeight intentionally unset ("normal").
   skipText: {
     fontStyle: 'normal',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '400',
-    lineHeight: 20,
   },
 });

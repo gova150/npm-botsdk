@@ -10,7 +10,7 @@ import {
 import Color from '../theme/Color';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getBubbleTheme} from '../theme/themeHelper';
-import Svg, { Line, Path, Polyline } from 'react-native-svg';
+import Svg, { Path, Polyline, Rect } from 'react-native-svg';
 import SurveySkipButton, {
   SURVEY_DISABLED_BG_COLOR,
   SURVEY_DISABLED_TEXT_COLOR,
@@ -33,6 +33,8 @@ interface FeedbackState extends BaseViewState {
   isSkipClicked?: boolean;
   /** NPS: index of the tapped number, -1 if none. */
   selectedNpsIndex?: number;
+  /** Measured width of the NPS dashed line. */
+  npsLineWidth?: number;
 }
 
 const NPS_ARROW_COLOR = '#98A5B5';
@@ -213,6 +215,7 @@ export default class FeedbackTemplate extends BaseView<
                       this.props.payload.template_type,
                       {
                         title: startObj?.value + '',
+                        value: startObj?.value,
                         type: 'postback',
                       },
                     );
@@ -265,6 +268,7 @@ export default class FeedbackTemplate extends BaseView<
                       this.props.payload.template_type,
                       {
                         title: startObj?.value + '',
+                        value: startObj?.value,
                         type: 'postback',
                       },
                     );
@@ -364,6 +368,7 @@ export default class FeedbackTemplate extends BaseView<
     this.markNpsAnswered({selectedNpsIndex: index});
     this.props.onListItemClick?.(this.props.payload?.template_type, {
       title: item?.value + '',
+      value: item?.value,
       type: 'postback',
     });
     if (this.props.onBottomSheetClose) {
@@ -379,42 +384,70 @@ export default class FeedbackTemplate extends BaseView<
     sendSurveySkip(this.props.onListItemClick, skipText);
   };
 
-  // Dashed line with a chevron at each end: ‹- - - - ›
+  // Chevron with square ends and a sharp point (2pt stroke, 12pt tall).
+  private renderNpsChevron = (direction: 'left' | 'right') => (
+    <Svg width={7} height={12} viewBox="0 0 7 12">
+      <Polyline
+        points={direction === 'left' ? '6,1 1.5,6 6,11' : '1,1 5.5,6 1,11'}
+        fill="none"
+        stroke={NPS_ARROW_COLOR}
+        strokeWidth={2}
+        strokeLinecap="butt"
+        strokeLinejoin="miter"
+      />
+    </Svg>
+  );
+
+  // Square 2x2 dot at each end, 4pt dashes in between; gaps (~5pt) are spread
+  // evenly so the line always ends on a dot at both sides.
+  private renderNpsDashedLine = () => {
+    const w = this.state.npsLineWidth || 0;
+    const DOT = 2;
+    const DASH = 4;
+    const MIN_GAP = 5;
+    const y = 6 - DOT / 2;
+    const inner = w - DOT * 2;
+    const count = inner > MIN_GAP ? Math.max(0, Math.floor((inner - MIN_GAP) / (DASH + MIN_GAP))) : 0;
+    const gap = count > 0 ? (inner - count * DASH) / (count + 1) : inner;
+    const dashes = [];
+    for (let i = 0; i < count; i++) {
+      dashes.push(
+        <Rect
+          key={`dash-${i}`}
+          x={DOT + gap + i * (DASH + gap)}
+          y={y}
+          width={DASH}
+          height={DOT}
+          fill={NPS_ARROW_COLOR}
+        />,
+      );
+    }
+    return (
+      <View
+        style={styles.nps_arrow_line}
+        onLayout={e => {
+          const width = Math.floor(e.nativeEvent.layout.width);
+          if (width !== this.state.npsLineWidth) {
+            this.setState({npsLineWidth: width});
+          }
+        }}>
+        {w > 0 && (
+          <Svg width={w} height={12}>
+            <Rect x={0} y={y} width={DOT} height={DOT} fill={NPS_ARROW_COLOR} />
+            {dashes}
+            <Rect x={w - DOT} y={y} width={DOT} height={DOT} fill={NPS_ARROW_COLOR} />
+          </Svg>
+        )}
+      </View>
+    );
+  };
+
+  // ‹▪ ▬ ▬ ▬ ▬ ▪›
   private renderNpsArrow = () => (
     <View style={styles.nps_arrow}>
-      <Svg width={8} height={12} viewBox="0 0 8 12">
-        <Polyline
-          points="7,1 2,6 7,11"
-          fill="none"
-          stroke={NPS_ARROW_COLOR}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
-      <View style={styles.nps_arrow_line}>
-        <Svg width="100%" height={12}>
-          <Line
-            x1="0"
-            y1="6"
-            x2="100%"
-            y2="6"
-            stroke={NPS_ARROW_COLOR}
-            strokeWidth={2}
-            strokeDasharray="4,4"
-          />
-        </Svg>
-      </View>
-      <Svg width={8} height={12} viewBox="0 0 8 12">
-        <Polyline
-          points="1,1 6,6 1,11"
-          fill="none"
-          stroke={NPS_ARROW_COLOR}
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </Svg>
+      {this.renderNpsChevron('left')}
+      {this.renderNpsDashedLine()}
+      {this.renderNpsChevron('right')}
     </View>
   );
 
@@ -524,15 +557,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '400',
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: 24,
   },
   nps_numbers_row: {
     flexDirection: 'row',
-    marginBottom: 8,
+    justifyContent: 'space-between',
+    marginBottom: 12,
     gap: 8,
   },
+  // Up to 58px wide; shrinks evenly when the row is narrower.
   nps_number_box: {
     flex: 1,
+    maxWidth: 58,
+    height: 32,
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
@@ -541,28 +578,29 @@ const styles = StyleSheet.create({
     fontStyle: 'normal',
     fontSize: 16,
     fontWeight: '700',
-    lineHeight: 30,
+    lineHeight: 18,
   },
   nps_label_row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
   },
   nps_label_text: {
     fontStyle: 'normal',
     fontSize: 13,
     fontWeight: '600',
-    lineHeight: 32,
+    lineHeight: 16,
   },
   nps_arrow: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     height: 12,
-    marginHorizontal: 8,
   },
   nps_arrow_line: {
     flex: 1,
     height: 12,
+    marginHorizontal: 2,
   },
   thumb_text: {
     fontSize: normalize(12),

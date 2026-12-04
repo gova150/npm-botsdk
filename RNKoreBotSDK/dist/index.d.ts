@@ -861,6 +861,10 @@ interface KoraChatState {
     isThemeLoaded?: boolean;
     isTTSenable?: boolean;
     isReconnecting?: boolean;
+    /** "Start a new chat" footer is shown instead of the input box. */
+    showStartNewChat?: boolean;
+    /** Overlay loader while a new chat session is being established. */
+    isRestartingChat?: boolean;
     showBackButtonDialog?: boolean;
     showTemplateBottomSheet: boolean;
     messageBottomSheet?: any;
@@ -883,6 +887,8 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     invertibleScrollViewProps: {};
     _unsubscribeConn: any;
     _unsubscribeSessionReset?: () => void;
+    _unsubscribeStartNewChat?: () => void;
+    _restartChatTimeout?: any;
     backHandler: any;
     unsubscribeNavigation: any;
     allowNavigation: boolean;
@@ -994,6 +1000,18 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     componentWillUnmount(): void;
     componentDidUpdate(prevProps: KoraChatProps, prevState: KoraChatState): void;
     private setBotClientListeners;
+    private clearRestartChatTimeout;
+    private finishRestartChat;
+    /**
+     * "Start a new chat": hides the footer (input box comes back), shows the
+     * overlay loader, resets the session (clears messages, disconnects) and
+     * connects again as a fresh conversation. The overlay is removed on
+     * RTM ON_OPEN, on ERROR, or after a 25s safety timeout.
+     */
+    startNewChat: () => void;
+    /** live_agent template whose displayMessage.mobile is false. */
+    private isStartNewChatTrigger;
+    private renderRestartChatLoader;
     private onReconnect;
     private isQuickReplies;
     private processMessage;
@@ -1112,7 +1130,11 @@ declare class QuickReplies extends BaseView<QuickProps, QuickState> {
     render(): React.JSX.Element;
 }
 
-declare const showPdfDownloadLoader: () => void;
+/**
+ * Show the PDF download loader. Pass ownerId to limit it to one template;
+ * without it every PdfDownloadTemplate shows the loader.
+ */
+declare const showPdfDownloadLoader: (ownerId?: string) => void;
 declare const hidePdfDownloadLoader: (success?: boolean) => void;
 
 interface PdfDownloadButtonItem {
@@ -1144,6 +1166,14 @@ interface PdfDownloadTemplateState extends BaseViewState {
 }
 declare class PdfDownloadTemplate extends BaseView<PdfDownloadTemplateProps, PdfDownloadTemplateState> {
     private unsubscribeLoader?;
+    /**
+     * Stable id for this template, persisted on the payload so it survives
+     * remounts (list virtualization). Used to scope the download loader.
+     */
+    private getLoaderId;
+    /** null owner = legacy "all templates" loader. */
+    private isLoaderOwner;
+    private setPendingIndices;
     constructor(props: PdfDownloadTemplateProps);
     componentDidMount(): void;
     componentWillUnmount(): void;

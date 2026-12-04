@@ -96,6 +96,7 @@ import {
   normalize,
   renderImage,
   sanitizeHtmlToPlainText,
+  extractLiveAgentInfo,
   shouldIgnoreChatMessage,
   splitBotResponseOnBubbleBreak,
   stripBubbleBreakMarker,
@@ -135,6 +136,13 @@ import TemplateBottomSheet from './components/TemplateBottomSheet';
 import ArticleTemplate from '../templates/ArticleTemplate';
 import { LazyLoader } from '../utils/LazyLoader';
 import { hidePdfDownloadLoader } from '../utils/PdfDownloadLoader';
+import StartNewChatManager, {
+  hideStartNewChat,
+  isStartNewChatTextMessage,
+  showStartNewChat,
+} from '../utils/StartNewChatManager';
+import StartNewChatFooter from './components/StartNewChatFooter';
+import ArcSpinnerLoader from '../components/ArcSpinnerLoader';
 import { downloadPdfDataResponse } from '../templates/PdfDataResponseTemplate';
 
 let Sound: any = null;
@@ -270,6 +278,10 @@ interface KoraChatState {
   isThemeLoaded?: boolean;
   isTTSenable?: boolean;
   isReconnecting?: boolean;
+  /** "Start a new chat" footer is shown instead of the input box. */
+  showStartNewChat?: boolean;
+  /** Overlay loader while a new chat session is being established. */
+  isRestartingChat?: boolean;
   showBackButtonDialog?: boolean;
   showTemplateBottomSheet: boolean;
   messageBottomSheet?: any;
@@ -300,6 +312,8 @@ export default class KoreChat extends React.Component<
   invertibleScrollViewProps = {};
   _unsubscribeConn: any;
   _unsubscribeSessionReset?: () => void;
+  _unsubscribeStartNewChat?: () => void;
+  _restartChatTimeout?: any;
   backHandler: any;
   unsubscribeNavigation: any;
   allowNavigation: boolean = false;
@@ -428,6 +442,8 @@ export default class KoreChat extends React.Component<
       wlcomeModalVisible: false,
       currentTemplateHeading: undefined,
       isReconnecting: false,
+      showStartNewChat: StartNewChatManager.getInstance().isVisible(),
+      isRestartingChat: false,
       showBackButtonDialog: false,
       showTemplateBottomSheet: false,
       messageBottomSheet: null,
@@ -537,6 +553,9 @@ export default class KoreChat extends React.Component<
     botClient.setAppState(APP_STATE.ACTIVE);
     botClient
       .once(RTM_EVENT.CONNECTING, () => {
+        if (this.state.isRestartingChat) {
+          return;
+        }
         if (!this.state.messages || this.state.messages.length === 0) {
           this.setState({
             showLoader: true,
@@ -548,6 +567,7 @@ export default class KoreChat extends React.Component<
       .on(RTM_EVENT.ERROR, (data?: any) => {
         hidePdfDownloadLoader();
         this.setIsBotResponseLoading(false);
+        this.finishRestartChat();
         if (this.state.isReconnecting || !this.state.isThemeLoaded) {
           this.setState({
             isReconnecting: false,
@@ -593,6 +613,9 @@ export default class KoreChat extends React.Component<
             isReconnecting: false,
           });
         }
+
+        // New chat session established: remove the restart overlay.
+        this.finishRestartChat();
 
       });
 
@@ -722,6 +745,10 @@ export default class KoreChat extends React.Component<
   };
 
   private handleBackPress = (): boolean => {
+    // Block hardware back while "Start a new chat" is connecting.
+    if (this.state.isRestartingChat) {
+      return true;
+    }
     if (this.state.showBackButtonDialog) {
       this.handleDialogCancel();
       return true;
@@ -860,9 +887,29 @@ export default class KoreChat extends React.Component<
     this._unsubscribeSessionReset = botClient?.onSessionReset?.(
       this.handleInstanceSessionReset,
     );
+    this._unsubscribeStartNewChat = StartNewChatManager.getInstance().subscribe(
+      (visible: boolean) => {
+        if (this._isChatMounted !== false) {
+          if (visible) {
+            // Drop any half-typed text, close the keyboard and reset the
+            // composer to its default height before the footer replaces it.
+            this.resetInputToolbar();
+            Keyboard.dismiss();
+            this.setState({showStartNewChat: true, composerHeight: 0});
+          } else {
+            this.setState({showStartNewChat: false});
+          }
+        }
+      },
+    );
     this._unsubscribeConn = NetInfo.addEventListener(state => {
       const {isConnected} = state;
-      if (!this.state.isNetConnected && isConnected) {
+      // Socket is intentionally closed while the "Start a new chat" footer is shown.
+      if (
+        !this.state.isNetConnected &&
+        isConnected &&
+        !StartNewChatManager.getInstance().isVisible()
+      ) {
         setTimeout(() => {
           botClient.setIsNetworkAvailable(isConnected);
           botClient.checkSocketAndReconnect();
@@ -922,6 +969,11 @@ export default class KoreChat extends React.Component<
     });
 
     setTimeout(() => {
+      // Stay disconnected while the "Start a new chat" footer is shown;
+      // startNewChat() connects a new session.
+      if (StartNewChatManager.getInstance().isVisible()) {
+        return;
+      }
       this.init();
     }, 1000);
   }
@@ -934,6 +986,9 @@ export default class KoreChat extends React.Component<
     unregisterExternalLinkHandler(this.externalLinkHandler);
     this._unsubscribeSessionReset?.();
     this._unsubscribeSessionReset = undefined;
+    this._unsubscribeStartNewChat?.();
+    this._unsubscribeStartNewChat = undefined;
+    this.clearRestartChatTimeout();
     this.setisChatMounted(false);
     if (this.keyboardListener) {
       this.keyboardListener.remove();
@@ -1025,7 +1080,21 @@ export default class KoreChat extends React.Component<
           return;
         }
         this.setIsBotResponseLoading(false);
+        // "Start a new chat" trigger: a live_agent message with
+        // displayMessage.mobile === false (hidden on mobile anyway) shows the
+        // footer, which disconnects the socket, so stop handling this message here.
+        if (this.isStartNewChatTrigger(data)) {
+          showStartNewChat();
+          return;
+        }
         this.processMessage(data);
+        // bot_response text matches one of START_NEW_CHAT_TRIGGER_TEXTS: the
+        // message is still shown, then the footer replaces the input box and the
+        // socket is disconnected, so nothing else is sent for this message.
+        if (isStartNewChatTextMessage(data)) {
+          showStartNewChat();
+          return;
+        }
         if (isAgentConnect) {
           KoreBotClient.getInstance().sendEvent('message_read');
         }
@@ -1037,6 +1106,72 @@ export default class KoreChat extends React.Component<
           this.clickedQuickReply();
         }
       });
+  };
+
+  private clearRestartChatTimeout = () => {
+    if (this._restartChatTimeout) {
+      clearTimeout(this._restartChatTimeout);
+      this._restartChatTimeout = undefined;
+    }
+  };
+
+  private finishRestartChat = () => {
+    this.clearRestartChatTimeout();
+    if (this.state.isRestartingChat) {
+      this.setState({isRestartingChat: false});
+    }
+  };
+
+  /**
+   * "Start a new chat": hides the footer (input box comes back), shows the
+   * overlay loader, resets the session (clears messages, disconnects) and
+   * connects again as a fresh conversation. The overlay is removed on
+   * RTM ON_OPEN, on ERROR, or after a 25s safety timeout.
+   */
+  public startNewChat = () => {
+    if (this.state.isRestartingChat) {
+      return;
+    }
+    hideStartNewChat();
+    this.setState({isRestartingChat: true, showStartNewChat: false}, () => {
+      this.clearRestartChatTimeout();
+      this._restartChatTimeout = setTimeout(() => {
+        this.finishRestartChat();
+      }, 25000);
+      try {
+        // Clears messages/cached state (handleInstanceSessionReset), disconnects the
+        // socket and removes its listeners; init() re-registers them and reconnects.
+        resetSession();
+        this.init();
+      } catch (error) {
+        console.warn('Unable to start a new chat:', error);
+        this.finishRestartChat();
+      }
+    });
+  };
+
+  /** live_agent template whose displayMessage.mobile is false. */
+  private isStartNewChatTrigger = (data: any): boolean => {
+    const info = extractLiveAgentInfo(data);
+    return (
+      !!info &&
+      (info.templateType || '').toLowerCase() ===
+        TEMPLATE_TYPES.LIVE_AGENT_TEMPLATE &&
+      info.displayMessage?.mobile === false
+    );
+  };
+
+  private renderRestartChatLoader = (): React.ReactNode => {
+    if (!this.state.isRestartingChat) {
+      return null;
+    }
+    const theme = this.state.activetheme as any;
+    const color = theme?.v3?.body?.buttons?.bg_color || '#2574BB';
+    return (
+      <View style={styles.restartChatOverlay} pointerEvents="auto">
+        <ArcSpinnerLoader size={42} strokeWidth={3.8} color={color} />
+      </View>
+    );
   };
 
   private onReconnect = () => {
@@ -1949,13 +2084,23 @@ export default class KoreChat extends React.Component<
           data_type = pArray[0].trim();
         } else {
         }
-        data = item;
-
         if (template_type === TEMPLATE_TYPES.MULTI_SELECT_TEMPLATE) {
           message = item?.message;
-          data = {
-            payload: item?.payload,
-          };
+        }
+
+        // Send only a single value as the message body (not the clicked object):
+        // string payload -> value -> displayed message/title.
+        if (typeof item?.payload === 'string' && item.payload.trim()) {
+          data = item.payload.trim();
+        } else if (
+          item?.value !== undefined &&
+          item?.value !== null &&
+          typeof item.value !== 'object' &&
+          String(item.value).trim()
+        ) {
+          data = String(item.value).trim();
+        } else {
+          data = message;
         }
 
         this.onSend({message: {text: message}, data, data_type});
@@ -2417,6 +2562,15 @@ export default class KoreChat extends React.Component<
   };
 
   private renderInputToolbar = (): ReactNode => {
+    if (this.state.showStartNewChat) {
+      return (
+        <StartNewChatFooter
+          theme={this.state.activetheme}
+          disabled={this.state.isRestartingChat}
+          onPress={this.startNewChat}
+        />
+      );
+    }
     const inputToolbarProps = {
       ...this.props,
       alwaysShowSend:
@@ -3611,6 +3765,8 @@ export default class KoreChat extends React.Component<
                         <CustomAlertComponent ref={this.alertRef} />
                       </View>
                     )}
+                    {/* Covers header + body so the chat can't be closed while reconnecting. */}
+                    {this.renderRestartChatLoader()}
                   </View>
                 </Wrapper>
               </ThemeProvider>
@@ -3915,6 +4071,15 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: 'white',
+  },
+  // Same look as the PDF download loader overlay.
+  restartChatOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(255, 255, 255, 0.75)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 999,
+    elevation: 999,
   },
   load: {
     flexDirection: 'row',
