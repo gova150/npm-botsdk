@@ -76,7 +76,6 @@ export default class MediumHeader extends BaseHeader<
           styles.main,
           {
             backgroundColor: headerColor,
-            borderBottomColor: headerColor,
             paddingTop,
             paddingRight,
             paddingBottom,
