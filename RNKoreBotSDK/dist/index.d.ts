@@ -1,5 +1,6 @@
 import * as React from 'react';
-import React__default, { Component, RefObject } from 'react';
+import React__default, { PureComponent, Component, RefObject } from 'react';
+import { StyleProp, ViewStyle } from 'react-native';
 export { APP_STATE, default as KoreBotClient, RTM_EVENT } from 'rn-kore-bot-socket-lib-v79';
 import * as react_native_sound from 'react-native-sound';
 
@@ -720,6 +721,62 @@ declare class CustomTemplate<T extends CustomViewProps, S extends CustomViewStat
     constructor(props: T);
 }
 
+interface AvatarProps {
+    renderAvatarOnTop?: boolean;
+    showAvatarForEveryMessage?: boolean;
+    position: 'left' | 'right' | 'center';
+    currentMessage?: {
+        user: any;
+    };
+    previousMessage?: any;
+    nextMessage?: any;
+    onPressAvatar: (user: any) => void;
+    onLongPressAvatar: (user: any) => void;
+    renderAvatar?: (props: any) => React__default.ReactNode;
+    containerStyle?: {
+        left?: StyleProp<ViewStyle>;
+        right?: StyleProp<ViewStyle>;
+        center?: StyleProp<ViewStyle>;
+    };
+    imageStyle?: {
+        left?: StyleProp<ViewStyle>;
+        right?: StyleProp<ViewStyle>;
+        center?: StyleProp<ViewStyle>;
+    };
+    textStyle?: StyleProp<ViewStyle>;
+}
+
+interface MessageProps {
+    renderAvatar?: (props: AvatarProps) => any | null;
+    showUserAvatar?: boolean;
+    renderAvatarOnTop?: boolean;
+    showAvatarForEveryMessage?: boolean;
+    onPressAvatar?: (user: any) => void;
+    onLongPressAvatar?: (user: any) => void;
+    renderDay?: (props: MessageProps) => any | null;
+    position: 'left' | 'right' | 'center';
+    currentMessage: any;
+    nextMessage?: any;
+    previousMessage?: any;
+    user: any;
+    inverted?: boolean;
+    containerStyle?: {
+        left?: any;
+        right?: any;
+        center?: any;
+    };
+    shouldUpdateMessage?: any;
+    itemIndex?: any;
+    isFirstMsz: boolean;
+    key?: any;
+    textStyle?: any;
+    onListItemClick: any;
+    onSendText: any;
+    isDisplayTime: boolean;
+    theme: IThemeType;
+    fallbackBotIcon?: string | null;
+}
+
 /**
  * Bot configuration model for Kore.ai Bot SDK (React Native).
  * Supports:
@@ -745,6 +802,141 @@ interface BotConfigModel {
     isHeaderVisible?: boolean;
     isFooterVisible?: boolean;
     [key: string]: any;
+}
+
+interface MessageContainerProps {
+    messages: any[];
+    isTyping: boolean;
+    renderChatEmpty?: (() => any) | null;
+    renderFooter?: (() => any) | null;
+    renderMessage?: ((props: MessageProps | any) => any) | null;
+    renderLoadEarlier?: ((props: any) => any) | null;
+    onLoadEarlier: () => void;
+    onQuickReply: () => void;
+    inverted: boolean;
+    loadEarlier: boolean;
+    listViewProps: any;
+    invertibleScrollViewProps: any;
+    extraData: any;
+    scrollToBottom: boolean;
+    scrollToBottomOffset: number;
+    scrollToBottomComponent?: () => any;
+    alignTop: boolean;
+    scrollToBottomStyle: any;
+    infiniteScroll: boolean;
+    isLoadingEarlier: boolean;
+    forwardRef: any;
+    onDragList: any;
+    position: 'right' | 'center' | 'left';
+    onListItemClick: any;
+    botConfig: BotConfigModel;
+    onHistoryLoaded: (messages: any[]) => any;
+    onSendText?: any;
+    renderAvatar?: (props: any) => any | null;
+    showUserAvatar?: boolean;
+    renderAvatarOnTop?: boolean;
+    showAvatarForEveryMessage?: boolean;
+    onPressAvatar?: (user: any) => void;
+    onLongPressAvatar?: (user: any) => void;
+}
+interface MessageContainerState {
+    showScrollBottom: boolean;
+    hasMoreHististory: boolean;
+    loadingHistory: boolean;
+    isListScrollable: boolean;
+}
+declare class MessageContainer extends PureComponent<MessageContainerProps, MessageContainerState> {
+    private listLayoutHeight;
+    private listContentHeight;
+    private cellOffsets;
+    private anchorKey;
+    private isFollowingAnchor;
+    private scrollOffsetY;
+    private atBottom;
+    private hasInitialScroll;
+    static contextType: React.Context<ThemeType>;
+    static defaultProps: {
+        messages: any[];
+        isTyping: boolean;
+        renderChatEmpty: any;
+        renderFooter: any;
+        renderMessage: any;
+        onLoadEarlier: () => void;
+        onQuickReply: () => void;
+        inverted: boolean;
+        loadEarlier: boolean;
+        listViewProps: {};
+        invertibleScrollViewProps: {};
+        extraData: any;
+        scrollToBottom: boolean;
+        scrollToBottomOffset: number;
+        alignTop: boolean;
+        scrollToBottomStyle: {};
+        infiniteScroll: boolean;
+        isLoadingEarlier: boolean;
+        position: string;
+        onListItemClick: any;
+    };
+    state: MessageContainerState;
+    renderFooter: () => any;
+    scrollTo(options: {
+        offset: number;
+        animated?: boolean;
+    }): void;
+    scrollToBottom: (animated: boolean) => void;
+    /**
+     * Key used to find an anchored message in `messages`. Also matches the parts
+     * of a message split by splitBotResponseOnBubbleBreak (`<messageId>_part_N...`):
+     * for streamed replies the original messageId stays on the LAST part, so
+     * applyAnchor's first match (top-to-bottom) is always the first bubble.
+     */
+    private static matchesKey;
+    /**
+     * Scrolls so the top of the given bot message sits at the top of the list,
+     * and keeps it there while the reply grows (more bubbles, streaming text,
+     * images loading). If the reply is shorter than the screen the list simply
+     * ends at the bottom. Stops when the user drags the list or scrolls to the
+     * bottom.
+     */
+    anchorToMessage: (key: string) => void;
+    clearAnchor: () => void;
+    /** True if the user was at (or near) the bottom at the last scroll event. */
+    isAtBottom: () => boolean;
+    /**
+     * After the list viewport changes (keyboard, composer height): keep the
+     * anchored message at the top, or stay at the bottom if the user was there.
+     * Otherwise leave the scroll position alone.
+     */
+    keepScrollPosition: (animated?: boolean) => void;
+    private applyAnchor;
+    private onCellLayout;
+    /** Records each cell's y offset in the list content (for anchoring). */
+    private CellRenderer;
+    /** Content changed without a scroll event: refresh the bottom state and button. */
+    private updateScrollButtonForContent;
+    private onScrollBeginDrag;
+    componentDidUpdate(prevProps: MessageContainerProps): void;
+    handleOnScroll: (event: any) => void;
+    /** Most recent bot_response in the list that has an icon (for streaming chunks that omit icon). */
+    private getFallbackBotIcon;
+    renderRow: ({ item, index }: {
+        item: any;
+        index: number;
+    }) => any;
+    private onListItemClick;
+    renderChatEmpty: () => any;
+    renderHeaderWrapper: () => any;
+    renderScrollBottomComponent(): any;
+    renderScrollToBottomWrapper(): any;
+    onLayoutList: (e: any) => void;
+    private isListScrollable;
+    onEndReached: (distanceFromEnd: number) => void;
+    getItemId: (pattern?: string) => string;
+    keyExtractor: (item: any) => string;
+    loadHistory: () => Promise<void>;
+    private renderLoadEarlier;
+    render(): React.JSX.Element;
+    private getBackgroundColor;
 }
 
 type Props = {
@@ -878,6 +1070,9 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
      */
     static resetSession: () => void;
     _messageContainerRef: RefObject<any>;
+    _messageListRef: RefObject<MessageContainer>;
+    private awaitingReplyAnchor;
+    private lastBotMessageAt;
     private ttsModule;
     private isTTSAvailable;
     textInput: any;
@@ -1049,6 +1244,17 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private getIsBotResponseLoading;
     private setisChatMounted;
     private getisChatMounted;
+    /**
+     * Live bot message: the first one of a reply (after the user's message, or
+     * after a pause of REPLY_BURST_GAP_MS) is scrolled so its top is at the top
+     * of the list. Later messages of the same reply don't move the list; the
+     * MessageContainer keeps the anchor in place while content grows. An
+     * unsolicited reply while the user is reading older messages doesn't scroll;
+     * the scroll-down button shows instead.
+     */
+    private scrollToIncomingMessage;
+    /** Keyboard / composer resize: keep the anchored reply or the bottom in view. */
+    private keepScrollPosition;
     private scrollToBottom;
     private renderMessages;
     renderTemplateBottomSheet: () => React.JSX.Element;

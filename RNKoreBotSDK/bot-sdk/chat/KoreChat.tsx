@@ -169,6 +169,8 @@ var cachedChatMessages: any[] = [];
 // "Yes, leave the chat" confirmed, or "Start a new chat" footer shown). While
 // true, the header X closes the chat directly without the leave-chat popup.
 var isSurveyTriggered = false;
+// Bot messages further apart than this start a new reply (new scroll anchor).
+const REPLY_BURST_GAP_MS = 3000;
 
 const clearModuleSessionState = () => {
   isSurveyTriggered = false;
@@ -307,6 +309,11 @@ export default class KoreChat extends React.Component<
   };
 
   _messageContainerRef: RefObject<any> = React.createRef()
+  // MessageContainer instance (scroll-to-message-top API); _messageContainerRef is its FlatList.
+  _messageListRef: RefObject<MessageContainer> = React.createRef();
+  // True until the first bot message after the user's last message is anchored.
+  private awaitingReplyAnchor = true;
+  private lastBotMessageAt = 0;
   private ttsModule: any = null;
   private isTTSAvailable: boolean = false;
   textInput: any = null;
@@ -982,7 +989,7 @@ export default class KoreChat extends React.Component<
           this.currentContainerHeight,
         );
       }
-      setTimeout(() => this.scrollToBottom(true), 150);
+      setTimeout(() => this.keepScrollPosition(), 150);
     });
     const hideEvent =
       Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
@@ -1001,7 +1008,7 @@ export default class KoreChat extends React.Component<
           this.setState({androidKeyboardPadding: 0});
         }
       }
-      setTimeout(() => this.scrollToBottom(false), 100);
+      setTimeout(() => this.keepScrollPosition(false), 100);
     });
 
     setTimeout(() => {
@@ -1059,10 +1066,11 @@ export default class KoreChat extends React.Component<
       this.setMessages(messages || []);
     }
 
+    // Messages passed in by the host app: scroll to the bottom. Messages the
+    // SDK adds itself are scrolled by processMessage / onSend.
     if (
       inverted === false &&
-      (messages?.length !== prevProps.messages?.length ||
-        this.state.messages?.length !== prevState.messages?.length)
+      messages?.length !== prevProps.messages?.length
     ) {
       setTimeout(() => this.scrollToBottom(true), 150);
     }
@@ -1366,6 +1374,7 @@ export default class KoreChat extends React.Component<
         }
         return KoreChat.append(messages, initialParts);
       });
+      this.scrollToIncomingMessage(newMessages, messageId);
       if (endChunk && completeResponse != null) {
         const ttsPayload = { ...newMessages, message: [{ component: { payload: { payload: { text: completeResponse }, text: completeResponse } } }] };
         setTimeout(() => this.textToSpeech(ttsPayload), 1000);
@@ -1435,11 +1444,10 @@ export default class KoreChat extends React.Component<
     }
     
     this.setMessages(KoreChat.append(this.state.messages, modifiedMessages));
-    if (this.props.inverted === false) {
-      setTimeout(() => {
-        this.scrollToBottom(true);
-      }, 100);
-    }
+    this.scrollToIncomingMessage(
+      newMessages,
+      newMessages?.messageId || modifiedMessages[modifiedMessages.length - 1]?.itemId,
+    );
     if (!isStreamChunk) {
       setTimeout(() => {
         this.textToSpeech(newMessages);
@@ -1703,7 +1711,63 @@ export default class KoreChat extends React.Component<
     return this._isChatMounted;
   };
 
+  /**
+   * Live bot message: the first one of a reply (after the user's message, or
+   * after a pause of REPLY_BURST_GAP_MS) is scrolled so its top is at the top
+   * of the list. Later messages of the same reply don't move the list; the
+   * MessageContainer keeps the anchor in place while content grows. An
+   * unsolicited reply while the user is reading older messages doesn't scroll;
+   * the scroll-down button shows instead.
+   */
+  private scrollToIncomingMessage = (message: any, key?: string) => {
+    if (this.props.inverted !== false) {
+      return;
+    }
+    if (message?.type === 'user_message') {
+      // User's own message (sent here or from another device): show it and
+      // anchor the reply, like onSend.
+      this.awaitingReplyAnchor = true;
+      setTimeout(() => this.scrollToBottom(true), 100);
+      return;
+    }
+    if (message?.type !== 'bot_response') {
+      return;
+    }
+    const now = Date.now();
+    const isNewReply =
+      this.awaitingReplyAnchor || now - this.lastBotMessageAt > REPLY_BURST_GAP_MS;
+    this.lastBotMessageAt = now;
+    if (!isNewReply) {
+      return;
+    }
+    const list = this._messageListRef.current;
+    const wasAwaiting = this.awaitingReplyAnchor;
+    this.awaitingReplyAnchor = false;
+    if (!list || !key) {
+      return;
+    }
+    if (!wasAwaiting && !list.isAtBottom()) {
+      return;
+    }
+    list.anchorToMessage(String(key));
+  };
+
+  /** Keyboard / composer resize: keep the anchored reply or the bottom in view. */
+  private keepScrollPosition = (animated = true) => {
+    const list = this._messageListRef.current;
+    if (list) {
+      list.keepScrollPosition(animated);
+    } else {
+      this.scrollToBottom(animated);
+    }
+  };
+
   private scrollToBottom = (animated = true) => {
+    const list = this._messageListRef.current;
+    if (list) {
+      list.scrollToBottom(animated);
+      return;
+    }
     if (this._messageContainerRef && this._messageContainerRef.current) {
       const {inverted} = this.props;
       if (!inverted) {
@@ -1724,6 +1788,7 @@ export default class KoreChat extends React.Component<
       <View style={[messagesContainerStyle, {flex: 1}]}>
         <MessageContainer
           {...messagesContainerProps}
+          ref={this._messageListRef}
           onListItemClick={this.onListItemClick}
           onSendText={this.onSendPlainText}
           invertibleScrollViewProps={this.invertibleScrollViewProps}
@@ -1963,6 +2028,9 @@ export default class KoreChat extends React.Component<
       );
 
       if (isDisplayUserMessage) {
+        // The next bot message is the reply: anchor its top when it arrives.
+        // Silent sends (e.g. PDF download) don't, so a later message can't jump the view.
+        this.awaitingReplyAnchor = true;
         setTimeout(() => {
           this.scrollToBottom(true);
         }, 100);
@@ -2416,7 +2484,7 @@ export default class KoreChat extends React.Component<
 
       if (this._messageContainerRef && this._messageContainerRef.current) {
         setTimeout(() => {
-          this.scrollToBottom(true);
+          this.keepScrollPosition();
         }, 50);
       }
     }
@@ -2530,7 +2598,7 @@ export default class KoreChat extends React.Component<
         update: {type: LayoutAnimation.Types.easeInEaseOut},
       });
       this.setState({androidKeyboardPadding: neededPadding}, () => {
-        setTimeout(() => this.scrollToBottom(true), 100);
+        setTimeout(() => this.keepScrollPosition(), 100);
       });
     }
   };
@@ -2592,7 +2660,7 @@ export default class KoreChat extends React.Component<
           : this.lastAndroidKeyboardHeight ||
             Math.round(Dimensions.get('window').height * 0.36);
       this.adjustAndroidKeyboardPadding(kbHeight, this.currentContainerHeight);
-      setTimeout(() => this.scrollToBottom(true), 120);
+      setTimeout(() => this.keepScrollPosition(), 120);
     }
   };
 
@@ -3847,6 +3915,8 @@ export default class KoreChat extends React.Component<
         index === self.findIndex(m => m.timeMillis === item.timeMillis),
     );
     this.setMessages(newMessages);
+    // History (e.g. restoring a minimised chat): show the latest message.
+    setTimeout(() => this.scrollToBottom(true), 150);
   };
 
   private loadHistory = async () => {

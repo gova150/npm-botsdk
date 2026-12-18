@@ -21,6 +21,14 @@ import { BotConfigModel } from '../../models/BotConfigModel';
 import { getWindowWidth } from '../../charts';
 import { LocalizationManager } from '../../constants/Localization';
 import { extractLiveAgentInfo } from '../../utils/helpers';
+import Svg, { Path } from 'react-native-svg';
+
+/** Gap kept above an anchored bot message when it is scrolled to the top. */
+const ANCHOR_TOP_GAP = 8;
+/** Distance from the bottom (px) still treated as "at the bottom". */
+const NEAR_BOTTOM_THRESHOLD = 80;
+/** Distance from the bottom (px) after which the scroll-down button shows. */
+const SCROLL_BUTTON_THRESHOLD = 100;
 
 interface MessageContainerProps {
   //extends MessageProps {
@@ -144,6 +152,13 @@ export default class MessageContainer extends PureComponent<
 > {
   private listLayoutHeight = 0;
   private listContentHeight = 0;
+  // Scroll-to-message-top state (non-inverted lists only).
+  private cellOffsets = new Map<number, number>();
+  private anchorKey: string | null = null;
+  private isFollowingAnchor = false;
+  private scrollOffsetY = 0;
+  private atBottom = true;
+  private hasInitialScroll = false;
   static contextType = ThemeContext;
   static defaultProps = {
     messages: [],
@@ -158,7 +173,7 @@ export default class MessageContainer extends PureComponent<
     listViewProps: {},
     invertibleScrollViewProps: {},
     extraData: null,
-    scrollToBottom: false,
+    scrollToBottom: true,
     scrollToBottomOffset: 0,
     alignTop: false,
     scrollToBottomStyle: {},
@@ -190,12 +205,161 @@ export default class MessageContainer extends PureComponent<
 
   scrollToBottom = (animated: boolean): void => {
     const { inverted } = this.props;
+    this.clearAnchor();
     if (inverted) {
       this.scrollTo({ offset: 0, animated });
     } else if (this.props.forwardRef && this.props.forwardRef.current) {
       this.props.forwardRef?.current?.scrollToEnd({ animated });
     }
   };
+
+  /**
+   * Key used to find an anchored message in `messages`. Also matches the parts
+   * of a message split by splitBotResponseOnBubbleBreak (`<messageId>_part_N...`):
+   * for streamed replies the original messageId stays on the LAST part, so
+   * applyAnchor's first match (top-to-bottom) is always the first bubble.
+   */
+  private static matchesKey(message: any, key: string): boolean {
+    if (!message) {
+      return false;
+    }
+    const messageId = message.messageId != null ? String(message.messageId) : '';
+    return (
+      messageId === key ||
+      messageId.startsWith(`${key}_part_`) ||
+      message.itemId === key ||
+      message._id === key
+    );
+  }
+
+  /**
+   * Scrolls so the top of the given bot message sits at the top of the list,
+   * and keeps it there while the reply grows (more bubbles, streaming text,
+   * images loading). If the reply is shorter than the screen the list simply
+   * ends at the bottom. Stops when the user drags the list or scrolls to the
+   * bottom.
+   */
+  anchorToMessage = (key: string): void => {
+    if (!key || this.props.inverted) {
+      return;
+    }
+    this.anchorKey = key;
+    this.isFollowingAnchor = true;
+    requestAnimationFrame(() => this.applyAnchor());
+  };
+
+  clearAnchor = (): void => {
+    this.anchorKey = null;
+    this.isFollowingAnchor = false;
+  };
+
+  /** True if the user was at (or near) the bottom at the last scroll event. */
+  isAtBottom = (): boolean => this.atBottom;
+
+  /**
+   * After the list viewport changes (keyboard, composer height): keep the
+   * anchored message at the top, or stay at the bottom if the user was there.
+   * Otherwise leave the scroll position alone.
+   */
+  keepScrollPosition = (animated: boolean = true): void => {
+    if (this.props.inverted) {
+      this.scrollToBottom(animated);
+      return;
+    }
+    if (this.isFollowingAnchor && this.anchorKey) {
+      this.applyAnchor();
+    } else if (this.atBottom) {
+      this.scrollToBottom(animated);
+    }
+  };
+
+  private applyAnchor = (): void => {
+    if (!this.anchorKey || !this.isFollowingAnchor || this.props.inverted) {
+      return;
+    }
+    const key = this.anchorKey;
+    const index = (this.props.messages || []).findIndex((m: any) =>
+      MessageContainer.matchesKey(m, key),
+    );
+    if (index < 0) {
+      return;
+    }
+    const y = this.cellOffsets.get(index);
+    if (typeof y !== 'number') {
+      return;
+    }
+    const maxOffset = Math.max(0, this.listContentHeight - this.listLayoutHeight);
+    const offset = Math.max(0, Math.min(y - ANCHOR_TOP_GAP, maxOffset));
+    if (Math.abs(offset - this.scrollOffsetY) < 1) {
+      return;
+    }
+    this.props.forwardRef?.current?.scrollToOffset({ offset, animated: true });
+  };
+
+  private onCellLayout = (index: number, y: number): void => {
+    this.cellOffsets.set(index, y);
+    if (this.isFollowingAnchor && this.anchorKey) {
+      const message = this.props.messages?.[index];
+      if (MessageContainer.matchesKey(message, this.anchorKey)) {
+        this.applyAnchor();
+      }
+    }
+  };
+
+  /** Records each cell's y offset in the list content (for anchoring). */
+  private CellRenderer = ({
+    index,
+    style,
+    onLayout,
+    children,
+    cellKey,
+    item,
+    ...rest
+  }: any) => (
+    <View
+      {...rest}
+      style={style}
+      onLayout={(e: any) => {
+        onLayout?.(e);
+        const y = e?.nativeEvent?.layout?.y;
+        if (typeof index === 'number' && typeof y === 'number') {
+          this.onCellLayout(index, y);
+        }
+      }}>
+      {children}
+    </View>
+  );
+
+  /** Content changed without a scroll event: refresh the bottom state and button. */
+  private updateScrollButtonForContent = (): void => {
+    if (this.props.inverted || !this.listLayoutHeight) {
+      return;
+    }
+    const distanceFromBottom =
+      this.listContentHeight - this.listLayoutHeight - this.scrollOffsetY;
+    const showScrollBottom = distanceFromBottom > SCROLL_BUTTON_THRESHOLD;
+    if (showScrollBottom !== this.state.showScrollBottom) {
+      this.setState({ showScrollBottom });
+    }
+  };
+
+  private onScrollBeginDrag = (event: any): void => {
+    // The user took over: stop keeping the anchored message at the top.
+    this.isFollowingAnchor = false;
+    this.props.listViewProps?.onScrollBeginDrag?.(event);
+  };
+
+  componentDidUpdate(prevProps: MessageContainerProps): void {
+    if ((this.props.messages?.length || 0) < (prevProps.messages?.length || 0)) {
+      // Chat cleared or replaced: stored offsets belong to old rows.
+      this.cellOffsets.clear();
+      if (!this.props.messages?.length) {
+        this.clearAnchor();
+        this.hasInitialScroll = false;
+        this.atBottom = true;
+      }
+    }
+  }
 
   handleOnScroll = (event: any): void => {
     const {
@@ -216,13 +380,15 @@ export default class MessageContainer extends PureComponent<
         this.setState({ showScrollBottom: false });
       }
     } else {
-      if (
-        contentOffsetY < scrollToBottomOffset &&
-        contentSizeHeight - layoutMeasurementHeight > scrollToBottomOffset
-      ) {
-        this.setState({ showScrollBottom: true });
-      } else {
-        this.setState({ showScrollBottom: false });
+      this.scrollOffsetY = contentOffsetY;
+      const distanceFromBottom =
+        contentSizeHeight - layoutMeasurementHeight - contentOffsetY;
+      this.atBottom = distanceFromBottom <= NEAR_BOTTOM_THRESHOLD;
+      const showScrollBottom =
+        distanceFromBottom >
+        Math.max(scrollToBottomOffset || 0, SCROLL_BUTTON_THRESHOLD);
+      if (showScrollBottom !== this.state.showScrollBottom) {
+        this.setState({ showScrollBottom });
       }
     }
   };
@@ -368,7 +534,17 @@ export default class MessageContainer extends PureComponent<
       return scrollToBottomComponent();
     }
 
-    return <Text>V</Text>;
+    return (
+      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+        <Path
+          d="M12 5v14M5 12l7 7 7-7"
+          stroke={Color.black}
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </Svg>
+    );
   }
 
   renderScrollToBottomWrapper(): any {
@@ -376,7 +552,12 @@ export default class MessageContainer extends PureComponent<
     return (
       <View style={[styles.scrollToBottomStyle, propsStyle]}>
         <TouchableOpacity
-          onPress={() => this.scrollToBottom(false)}
+          onPress={() => {
+            this.setState({ showScrollBottom: false });
+            this.scrollToBottom(true);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Scroll to the latest message"
           hitSlop={{ top: 5, left: 5, right: 5, bottom: 5 }}
         >
           {this.renderScrollBottomComponent()}
@@ -402,10 +583,19 @@ export default class MessageContainer extends PureComponent<
       !!this.props.messages &&
       this.props.messages?.length
     ) {
-      setTimeout(
-        () => this.scrollToBottom && this.scrollToBottom(true),
-        15 * (this.props.messages?.length || 1),
-      );
+      if (!this.hasInitialScroll) {
+        // First layout with messages (history / restored chat): start at the bottom.
+        this.hasInitialScroll = true;
+        setTimeout(() => {
+          // A reply anchored in the meantime wins over the initial scroll.
+          if (!this.isFollowingAnchor) {
+            this.scrollToBottom(true);
+          }
+        }, 15 * (this.props.messages?.length || 1));
+      } else {
+        // Viewport resized (keyboard, composer): don't jump to the bottom.
+        requestAnimationFrame(() => this.keepScrollPosition(true));
+      }
     }
   };
 
@@ -497,7 +687,7 @@ export default class MessageContainer extends PureComponent<
           Keyboard.dismiss();
         }}
       >
-        {this.state.showScrollBottom && this.props.scrollToBottom
+        {this.state.showScrollBottom && this.props.scrollToBottom !== false
           ? this.renderScrollToBottomWrapper()
           : null}
         <FlatList
@@ -528,6 +718,8 @@ export default class MessageContainer extends PureComponent<
           onEndReached={this.onEndReached}
           onEndReachedThreshold={0.1}
           {...this.props.listViewProps}
+          CellRendererComponent={inverted ? undefined : this.CellRenderer}
+          onScrollBeginDrag={this.onScrollBeginDrag}
           nestedScrollEnabled={true}
           scrollEnabled={true}
           keyboardShouldPersistTaps="handled"
@@ -544,6 +736,10 @@ export default class MessageContainer extends PureComponent<
               this.listContentHeight = h;
               requestAnimationFrame(() => {
                 this.setState({ isListScrollable: this.isListScrollable() });
+                this.updateScrollButtonForContent();
+                // Content grew (more bubbles, streamed text, images): keep the
+                // anchored reply at the top, or follow it while it is short.
+                this.applyAnchor();
               });
             }
           }}

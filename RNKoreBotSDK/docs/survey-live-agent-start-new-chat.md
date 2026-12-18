@@ -15,7 +15,8 @@ This page describes each feature as a requirement. Every feature follows the sam
 4. [Feedback Templates (NPS / Star / CSAT / Thumbs) and Feedback Survey Template](#4-feedback-templates-and-feedback-survey-template)
 5. [PDF Transcript Download (`pdf_download` + `pdf_dataResponse`)](#5-pdf-transcript-download)
 6. [Button Template](#6-button-template)
-7. [Common Rules (apply to all templates)](#7-common-rules)
+7. [Message Scrolling and Scroll-Down Button](#7-message-scrolling-and-scroll-down-button)
+8. [Common Rules (apply to all templates)](#8-common-rules)
 
 ---
 
@@ -769,7 +770,103 @@ The `textInverted` and `backgroundInverted` variations do not change the look. A
 
 ---
 
-## 7. Common Rules
+## 7. Message Scrolling and Scroll-Down Button
+
+### Story
+
+> As a **customer**, when the bot answers, I want to start reading the answer from its **first line**. A long answer should not jump me to its last line. If I scroll away, I want one tap to get back to the latest message.
+
+### 7.1 When the list scrolls
+
+| # | Event | What the list does |
+| - | ----- | ------------------ |
+| A | **User sends a message** (typed text, button tap, attachment), or a live `user_message` arrives from the socket (e.g. sent from another device) | Scrolls to the **bottom**, so the user's message and the typing indicator are visible |
+| B | **First bot message of a reply** arrives | Scrolls so the **top of that message** is at the top of the screen (8px gap) |
+| C | **More messages of the same reply** (extra bubbles, streamed text, images finishing loading) | Does **not** move. The top of the reply stays in place |
+| D | **Bot message without a user message** (e.g. agent message, welcome message) | Same as B, but **only if the user was at the bottom**. If they were reading older messages, the list stays where it is |
+| E | **Chat opens** with history or a restored (minimised) chat, including history loaded from the server after restore | Scrolls to the **bottom** |
+| F | **Keyboard opens or closes, composer changes height** | Keeps the current view: the anchored reply stays at the top, or the list stays at the bottom if the user was there. It no longer jumps to the bottom |
+
+**Short replies:** if the reply (with everything after it) is shorter than the screen, the list simply ends at the bottom, as before. Case B only makes a difference when the reply is taller than the visible area.
+
+**Streamed replies:** the top of the reply is anchored on the first chunk. While the text grows, the list follows it until the reply's top reaches the top of the screen, then stops.
+
+### 7.2 What counts as a "reply"
+
+| Rule | Detail |
+| ---- | ------ |
+| Start of a reply | The first `bot_response` after a **visible** user message, **or** a `bot_response` arriving more than **3 seconds** after the previous one |
+| Same reply | Any `bot_response` arriving within 3 seconds of the previous one. Webhook replies, delivered one by one with short delays, count as one reply |
+| Anchor is released | The user drags the list, taps the scroll-down button, or sends a message |
+| Silent sends | Messages sent without a user bubble (`isDisplayUserMessage: false`, e.g. the PDF download request; `initSurveyFlow`, survey `skip`) do **not** start a reply. Their response follows rule D, so it never jumps the view while the user is reading older messages |
+| Initial scroll vs. anchor | If a reply is anchored before the delayed first-layout scroll runs, that scroll is skipped |
+
+### 7.3 Scroll-down button
+
+| Property | Value |
+| -------- | ----- |
+| When shown | The user is more than **100px** from the bottom of the list (or more than `scrollToBottomOffset`, if larger) |
+| Look | 40px white circle, 80% opacity, light shadow, black down arrow; bottom-right of the message list (right 10px, bottom 30px) |
+| Tap | Smoothly scrolls to the latest message and hides the button |
+| Accessibility | Role `button`, label "Scroll to the latest message" |
+| Host app options | `scrollToBottom={false}` hides it. `scrollToBottomComponent` replaces the icon. `scrollToBottomStyle` overrides the style |
+
+The button is now **shown by default**. Previously it never appeared with the default (non-inverted) list, because its visibility check was written for inverted lists.
+
+### 7.4 Rules
+
+- Only applies to the default list (`inverted` not set or `false`). Inverted lists keep the old scroll-to-newest behaviour.
+- Live messages only. History never anchors.
+- Messages passed in by the host app through the `messages` prop still scroll to the bottom.
+- A bot message shown in the bottom sheet (slider view) does not scroll the list.
+- **Split bubbles:** the list always stops at the **first** bubble of a reply, never at an extra bubble:
+  - A message split with `@@QQ-BubbleBreak-@@QQ` becomes separate rows. The anchor matches the original `messageId` and its `<messageId>_part_N…` parts, and the first one from the top is used. This matters for streamed replies, where the original `messageId` stays on the **last** part.
+  - Templates with `footer_msg` (`customTemplate_displayClaims`, claim more details) draw the footer bubble inside the same row as the template, so the list stops at the top of the template, not at the footer. If template and footer are taller than the screen, the footer stays below the fold.
+
+### 7.5 Acceptance criteria
+
+- [ ] Sending a message scrolls to the bottom.
+- [ ] A bot reply taller than the screen is shown from its first line, not its last.
+- [ ] A short bot reply ends at the bottom, as before.
+- [ ] Several bubbles of one reply, or a streamed reply, do not push the first line off the screen.
+- [ ] Dragging the list while a reply is arriving stops any automatic scrolling.
+- [ ] A bot message that arrives while the user is reading older messages does not move the list, and the scroll-down button is visible.
+- [ ] Opening or closing the keyboard does not jump to the bottom when the user is reading a reply.
+- [ ] The scroll-down button appears when more than 100px from the bottom, and tapping it scrolls to the latest message.
+- [ ] Opening the chat with history or a minimised chat starts at the bottom, also when the history is reloaded from the server.
+- [ ] After a PDF download request, a later bot message does not move the list while the user is reading older messages.
+- [ ] A user message arriving from the socket scrolls to the bottom.
+- [ ] A reply split into several bubbles, streamed or not, stops at its first bubble.
+- [ ] A `customTemplate_displayClaims` reply with `footer_msg` taller than the screen stops at the top of the template, with the footer below.
+
+### 7.6 Developer notes
+
+**`chat/components/MessageContainer.tsx`**
+
+- `CellRenderer`: passed as the FlatList's `CellRendererComponent`. It records each row's `y` offset in the list content (`cellOffsets`), because rows have different heights and there is no `getItemLayout`, so `scrollToIndex` is unreliable.
+- `anchorToMessage(key)`: sets the anchor (matched on `messageId` or a `<messageId>_part_` prefix, `itemId` or `_id`; the first match from the top wins) and scrolls to `min(rowY − 8, contentHeight − viewportHeight)`. Clamping to the end avoids blank space below short replies.
+- `applyAnchor()`: re-applied on the anchor row's layout and on every content-size change, which keeps the reply in place as it grows.
+- `onScrollBeginDrag`: releases the anchor. It still calls any `listViewProps.onScrollBeginDrag` from the host app.
+- `isAtBottom()`: within 80px of the bottom, updated on every scroll event.
+- `keepScrollPosition()`: used for keyboard and composer changes.
+- `onLayoutList`: scrolls to the bottom only on the first layout with messages, and skips it if a reply was anchored during the delay.
+- `scrollToBottom()`: also releases the anchor.
+
+**`chat/KoreChat.tsx`**
+
+- `scrollToIncomingMessage(message, key)`: called at the end of `processMessage` and in the streaming branch. It decides whether the message starts a new reply (`awaitingReplyAnchor`, `REPLY_BURST_GAP_MS = 3000`) and calls `anchorToMessage`.
+- `onSend`: for visible messages only (`isDisplayUserMessage`), sets `awaitingReplyAnchor = true` and scrolls to the bottom.
+- `scrollToIncomingMessage`: a live `user_message` scrolls to the bottom and sets `awaitingReplyAnchor`.
+- `onHistoryLoaded`: scrolls to the bottom after history is added (replaces the removed `componentDidUpdate` scroll for this case).
+- The keyboard and composer handlers call `keepScrollPosition` instead of `scrollToBottom`.
+- `componentDidUpdate` only scrolls when the host-provided `messages` prop changes. The duplicate scroll on internal message changes was removed.
+- `_messageListRef`: ref to the `MessageContainer` instance. `_messageContainerRef` is still the FlatList.
+
+**Limitation:** a host app that passes its own `CellRendererComponent` in `listViewProps` will have it replaced by the SDK's.
+
+---
+
+## 8. Common Rules
 
 These rules apply to every template above.
 

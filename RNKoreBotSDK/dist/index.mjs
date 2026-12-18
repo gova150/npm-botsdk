@@ -22504,7 +22504,6 @@ import {
   View as View84,
   StyleSheet as StyleSheet77,
   TouchableOpacity as TouchableOpacity46,
-  Text as Text62,
   Platform as Platform19,
   FlatList as FlatList5,
   ActivityIndicator as ActivityIndicator5,
@@ -23502,6 +23501,10 @@ init_Color();
 init_Constant();
 import KoreBotClient3, { ApiService } from "rn-kore-bot-socket-lib-v79";
 init_helpers();
+import Svg15, { Path as Path13 } from "react-native-svg";
+var ANCHOR_TOP_GAP = 8;
+var NEAR_BOTTOM_THRESHOLD = 80;
+var SCROLL_BUTTON_THRESHOLD = 100;
 var styles79 = StyleSheet77.create({
   container: {
     flex: 1
@@ -23576,9 +23579,16 @@ var styles79 = StyleSheet77.create({
     shadowRadius: 1
   }
 });
-var MessageContainer = class extends PureComponent {
+var MessageContainer = class _MessageContainer extends PureComponent {
   listLayoutHeight = 0;
   listContentHeight = 0;
+  // Scroll-to-message-top state (non-inverted lists only).
+  cellOffsets = /* @__PURE__ */ new Map();
+  anchorKey = null;
+  isFollowingAnchor = false;
+  scrollOffsetY = 0;
+  atBottom = true;
+  hasInitialScroll = false;
   static contextType = ThemeContext;
   static defaultProps = {
     messages: [],
@@ -23595,7 +23605,7 @@ var MessageContainer = class extends PureComponent {
     listViewProps: {},
     invertibleScrollViewProps: {},
     extraData: null,
-    scrollToBottom: false,
+    scrollToBottom: true,
     scrollToBottomOffset: 0,
     alignTop: false,
     scrollToBottomStyle: {},
@@ -23623,12 +23633,143 @@ var MessageContainer = class extends PureComponent {
   }
   scrollToBottom = (animated) => {
     const { inverted } = this.props;
+    this.clearAnchor();
     if (inverted) {
       this.scrollTo({ offset: 0, animated });
     } else if (this.props.forwardRef && this.props.forwardRef.current) {
       this.props.forwardRef?.current?.scrollToEnd({ animated });
     }
   };
+  /**
+   * Key used to find an anchored message in `messages`. Also matches the parts
+   * of a message split by splitBotResponseOnBubbleBreak (`<messageId>_part_N...`):
+   * for streamed replies the original messageId stays on the LAST part, so
+   * applyAnchor's first match (top-to-bottom) is always the first bubble.
+   */
+  static matchesKey(message, key) {
+    if (!message) {
+      return false;
+    }
+    const messageId = message.messageId != null ? String(message.messageId) : "";
+    return messageId === key || messageId.startsWith(`${key}_part_`) || message.itemId === key || message._id === key;
+  }
+  /**
+   * Scrolls so the top of the given bot message sits at the top of the list,
+   * and keeps it there while the reply grows (more bubbles, streaming text,
+   * images loading). If the reply is shorter than the screen the list simply
+   * ends at the bottom. Stops when the user drags the list or scrolls to the
+   * bottom.
+   */
+  anchorToMessage = (key) => {
+    if (!key || this.props.inverted) {
+      return;
+    }
+    this.anchorKey = key;
+    this.isFollowingAnchor = true;
+    requestAnimationFrame(() => this.applyAnchor());
+  };
+  clearAnchor = () => {
+    this.anchorKey = null;
+    this.isFollowingAnchor = false;
+  };
+  /** True if the user was at (or near) the bottom at the last scroll event. */
+  isAtBottom = () => this.atBottom;
+  /**
+   * After the list viewport changes (keyboard, composer height): keep the
+   * anchored message at the top, or stay at the bottom if the user was there.
+   * Otherwise leave the scroll position alone.
+   */
+  keepScrollPosition = (animated = true) => {
+    if (this.props.inverted) {
+      this.scrollToBottom(animated);
+      return;
+    }
+    if (this.isFollowingAnchor && this.anchorKey) {
+      this.applyAnchor();
+    } else if (this.atBottom) {
+      this.scrollToBottom(animated);
+    }
+  };
+  applyAnchor = () => {
+    if (!this.anchorKey || !this.isFollowingAnchor || this.props.inverted) {
+      return;
+    }
+    const key = this.anchorKey;
+    const index = (this.props.messages || []).findIndex(
+      (m) => _MessageContainer.matchesKey(m, key)
+    );
+    if (index < 0) {
+      return;
+    }
+    const y = this.cellOffsets.get(index);
+    if (typeof y !== "number") {
+      return;
+    }
+    const maxOffset = Math.max(0, this.listContentHeight - this.listLayoutHeight);
+    const offset = Math.max(0, Math.min(y - ANCHOR_TOP_GAP, maxOffset));
+    if (Math.abs(offset - this.scrollOffsetY) < 1) {
+      return;
+    }
+    this.props.forwardRef?.current?.scrollToOffset({ offset, animated: true });
+  };
+  onCellLayout = (index, y) => {
+    this.cellOffsets.set(index, y);
+    if (this.isFollowingAnchor && this.anchorKey) {
+      const message = this.props.messages?.[index];
+      if (_MessageContainer.matchesKey(message, this.anchorKey)) {
+        this.applyAnchor();
+      }
+    }
+  };
+  /** Records each cell's y offset in the list content (for anchoring). */
+  CellRenderer = ({
+    index,
+    style,
+    onLayout,
+    children,
+    cellKey,
+    item,
+    ...rest
+  }) => /* @__PURE__ */ React100.createElement(
+    View84,
+    {
+      ...rest,
+      style,
+      onLayout: (e) => {
+        onLayout?.(e);
+        const y = e?.nativeEvent?.layout?.y;
+        if (typeof index === "number" && typeof y === "number") {
+          this.onCellLayout(index, y);
+        }
+      }
+    },
+    children
+  );
+  /** Content changed without a scroll event: refresh the bottom state and button. */
+  updateScrollButtonForContent = () => {
+    if (this.props.inverted || !this.listLayoutHeight) {
+      return;
+    }
+    const distanceFromBottom = this.listContentHeight - this.listLayoutHeight - this.scrollOffsetY;
+    const showScrollBottom = distanceFromBottom > SCROLL_BUTTON_THRESHOLD;
+    if (showScrollBottom !== this.state.showScrollBottom) {
+      this.setState({ showScrollBottom });
+    }
+  };
+  onScrollBeginDrag = (event) => {
+    this.isFollowingAnchor = false;
+    this.props.listViewProps?.onScrollBeginDrag?.(event);
+  };
+  componentDidUpdate(prevProps) {
+    if ((this.props.messages?.length || 0) < (prevProps.messages?.length || 0)) {
+      this.cellOffsets.clear();
+      if (!this.props.messages?.length) {
+        this.clearAnchor();
+        this.hasInitialScroll = false;
+        this.atBottom = true;
+      }
+    }
+  }
   handleOnScroll = (event) => {
     const {
       nativeEvent: {
@@ -23648,10 +23789,12 @@ var MessageContainer = class extends PureComponent {
         this.setState({ showScrollBottom: false });
       }
     } else {
-      if (contentOffsetY < scrollToBottomOffset && contentSizeHeight - layoutMeasurementHeight > scrollToBottomOffset) {
-        this.setState({ showScrollBottom: true });
-      } else {
-        this.setState({ showScrollBottom: false });
+      this.scrollOffsetY = contentOffsetY;
+      const distanceFromBottom = contentSizeHeight - layoutMeasurementHeight - contentOffsetY;
+      this.atBottom = distanceFromBottom <= NEAR_BOTTOM_THRESHOLD;
+      const showScrollBottom = distanceFromBottom > Math.max(scrollToBottomOffset || 0, SCROLL_BUTTON_THRESHOLD);
+      if (showScrollBottom !== this.state.showScrollBottom) {
+        this.setState({ showScrollBottom });
       }
     }
   };
@@ -23750,14 +23893,28 @@ var MessageContainer = class extends PureComponent {
     if (scrollToBottomComponent) {
       return scrollToBottomComponent();
     }
-    return /* @__PURE__ */ React100.createElement(Text62, null, "V");
+    return /* @__PURE__ */ React100.createElement(Svg15, { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none" }, /* @__PURE__ */ React100.createElement(
+      Path13,
+      {
+        d: "M12 5v14M5 12l7 7 7-7",
+        stroke: Color_default.black,
+        strokeWidth: 2,
+        strokeLinecap: "round",
+        strokeLinejoin: "round"
+      }
+    ));
   }
   renderScrollToBottomWrapper() {
     const propsStyle = this.props.scrollToBottomStyle || {};
     return /* @__PURE__ */ React100.createElement(View84, { style: [styles79.scrollToBottomStyle, propsStyle] }, /* @__PURE__ */ React100.createElement(
       TouchableOpacity46,
       {
-        onPress: () => this.scrollToBottom(false),
+        onPress: () => {
+          this.setState({ showScrollBottom: false });
+          this.scrollToBottom(true);
+        },
+        accessibilityRole: "button",
+        accessibilityLabel: "Scroll to the latest message",
         hitSlop: { top: 5, left: 5, right: 5, bottom: 5 }
       },
       this.renderScrollBottomComponent()
@@ -23772,10 +23929,16 @@ var MessageContainer = class extends PureComponent {
       });
     }
     if (!this.props.inverted && !!this.props.messages && this.props.messages?.length) {
-      setTimeout(
-        () => this.scrollToBottom && this.scrollToBottom(true),
-        15 * (this.props.messages?.length || 1)
-      );
+      if (!this.hasInitialScroll) {
+        this.hasInitialScroll = true;
+        setTimeout(() => {
+          if (!this.isFollowingAnchor) {
+            this.scrollToBottom(true);
+          }
+        }, 15 * (this.props.messages?.length || 1));
+      } else {
+        requestAnimationFrame(() => this.keepScrollPosition(true));
+      }
     }
   };
   isListScrollable = () => {
@@ -23851,7 +24014,7 @@ var MessageContainer = class extends PureComponent {
           Keyboard7.dismiss();
         }
       },
-      this.state.showScrollBottom && this.props.scrollToBottom ? this.renderScrollToBottomWrapper() : null,
+      this.state.showScrollBottom && this.props.scrollToBottom !== false ? this.renderScrollToBottomWrapper() : null,
       /* @__PURE__ */ React100.createElement(
         FlatList5,
         {
@@ -23878,6 +24041,8 @@ var MessageContainer = class extends PureComponent {
           onEndReached: this.onEndReached,
           onEndReachedThreshold: 0.1,
           ...this.props.listViewProps,
+          CellRendererComponent: inverted ? void 0 : this.CellRenderer,
+          onScrollBeginDrag: this.onScrollBeginDrag,
           nestedScrollEnabled: true,
           scrollEnabled: true,
           keyboardShouldPersistTaps: "handled",
@@ -23890,6 +24055,8 @@ var MessageContainer = class extends PureComponent {
               this.listContentHeight = h;
               requestAnimationFrame(() => {
                 this.setState({ isListScrollable: this.isListScrollable() });
+                this.updateScrollButtonForContent();
+                this.applyAnchor();
               });
             }
           }
@@ -27292,6 +27459,7 @@ var isMinimizedWindow = false;
 var historyMessages = 1;
 var cachedChatMessages = [];
 var isSurveyTriggered = false;
+var REPLY_BURST_GAP_MS = 3e3;
 var clearModuleSessionState = () => {
   isSurveyTriggered = false;
   isAgentConnect = false;
@@ -27314,6 +27482,11 @@ var KoreChat = class _KoreChat extends React118.Component {
     resetSession();
   };
   _messageContainerRef = React118.createRef();
+  // MessageContainer instance (scroll-to-message-top API); _messageContainerRef is its FlatList.
+  _messageListRef = React118.createRef();
+  // True until the first bot message after the user's last message is anchored.
+  awaitingReplyAnchor = true;
+  lastBotMessageAt = 0;
   ttsModule = null;
   isTTSAvailable = false;
   textInput = null;
@@ -27844,7 +28017,7 @@ var KoreChat = class _KoreChat extends React118.Component {
           this.currentContainerHeight
         );
       }
-      setTimeout(() => this.scrollToBottom(true), 150);
+      setTimeout(() => this.keepScrollPosition(), 150);
     });
     const hideEvent = Platform22.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
     this.keyboardHideListener = Keyboard9.addListener(hideEvent, () => {
@@ -27862,7 +28035,7 @@ var KoreChat = class _KoreChat extends React118.Component {
           this.setState({ androidKeyboardPadding: 0 });
         }
       }
-      setTimeout(() => this.scrollToBottom(false), 100);
+      setTimeout(() => this.keepScrollPosition(false), 100);
     });
     setTimeout(() => {
       if (StartNewChatManager_default.getInstance().isVisible()) {
@@ -27909,7 +28082,7 @@ var KoreChat = class _KoreChat extends React118.Component {
     if (this.props.messages !== prevProps.messages) {
       this.setMessages(messages || []);
     }
-    if (inverted === false && (messages?.length !== prevProps.messages?.length || this.state.messages?.length !== prevState.messages?.length)) {
+    if (inverted === false && messages?.length !== prevProps.messages?.length) {
       setTimeout(() => this.scrollToBottom(true), 150);
     }
     if (text !== prevProps.text) {
@@ -28149,6 +28322,7 @@ var KoreChat = class _KoreChat extends React118.Component {
         }
         return _KoreChat.append(messages, initialParts);
       });
+      this.scrollToIncomingMessage(newMessages, messageId);
       if (endChunk && completeResponse != null) {
         const ttsPayload = { ...newMessages, message: [{ component: { payload: { payload: { text: completeResponse }, text: completeResponse } } }] };
         setTimeout(() => this.textToSpeech(ttsPayload), 1e3);
@@ -28202,11 +28376,10 @@ var KoreChat = class _KoreChat extends React118.Component {
       }
     }
     this.setMessages(_KoreChat.append(this.state.messages, modifiedMessages));
-    if (this.props.inverted === false) {
-      setTimeout(() => {
-        this.scrollToBottom(true);
-      }, 100);
-    }
+    this.scrollToIncomingMessage(
+      newMessages,
+      newMessages?.messageId || modifiedMessages[modifiedMessages.length - 1]?.itemId
+    );
     if (!isStreamChunk) {
       setTimeout(() => {
         this.textToSpeech(newMessages);
@@ -28407,7 +28580,58 @@ var KoreChat = class _KoreChat extends React118.Component {
   getisChatMounted = () => {
     return this._isChatMounted;
   };
+  /**
+   * Live bot message: the first one of a reply (after the user's message, or
+   * after a pause of REPLY_BURST_GAP_MS) is scrolled so its top is at the top
+   * of the list. Later messages of the same reply don't move the list; the
+   * MessageContainer keeps the anchor in place while content grows. An
+   * unsolicited reply while the user is reading older messages doesn't scroll;
+   * the scroll-down button shows instead.
+   */
+  scrollToIncomingMessage = (message, key) => {
+    if (this.props.inverted !== false) {
+      return;
+    }
+    if (message?.type === "user_message") {
+      this.awaitingReplyAnchor = true;
+      setTimeout(() => this.scrollToBottom(true), 100);
+      return;
+    }
+    if (message?.type !== "bot_response") {
+      return;
+    }
+    const now = Date.now();
+    const isNewReply = this.awaitingReplyAnchor || now - this.lastBotMessageAt > REPLY_BURST_GAP_MS;
+    this.lastBotMessageAt = now;
+    if (!isNewReply) {
+      return;
+    }
+    const list = this._messageListRef.current;
+    const wasAwaiting = this.awaitingReplyAnchor;
+    this.awaitingReplyAnchor = false;
+    if (!list || !key) {
+      return;
+    }
+    if (!wasAwaiting && !list.isAtBottom()) {
+      return;
+    }
+    list.anchorToMessage(String(key));
+  };
+  /** Keyboard / composer resize: keep the anchored reply or the bottom in view. */
+  keepScrollPosition = (animated = true) => {
+    const list = this._messageListRef.current;
+    if (list) {
+      list.keepScrollPosition(animated);
+    } else {
+      this.scrollToBottom(animated);
+    }
+  };
   scrollToBottom = (animated = true) => {
+    const list = this._messageListRef.current;
+    if (list) {
+      list.scrollToBottom(animated);
+      return;
+    }
     if (this._messageContainerRef && this._messageContainerRef.current) {
       const { inverted } = this.props;
       if (!inverted) {
@@ -28426,6 +28650,7 @@ var KoreChat = class _KoreChat extends React118.Component {
       MessageContainer,
       {
         ...messagesContainerProps,
+        ref: this._messageListRef,
         onListItemClick: this.onListItemClick,
         onSendText: this.onSendPlainText,
         invertibleScrollViewProps: this.invertibleScrollViewProps,
@@ -28620,6 +28845,7 @@ var KoreChat = class _KoreChat extends React118.Component {
         data_type === "attachments" ? data_type : void 0
       );
       if (isDisplayUserMessage) {
+        this.awaitingReplyAnchor = true;
         setTimeout(() => {
           this.scrollToBottom(true);
         }, 100);
@@ -28973,7 +29199,7 @@ var KoreChat = class _KoreChat extends React118.Component {
       this.setState({ composerHeight: _size.height });
       if (this._messageContainerRef && this._messageContainerRef.current) {
         setTimeout(() => {
-          this.scrollToBottom(true);
+          this.keepScrollPosition();
         }, 50);
       }
     }
@@ -29056,7 +29282,7 @@ var KoreChat = class _KoreChat extends React118.Component {
         update: { type: LayoutAnimation2.Types.easeInEaseOut }
       });
       this.setState({ androidKeyboardPadding: neededPadding }, () => {
-        setTimeout(() => this.scrollToBottom(true), 100);
+        setTimeout(() => this.keepScrollPosition(), 100);
       });
     }
   };
@@ -29103,7 +29329,7 @@ var KoreChat = class _KoreChat extends React118.Component {
       this.isKeyboardVisible = true;
       const kbHeight = this.currentKeyboardHeight > 0 ? this.currentKeyboardHeight : this.lastAndroidKeyboardHeight || Math.round(Dimensions37.get("window").height * 0.36);
       this.adjustAndroidKeyboardPadding(kbHeight, this.currentContainerHeight);
-      setTimeout(() => this.scrollToBottom(true), 120);
+      setTimeout(() => this.keepScrollPosition(), 120);
     }
   };
   onInputBlur = (e) => {
@@ -30177,6 +30403,7 @@ var KoreChat = class _KoreChat extends React118.Component {
       (item, index, self) => index === self.findIndex((m) => m.timeMillis === item.timeMillis)
     );
     this.setMessages(newMessages);
+    setTimeout(() => this.scrollToBottom(true), 150);
   };
   loadHistory = async () => {
     const limit = Math.max(20, historyMessages);
