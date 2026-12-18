@@ -990,7 +990,20 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private handleBackPress;
     private handleDialogCancel;
     private sendAbandonedInteractionEvent;
+    /** feedbackTemplate / feedback_template_survey message that is not from history. */
+    private isSurveyTemplateMessage;
+    /**
+     * "Yes, leave the chat" in the leave-chat popup: asks the bot for the survey
+     * (initSurveyFlow + ABANDONED_INTERACTION + close event) but keeps the chat
+     * open so the survey can be shown. The next X click closes the chat directly.
+     */
     private handleDialogClose;
+    /**
+     * Header X while a survey is in progress: closes the chat without the popup
+     * and without sending any close events, and re-enables the popup for the
+     * next session.
+     */
+    private closeChatDirectly;
     private handleDialogMinimize;
     private externalLinkHandler;
     private syncExternalLinkHandler;

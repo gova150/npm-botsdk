@@ -4,6 +4,7 @@ import KoreBotClient, {
   APP_STATE,
   ApiService,
 } from 'rn-kore-bot-socket-lib-v79';
+import { captureSessionFromMessage, clearSessionId } from './SessionManager';
 
 /**
  * Patches KoreBotClient prototype to properly support:
@@ -306,6 +307,13 @@ export function applyKoreBotClientPatches() {
         if (parsed?.type !== 'pong') {
           console.log('📥 [WebSocket Received]:', JSON.stringify(parsed, null, 2));
         }
+        // Capture sessionId here: the socket lib drops Bot_Active and
+        // Session_Start before they reach ON_MESSAGE listeners.
+        captureSessionFromMessage(
+          parsed,
+          this.botInfo?.botId || this.botConfig?.botId,
+          this.userInfo?.userId,
+        );
       } catch (e) {}
       return originalOnMessage.call(this, messageData, isJsonObj);
     };
@@ -351,6 +359,7 @@ export function applyKoreBotClientPatches() {
 
     proto.resetSession = function () {
       this.clearMinimizeState();
+      clearSessionId();
 
       try {
         sessionResetListeners.forEach(listener => {

@@ -286,23 +286,73 @@ All of these are **silent**: none of them appears as a message bubble.
 
 ### 3.3 What the app does after sending
 
-1. Clears cached chat messages, so the next open starts clean.
-2. Closes the chat screen:
-   - if the host app passed an `onClose` callback, it is called;
-   - otherwise the screen navigates back, or exits on Android if there is nothing to go back to.
-3. When the chat screen unmounts, the WebSocket is closed.
+The chat **stays open**. The popup closes, and the user waits for the survey the bot sends in reply to `initSurveyFlow`. Nothing is cleared and the screen is not closed at this point.
 
-### 3.4 Acceptance criteria
+From now on the **X button closes the chat directly** (see 3.4).
+
+### 3.4 X button without the popup (survey in progress)
+
+Once a survey has started for the current session, there is no reason to ask the user again. The next tap on **X** closes the chat straight away.
+
+**The popup is skipped when any of these has happened in the current session:**
+
+| # | Trigger | Where it is detected |
+| - | ------- | -------------------- |
+| 1 | A live `feedback_template_survey` message arrives | `ON_MESSAGE` handler |
+| 2 | A live `feedbackTemplate` message arrives | `ON_MESSAGE` handler |
+| 3 | The user tapped **Yes, leave chat** in the popup | `handleDialogClose` |
+| 4 | The **"Start a new chat"** footer is shown | `StartNewChatManager` subscriber |
+
+Only **new, live** survey messages count (1 and 2). A survey loaded from history does not skip the popup.
+
+**The popup comes back (flag reset) when:**
+
+| # | Event |
+| - | ----- |
+| 1 | The user closes the chat with the direct X tap. The next session asks again. |
+| 2 | The user taps **"Start a new chat"**. |
+| 3 | The host app calls `resetSession()` (for example on logout). |
+
+**Direct close (X tap while a survey is in progress):**
+
+1. **No messages or events are sent.** `initSurveyFlow`, `ABANDONED_INTERACTION`, `close_button_event` and `close_agent_chat` are **not** sent again.
+2. Cached chat messages and the minimised state are cleared.
+3. The chat screen closes: `onClose` is called if the host app passed it. Otherwise the screen navigates back, or exits on Android if there is nothing to go back to.
+
+**Example scenarios**
+
+| Scenario | Steps | Result of the X tap |
+| -------- | ----- | ------------------- |
+| User leaves the chat | X → popup → **Yes, leave chat** → messages sent → survey arrives → user completes it, or taps X | Chat closes, no popup |
+| Agent conversation ends | Agent ends the chat → agent triggers the survey → user taps X | Chat closes, no popup |
+| Bot conversation ends | Bot asks "Anything else?" → user says "No" → bot triggers the survey → user taps X | Chat closes, no popup |
+| Conversation over | "Start a new chat" footer is shown → user taps X | Chat closes, no popup |
+| Normal chat | No survey yet → user taps X | Popup is shown |
+
+### 3.5 Acceptance criteria
 
 - [ ] X shows the confirmation dialog. **No, stay in chat** sends nothing and keeps the chat open.
 - [ ] **Yes, leave chat** sends `initSurveyFlow`, then `ABANDONED_INTERACTION` with resourceid `/bot.clientEvent`, then the close event.
 - [ ] With a live agent connected, the close event is `close_agent_chat`. Otherwise it is `close_button_event`.
+- [ ] After **Yes, leave chat** the chat stays open and the survey is shown.
+- [ ] After **Yes, leave chat**, a survey template, or the "Start a new chat" footer, X closes the chat without the popup and sends no messages or events.
+- [ ] A survey template loaded from history does not skip the popup.
+- [ ] After the direct close, or after **Start a new chat**, X shows the popup again.
 - [ ] None of these messages is shown in the chat.
 - [ ] Minimise does not send any of them.
 
-### 3.5 Developer notes
+### 3.6 Developer notes
 
-`chat/KoreChat.tsx`: `handleDialogClose` and `sendAbandonedInteractionEvent`. The `ABANDONED_INTERACTION` frame is sent with the socket client's raw `send()`, because it needs the `customEvent` field and the `/bot.clientEvent` resource id.
+`chat/KoreChat.tsx`:
+
+- `isSurveyTriggered`: module-level flag, next to `isMinimizedWindow`, so it survives minimise and restore. It is reset in `clearModuleSessionState`, which runs on `resetSession()` and therefore on **Start a new chat**.
+- `isSurveyTemplateMessage`: checks the template type of a live (non-history) message.
+- `handleDialogClose`: **Yes, leave chat**. Sends the messages and sets the flag. It no longer closes the screen.
+- `closeChatDirectly`: the X tap while the flag is set. It clears the cache, closes the screen, resets the flag, and sends nothing.
+- `onHeaderActionsClick` → `HeaderIconsId.CLOSE`: calls `closeChatDirectly` when the flag is set, otherwise toggles the popup.
+- `sendAbandonedInteractionEvent`: the `ABANDONED_INTERACTION` frame is sent with the socket client's raw `send()`, because it needs the `customEvent` field and the `/bot.clientEvent` resource id.
+
+If the host app passes its own `onHeaderActionsClick`, the SDK's X handling (popup and direct close) is bypassed, as before.
 
 ---
 

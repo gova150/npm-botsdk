@@ -165,8 +165,13 @@ var isAgentConnect = false;
 var isMinimizedWindow = false;
 var historyMessages = 1;
 var cachedChatMessages: any[] = [];
+// True once a survey has started for this session (survey template received,
+// "Yes, leave the chat" confirmed, or "Start a new chat" footer shown). While
+// true, the header X closes the chat directly without the leave-chat popup.
+var isSurveyTriggered = false;
 
 const clearModuleSessionState = () => {
+  isSurveyTriggered = false;
   isAgentConnect = false;
   isMinimizedWindow = false;
   historyMessages = 1;
@@ -795,12 +800,26 @@ export default class KoreChat extends React.Component<
     });
   };
 
+  /** feedbackTemplate / feedback_template_survey message that is not from history. */
+  private isSurveyTemplateMessage = (data: any): boolean => {
+    if (!data || data.isHistory || data.isFromHistory) {
+      return false;
+    }
+    const templateType = getTemplateType(data?.message);
+    return (
+      templateType === TEMPLATE_TYPES.FEEDBACK_TEMPLATE ||
+      templateType === TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE
+    );
+  };
+
+  /**
+   * "Yes, leave the chat" in the leave-chat popup: asks the bot for the survey
+   * (initSurveyFlow + ABANDONED_INTERACTION + close event) but keeps the chat
+   * open so the survey can be shown. The next X click closes the chat directly.
+   */
   private handleDialogClose = () => {
-    isMinimizedWindow = false;
-    cachedChatMessages = [];
     const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
-    botClient?.clearCachedMessages?.();
-    botClient?.setMinimized?.(false);
+    isSurveyTriggered = true;
     this.setState({ showBackButtonDialog: false });
     try {
       botClient?.sendMessage?.('initSurveyFlow');
@@ -813,6 +832,21 @@ export default class KoreChat extends React.Component<
     } catch (error) {
       console.warn('Unable to send the close event:', error);
     }
+  };
+
+  /**
+   * Header X while a survey is in progress: closes the chat without the popup
+   * and without sending any close events, and re-enables the popup for the
+   * next session.
+   */
+  private closeChatDirectly = () => {
+    isSurveyTriggered = false;
+    isMinimizedWindow = false;
+    cachedChatMessages = [];
+    const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+    botClient?.clearCachedMessages?.();
+    botClient?.setMinimized?.(false);
+    this.setState({ showBackButtonDialog: false });
 
     if (this.props.onClose) {
       this.props.onClose();
@@ -895,6 +929,8 @@ export default class KoreChat extends React.Component<
             // composer to its default height before the footer replaces it.
             this.resetInputToolbar();
             Keyboard.dismiss();
+            // Conversation is over: X now closes the chat without the popup.
+            isSurveyTriggered = true;
             this.setState({showStartNewChat: true, composerHeight: 0});
           } else {
             this.setState({showStartNewChat: false});
@@ -1080,6 +1116,11 @@ export default class KoreChat extends React.Component<
           return;
         }
         this.setIsBotResponseLoading(false);
+        // A live survey (not history) means the X button should now close
+        // the chat directly, without the leave-chat popup.
+        if (this.isSurveyTemplateMessage(data)) {
+          isSurveyTriggered = true;
+        }
         // "Start a new chat" trigger: a live_agent message with
         // displayMessage.mobile === false (hidden on mobile anyway) shows the
         // footer, which disconnects the socket, so stop handling this message here.
@@ -3383,6 +3424,10 @@ export default class KoreChat extends React.Component<
 
       case HeaderIconsId.CLOSE:
         Keyboard.dismiss();
+        if (isSurveyTriggered) {
+          this.closeChatDirectly();
+          break;
+        }
         this.setState(prevState => ({
           showBackButtonDialog: !prevState.showBackButtonDialog,
         }));

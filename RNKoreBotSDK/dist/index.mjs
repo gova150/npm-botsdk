@@ -3941,9 +3941,9 @@ var AdvancedListTemplate = class extends BaseView_default {
         index,
         item?.isCollapsed,
         item?.defaultIsCollapsed
-      ), /* @__PURE__ */ React19.createElement(CollapsableContainer, { expanded: !item?.isCollapsed }, /* @__PURE__ */ React19.createElement(View7, { style: { flex: 1 } }, infoList?.map((info, i) => {
-        let isLeft = info?.iconAlignment === "left" || true;
-        let icon = info?.icon || null;
+      ), /* @__PURE__ */ React19.createElement(CollapsableContainer, { expanded: !item?.isCollapsed }, /* @__PURE__ */ React19.createElement(View7, { style: { flex: 1 } }, infoList?.map((info2, i) => {
+        let isLeft = info2?.iconAlignment === "left" || true;
+        let icon = info2?.icon || null;
         if (icon?.trim() === "") {
           icon = null;
         }
@@ -3962,12 +3962,12 @@ var AdvancedListTemplate = class extends BaseView_default {
             },
             icon && /* @__PURE__ */ React19.createElement(View7, { style: [styles6.info_main_container] }, this.renderImage({
               image: icon,
-              iconShape: info?.iconShape,
-              iconSize: info?.iconSize,
+              iconShape: info2?.iconShape,
+              iconSize: info2?.iconSize,
               width: 15,
               height: 15
             })),
-            info?.title && /* @__PURE__ */ React19.createElement(
+            info2?.title && /* @__PURE__ */ React19.createElement(
               Text6,
               {
                 numberOfLines: 1,
@@ -3982,9 +3982,9 @@ var AdvancedListTemplate = class extends BaseView_default {
                   botStyles["small"]?.size
                 ]
               },
-              info.title
+              info2.title
             )
-          ) : /* @__PURE__ */ React19.createElement(View7, { style: { flexDirection: "row" } }, info?.title && /* @__PURE__ */ React19.createElement(
+          ) : /* @__PURE__ */ React19.createElement(View7, { style: { flexDirection: "row" } }, info2?.title && /* @__PURE__ */ React19.createElement(
             Text6,
             {
               numberOfLines: 1,
@@ -3999,11 +3999,11 @@ var AdvancedListTemplate = class extends BaseView_default {
                 botStyles["small"]?.size
               ]
             },
-            info.title
+            info2.title
           ), icon && /* @__PURE__ */ React19.createElement(View7, { style: [styles6.info_main_container, {}] }, this.renderImage({
             image: icon,
-            iconShape: info?.iconShape,
-            iconSize: info?.iconSize,
+            iconShape: info2?.iconShape,
+            iconSize: info2?.iconSize,
             width: 10,
             height: 15
           })))
@@ -13550,9 +13550,9 @@ var CustomSelectDropdown = class extends React57.Component {
                 offset: 45 * index,
                 index
               }),
-              onScrollToIndexFailed: (info) => {
+              onScrollToIndexFailed: (info2) => {
                 this.flatListRef.current?.scrollToOffset({
-                  offset: info.index * 45,
+                  offset: info2.index * 45,
                   animated: true
                 });
               },
@@ -23931,6 +23931,80 @@ import KoreBotClient4, {
   APP_STATE,
   ApiService as ApiService2
 } from "rn-kore-bot-socket-lib-v79";
+
+// bot-sdk/utils/SessionManager.ts
+init_esm_shims();
+import AsyncStorage3 from "@react-native-async-storage/async-storage";
+var STORAGE_PREFIX = "kore_session_info";
+var info = {};
+var storageKey;
+var listeners = /* @__PURE__ */ new Set();
+var buildStorageKey = (botId, userId) => `${STORAGE_PREFIX}:${botId || "unknown"}:${userId || "unknown"}`;
+var persist = () => {
+  if (!storageKey)
+    return;
+  AsyncStorage3.setItem(storageKey, JSON.stringify(info)).catch(() => {
+  });
+};
+var notify = () => {
+  listeners.forEach((listener) => {
+    try {
+      listener(info.sessionId);
+    } catch (e) {
+    }
+  });
+};
+var setCurrentSessionId = (sessionId) => {
+  if (!sessionId || sessionId === info.sessionId)
+    return;
+  info = { ...info, sessionId };
+  persist();
+  notify();
+};
+function captureSessionFromMessage(message, botId, userId) {
+  if (!message || typeof message !== "object")
+    return;
+  storageKey = buildStorageKey(botId, userId);
+  switch (message.type) {
+    case "Bot_Active": {
+      const recent = message.recentSessionInfo;
+      if (recent?.sessionId) {
+        info = {
+          ...info,
+          recentSessionId: recent.sessionId,
+          recentIsActive: !!recent.isActive
+        };
+        persist();
+        if (recent.isActive === true) {
+          setCurrentSessionId(recent.sessionId);
+        }
+      }
+      break;
+    }
+    case "Session_Start":
+    case "bot_response": {
+      if (typeof message.sessionId === "string") {
+        setCurrentSessionId(message.sessionId);
+      }
+      break;
+    }
+    default:
+      break;
+  }
+}
+function clearSessionId() {
+  const hadSession = !!info.sessionId;
+  if (storageKey) {
+    AsyncStorage3.removeItem(storageKey).catch(() => {
+    });
+  }
+  info = {};
+  storageKey = void 0;
+  if (hadSession)
+    notify();
+}
+
+// bot-sdk/utils/patchKoreBotClient.ts
 function applyKoreBotClientPatches() {
   try {
     const clientInstance = KoreBotClient4.getInstance();
@@ -24148,6 +24222,11 @@ function applyKoreBotClientPatches() {
         if (parsed?.type !== "pong") {
           console.log("\u{1F4E5} [WebSocket Received]:", JSON.stringify(parsed, null, 2));
         }
+        captureSessionFromMessage(
+          parsed,
+          this.botInfo?.botId || this.botConfig?.botId,
+          this.userInfo?.userId
+        );
       } catch (e) {
       }
       return originalOnMessage.call(this, messageData, isJsonObj);
@@ -24184,6 +24263,7 @@ function applyKoreBotClientPatches() {
     };
     proto.resetSession = function() {
       this.clearMinimizeState();
+      clearSessionId();
       try {
         sessionResetListeners.forEach((listener) => {
           try {
@@ -25963,7 +26043,7 @@ var FileUploadQueue_default = FileUploadQueue;
 
 // bot-sdk/chat/KoreChat.tsx
 import * as Progress from "react-native-progress";
-import AsyncStorage3 from "@react-native-async-storage/async-storage";
+import AsyncStorage4 from "@react-native-async-storage/async-storage";
 import Toast4 from "react-native-toast-message";
 
 // bot-sdk/components/WelcomeScreen/index.tsx
@@ -27211,12 +27291,14 @@ var isAgentConnect = false;
 var isMinimizedWindow = false;
 var historyMessages = 1;
 var cachedChatMessages = [];
+var isSurveyTriggered = false;
 var clearModuleSessionState = () => {
+  isSurveyTriggered = false;
   isAgentConnect = false;
   isMinimizedWindow = false;
   historyMessages = 1;
   cachedChatMessages = [];
-  AsyncStorage3.removeItem(BRANDING_RESPONSE_FILE).catch(() => {
+  AsyncStorage4.removeItem(BRANDING_RESPONSE_FILE).catch(() => {
   });
 };
 KoreBotClient7.getInstance()?.onSessionReset?.(
@@ -27480,10 +27562,10 @@ var KoreChat = class _KoreChat extends React118.Component {
   saveThemeData = async (data) => {
     try {
       if (!data || data?.length === 0) {
-        await AsyncStorage3.removeItem(BRANDING_RESPONSE_FILE);
+        await AsyncStorage4.removeItem(BRANDING_RESPONSE_FILE);
       } else {
         const strData = JSON.stringify(data);
-        await AsyncStorage3.setItem(BRANDING_RESPONSE_FILE, strData);
+        await AsyncStorage4.setItem(BRANDING_RESPONSE_FILE, strData);
       }
     } catch (error) {
     }
@@ -27606,12 +27688,22 @@ var KoreChat = class _KoreChat extends React118.Component {
       client: Platform22.OS
     });
   };
+  /** feedbackTemplate / feedback_template_survey message that is not from history. */
+  isSurveyTemplateMessage = (data) => {
+    if (!data || data.isHistory || data.isFromHistory) {
+      return false;
+    }
+    const templateType = getTemplateType(data?.message);
+    return templateType === TEMPLATE_TYPES.FEEDBACK_TEMPLATE || templateType === TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE;
+  };
+  /**
+   * "Yes, leave the chat" in the leave-chat popup: asks the bot for the survey
+   * (initSurveyFlow + ABANDONED_INTERACTION + close event) but keeps the chat
+   * open so the survey can be shown. The next X click closes the chat directly.
+   */
   handleDialogClose = () => {
-    isMinimizedWindow = false;
-    cachedChatMessages = [];
     const botClient = KoreBotClient7.getInstance();
-    botClient?.clearCachedMessages?.();
-    botClient?.setMinimized?.(false);
+    isSurveyTriggered = true;
     this.setState({ showBackButtonDialog: false });
     try {
       botClient?.sendMessage?.("initSurveyFlow");
@@ -27624,6 +27716,20 @@ var KoreChat = class _KoreChat extends React118.Component {
     } catch (error) {
       console.warn("Unable to send the close event:", error);
     }
+  };
+  /**
+   * Header X while a survey is in progress: closes the chat without the popup
+   * and without sending any close events, and re-enables the popup for the
+   * next session.
+   */
+  closeChatDirectly = () => {
+    isSurveyTriggered = false;
+    isMinimizedWindow = false;
+    cachedChatMessages = [];
+    const botClient = KoreBotClient7.getInstance();
+    botClient?.clearCachedMessages?.();
+    botClient?.setMinimized?.(false);
+    this.setState({ showBackButtonDialog: false });
     if (this.props.onClose) {
       this.props.onClose();
       return;
@@ -27697,6 +27803,7 @@ var KoreChat = class _KoreChat extends React118.Component {
           if (visible) {
             this.resetInputToolbar();
             Keyboard9.dismiss();
+            isSurveyTriggered = true;
             this.setState({ showStartNewChat: true, composerHeight: 0 });
           } else {
             this.setState({ showStartNewChat: false });
@@ -27846,6 +27953,9 @@ var KoreChat = class _KoreChat extends React118.Component {
         return;
       }
       this.setIsBotResponseLoading(false);
+      if (this.isSurveyTemplateMessage(data)) {
+        isSurveyTriggered = true;
+      }
       if (this.isStartNewChatTrigger(data)) {
         showStartNewChat();
         return;
@@ -27906,8 +28016,8 @@ var KoreChat = class _KoreChat extends React118.Component {
   };
   /** live_agent template whose displayMessage.mobile is false. */
   isStartNewChatTrigger = (data) => {
-    const info = extractLiveAgentInfo(data);
-    return !!info && (info.templateType || "").toLowerCase() === TEMPLATE_TYPES.LIVE_AGENT_TEMPLATE && info.displayMessage?.mobile === false;
+    const info2 = extractLiveAgentInfo(data);
+    return !!info2 && (info2.templateType || "").toLowerCase() === TEMPLATE_TYPES.LIVE_AGENT_TEMPLATE && info2.displayMessage?.mobile === false;
   };
   renderRestartChatLoader = () => {
     if (!this.state.isRestartingChat) {
@@ -29737,6 +29847,10 @@ var KoreChat = class _KoreChat extends React118.Component {
         break;
       case HeaderIconsId.CLOSE:
         Keyboard9.dismiss();
+        if (isSurveyTriggered) {
+          this.closeChatDirectly();
+          break;
+        }
         this.setState((prevState) => ({
           showBackButtonDialog: !prevState.showBackButtonDialog
         }));
