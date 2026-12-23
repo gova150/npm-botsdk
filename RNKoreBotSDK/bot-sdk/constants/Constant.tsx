@@ -145,6 +145,7 @@ export const TEMPLATE_TYPES = {
   PDF_DOWNLOAD_TEMPLATE: 'pdf_download',
   PDF_DATA_RESPONSE: 'pdf_dataResponse',
   INTERNAL_APP_NAVIGATION_TEMPLATE: 'internal_app_navigation',
+  FORM_BUTTON_TEMPLATE: 'formButton',
   CUSTOM_TEMPLATE_DISPLAY_CLAIMS: 'customTemplate_displayClaims',
   CLAIM_MORE_DETAILS_TEMPLATE: 'claimMoreDetails_template',
   AGENT_START_TYPING: 'agent_start_typing',

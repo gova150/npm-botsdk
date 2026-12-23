@@ -16,6 +16,7 @@ import LineChartTemplate from './charts/LineChartTemplate';
 import PieChartView from './charts/PieChartView';
 import StackBarChartTemplate from './charts/StackBarChartTemplate';
 import Button from './Button';
+import FormButtonTemplate from './FormButtonTemplate';
 import MessageText from './MessageText';
 import BotText from './BotText';
 import TableListTemplate from './TableListTemplate';
@@ -166,6 +167,8 @@ export default class BotTemplate extends React.Component<
       }
       case TEMPLATE_TYPES.BUTTON:
         return <Button payload={payload} theme={theme} onListItemClick={this.props.onListItemClick}/>;
+      case TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE:
+        return <FormButtonTemplate payload={payload} theme={theme} messageTextProps={this.props.messageTextProps} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.CARD_TEMPLATE:
         return <CardTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.LIST_TEMPLATE:

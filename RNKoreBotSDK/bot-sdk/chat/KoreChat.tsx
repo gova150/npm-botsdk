@@ -102,6 +102,10 @@ import {
   stripBubbleBreakMarker,
 } from '../utils/helpers';
 import {
+  normalizeLineBreaks,
+  stripFormButtonMarkers,
+} from '../utils/formButtonParser';
+import {
   handleExternalLinkPress,
   registerExternalLinkHandler,
   unregisterExternalLinkHandler,
@@ -1443,7 +1447,11 @@ export default class KoreChat extends React.Component<
       }
     }
     
-    this.setMessages(KoreChat.append(this.state.messages, modifiedMessages));
+    // Append to the latest messages: with this.state.messages, a reply that arrives
+    // before the previous one is rendered would overwrite it.
+    this.setMessages((prevMessages) =>
+      KoreChat.append(prevMessages, modifiedMessages),
+    );
     this.scrollToIncomingMessage(
       newMessages,
       newMessages?.messageId || modifiedMessages[modifiedMessages.length - 1]?.itemId,
@@ -1587,7 +1595,10 @@ export default class KoreChat extends React.Component<
           return;
         }
         const payload = component.payload?.payload || component?.payload;
-        if (tType === TEMPLATE_TYPES.TEXT) {
+        if (
+          tType === TEMPLATE_TYPES.TEXT ||
+          tType === TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE
+        ) {
           message = payload?.text;
           if (!message) {
             message = payload?.payload?.text;
@@ -1610,7 +1621,11 @@ export default class KoreChat extends React.Component<
             .trim();
         }
         if (typeof message === 'string') {
-          message = sanitizeHtmlToPlainText(stripBubbleBreakMarker(message));
+          message = sanitizeHtmlToPlainText(
+            stripFormButtonMarkers(
+              stripBubbleBreakMarker(normalizeLineBreaks(message)),
+            ),
+          );
         }
         if (message) {
           this.speakMessage(message);

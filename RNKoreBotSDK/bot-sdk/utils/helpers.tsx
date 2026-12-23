@@ -9,6 +9,13 @@ import Color from '../theme/Color';
 import ColorMappings from './colorMappings';
 import RenderImage from './RenderImage';
 import {TEMPLATE_TYPES} from '../constants/Constant';
+import {
+  hasFormButtonMarkers,
+  normalizeLineBreaks,
+  parseFormButtonText,
+  ParsedFormButtonMessage,
+  stripFormButtonMarkers,
+} from './formButtonParser';
 const {width: SCREEN_WIDTH, height: SCREEN_HEIGHT} = Dimensions.get('window');
 // based on iphone X's scale
 let NEW_SCREEN_WIDTH =
@@ -386,7 +393,9 @@ export function parseInternalAppNavigationText(text: any): ParsedInternalAppNavi
   }
 
   // Remove the $navigationStart$...$navigationEnd$ markers from title text
-  const cleanTitle = text.replace(/\$navigationStart\$(.*?)\$navigationEnd\$/gis, '').trim();
+  const cleanTitle = stripFormButtonMarkers(
+    normalizeLineBreaks(text).replace(/\$navigationStart\$(.*?)\$navigationEnd\$/gis, ''),
+  );
 
   return {
     template_type: TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE,
@@ -395,6 +404,44 @@ export function parseInternalAppNavigationText(text: any): ParsedInternalAppNavi
     heading: cleanTitle,
     buttons,
   };
+}
+
+function getMessageTextCandidate(msg: any, compPayload: any): any {
+  return (
+    msg?.component?.payload?.text ||
+    compPayload?.text ||
+    compPayload?.payload?.text ||
+    (typeof compPayload === 'string' ? compPayload : null) ||
+    msg?.cInfo?.body ||
+    msg?.text
+  );
+}
+
+// Parsed once per message, so a tapped button stays disabled when its row is
+// unmounted and mounted again by the list.
+const formButtonCache = new WeakMap<object, ParsedFormButtonMessage>();
+
+/** Parses the `template_type_formButton` / `wordCountNN` keywords of a message. */
+export function getFormButtonMessage(message: any): ParsedFormButtonMessage {
+  const msg = Array.isArray(message) ? message[0] : message;
+  const cacheKey = msg?.component;
+  const cached = cacheKey && formButtonCache.get(cacheKey);
+  if (cached) {
+    return cached;
+  }
+  const text = getMessageTextCandidate(
+    msg,
+    parseJsonSafe(msg?.component?.payload),
+  );
+  const parsed = parseFormButtonText(
+    sanitizeHtmlToPlainText(
+      typeof text === 'string' ? normalizeLineBreaks(text) : text,
+    ),
+  );
+  if (cacheKey && typeof cacheKey === 'object') {
+    formButtonCache.set(cacheKey, parsed);
+  }
+  return parsed;
 }
 
 export function getTemplateType(message: any) {
@@ -408,13 +455,7 @@ export function getTemplateType(message: any) {
   }
 
   // Check if message text contains internal app navigation format ($navigationStart$...$navigationEnd$)
-  const navTextCandidate =
-    msg?.component?.payload?.text ||
-    compPayload?.text ||
-    compPayload?.payload?.text ||
-    (typeof compPayload === 'string' ? compPayload : null) ||
-    msg?.cInfo?.body ||
-    msg?.text;
+  const navTextCandidate = getMessageTextCandidate(msg, compPayload);
 
   if (
     typeof navTextCandidate === 'string' &&
@@ -422,6 +463,15 @@ export function getTemplateType(message: any) {
     navTextCandidate.includes('$navigationEnd$')
   ) {
     return TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE;
+  }
+
+  // Plain text with form button / read more keywords; real templates keep their type
+  if (
+    !compPayload?.template_type &&
+    !compPayload?.payload?.template_type &&
+    hasFormButtonMarkers(navTextCandidate)
+  ) {
+    return TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE;
   }
 
   // Direct check for customTemplate_displayClaims regardless of nesting
@@ -1149,7 +1199,7 @@ export function splitBotResponseOnBubbleBreak(
     return [messageObj];
   }
 
-  const segments = rawText
+  const segments = normalizeLineBreaks(rawText)
     .split(BUBBLE_BREAK_MARKER)
     .map((part) => part.trim())
     .filter(

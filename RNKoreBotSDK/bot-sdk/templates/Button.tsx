@@ -97,7 +97,9 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
     }
 
     return (
-      <View key={index + ''} style={styles.item_container}>
+      <View
+        key={index + ''}
+        style={[styles.item_container, this.props.buttonContainerStyle]}>
         <TouchableOpacity
           key={index}
           disabled={isButtonDisabled}

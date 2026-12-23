@@ -22,6 +22,7 @@ import {
   isSameUser,
   isSameDay,
   getTemplateType,
+  getFormButtonMessage,
   parseInternalAppNavigationText,
   extractLiveAgentInfo,
   isAgentTypingTemplate,
@@ -497,6 +498,10 @@ export default class Bubble extends React.Component<BubbleProps, BubbleState> {
           };
         }
       }
+    }
+
+    if (type === TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE) {
+      payloadProps = {...payloadProps, ...getFormButtonMessage(msg)};
     }
 
     if (
