@@ -12,6 +12,7 @@ import {TEMPLATE_TYPES} from '../constants/Constant';
 import {
   hasFormButtonMarkers,
   normalizeLineBreaks,
+  replaceBreakLineTokens,
   parseFormButtonText,
   ParsedFormButtonMessage,
   stripFormButtonMarkers,
@@ -745,7 +746,9 @@ export function sanitizeHtmlToPlainText(input: any): string {
   if (input === null || input === undefined) {
     return '';
   }
-  const raw = typeof input === 'string' ? input : String(input);
+  const raw = replaceBreakLineTokens(
+    typeof input === 'string' ? input : String(input),
+  );
   if (!raw) {
     return '';
   }

@@ -31,6 +31,16 @@ export default class FormButtonTemplate extends BaseView<
     this.setState(prevState => ({isExpanded: !prevState.isExpanded}));
   };
 
+  // One answer per message: a tap disables every button. The flags are kept on
+  // the parsed message, so they survive the row being unmounted by the list.
+  private onButtonClick = (templateType: string, item: any) => {
+    this.props.payload?.buttons?.forEach((button: any) => {
+      button.disabled = true;
+    });
+    this.forceUpdate();
+    this.props.onListItemClick?.(templateType, item);
+  };
+
   private renderToggle = (fontFamily: string) => {
     const {isExpanded} = this.state;
     return (
@@ -58,7 +68,7 @@ export default class FormButtonTemplate extends BaseView<
   };
 
   render() {
-    const {payload, onListItemClick} = this.props;
+    const {payload} = this.props;
     const theme = (this.props.theme || this.context) as any;
     const {text, collapsedText, buttons = []} = payload || {};
     const bubbleTheme = getBubbleTheme(theme);
@@ -93,12 +103,12 @@ export default class FormButtonTemplate extends BaseView<
             payload={{
               template_type: TEMPLATE_TYPES.BUTTON,
               buttons,
-              stackedButtons: true,
+              wrapButtons: true,
               isLastMessage: payload.isLastMessage,
             }}
             buttonContainerStyle={styles.buttonItem}
             theme={theme}
-            onListItemClick={onListItemClick}
+            onListItemClick={this.onButtonClick}
           />
         ) : null}
       </View>
@@ -120,6 +130,9 @@ const styles = StyleSheet.create({
   },
   buttonItem: {
     marginBottom: 8,
+    // A label wider than the row wraps inside its button.
+    maxWidth: '100%',
+    flexShrink: 1,
   },
   toggle: {
     flexDirection: 'row',

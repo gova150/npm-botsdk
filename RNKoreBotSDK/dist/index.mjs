@@ -385,8 +385,11 @@ var init_RenderImage = __esm({
 });
 
 // bot-sdk/utils/formButtonParser.ts
+function replaceBreakLineTokens(text) {
+  return text.replace(/[ \t]*#BreakLine#[ \t]*/gi, "\n");
+}
 function normalizeLineBreaks(text) {
-  return text.replace(/(?:\\+r)?\\+n/g, "\n");
+  return replaceBreakLineTokens(text).replace(/(?:\\+r)?\\+n/g, "\n");
 }
 function hasFormButtonMarkers(text) {
   return typeof text === "string" && (text.includes(FORM_BUTTON_MARKER) || WORD_COUNT_REGEX.test(text) || PARTIAL_MARKER_REGEX.test(normalizeLineBreaks(text)));
@@ -815,7 +818,9 @@ function sanitizeHtmlToPlainText(input) {
   if (input === null || input === void 0) {
     return "";
   }
-  const raw = typeof input === "string" ? input : String(input);
+  const raw = replaceBreakLineTokens(
+    typeof input === "string" ? input : String(input)
+  );
   if (!raw) {
     return "";
   }
@@ -11696,7 +11701,7 @@ var Button2 = class extends BaseView_default {
     }
     const btheme = getButtonTheme(this.props?.theme);
     const bbtheme = getBubbleTheme(this.props?.theme);
-    if (!payload.stackedButtons && !payload.fullWidth) {
+    if (!payload.stackedButtons && !payload.fullWidth && !payload.wrapButtons) {
       return /* @__PURE__ */ React50.createElement(
         FlatList3,
         {
@@ -11720,7 +11725,7 @@ var Button2 = class extends BaseView_default {
       View38,
       {
         pointerEvents: this.isViewDisable() ? "none" : "auto",
-        style: { flexDirection: payload.stackedButtons || payload.fullWidth ? "column" : "row" }
+        style: payload.wrapButtons ? styles34.wrapped_buttons : styles34.stacked_buttons
       },
       list.map((item, index) => {
         return this.getSingleButtonsViewForFlatList({
@@ -11770,6 +11775,14 @@ var styles34 = StyleSheet32.create({
     fontFamily: TEMPLATE_STYLE_VALUES.FONT_FAMILY
   },
   bottom_btns: { flexDirection: "row", marginTop: 0 },
+  wrapped_buttons: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "flex-start"
+  },
+  stacked_buttons: {
+    flexDirection: "column"
+  },
   horizontal_button_list: {
     alignSelf: "stretch",
     flexGrow: 0
@@ -12047,6 +12060,15 @@ var FormButtonTemplate = class extends BaseView_default {
   toggleExpanded = () => {
     this.setState((prevState) => ({ isExpanded: !prevState.isExpanded }));
   };
+  // One answer per message: a tap disables every button. The flags are kept on
+  // the parsed message, so they survive the row being unmounted by the list.
+  onButtonClick = (templateType, item) => {
+    this.props.payload?.buttons?.forEach((button) => {
+      button.disabled = true;
+    });
+    this.forceUpdate();
+    this.props.onListItemClick?.(templateType, item);
+  };
   renderToggle = (fontFamily) => {
     const { isExpanded } = this.state;
     return /* @__PURE__ */ React52.createElement(
@@ -12073,7 +12095,7 @@ var FormButtonTemplate = class extends BaseView_default {
     );
   };
   render() {
-    const { payload, onListItemClick } = this.props;
+    const { payload } = this.props;
     const theme = this.props.theme || this.context;
     const { text, collapsedText, buttons = [] } = payload || {};
     const bubbleTheme = getBubbleTheme(theme);
@@ -12106,12 +12128,12 @@ var FormButtonTemplate = class extends BaseView_default {
         payload: {
           template_type: TEMPLATE_TYPES.BUTTON,
           buttons,
-          stackedButtons: true,
+          wrapButtons: true,
           isLastMessage: payload.isLastMessage
         },
         buttonContainerStyle: styles36.buttonItem,
         theme,
-        onListItemClick
+        onListItemClick: this.onButtonClick
       }
     ) : null);
   }
@@ -12129,7 +12151,10 @@ var styles36 = StyleSheet34.create({
     justifyContent: "center"
   },
   buttonItem: {
-    marginBottom: 8
+    marginBottom: 8,
+    // A label wider than the row wraps inside its button.
+    maxWidth: "100%",
+    flexShrink: 1
   },
   toggle: {
     flexDirection: "row",
@@ -19166,6 +19191,7 @@ var Time = class extends BaseView_default {
 };
 
 // bot-sdk/templates/DisplayClaimsTemplate.tsx
+init_formButtonParser();
 var formatCamelCaseToLabel = (key) => {
   if (!key || typeof key !== "string") {
     return "";
@@ -19554,7 +19580,7 @@ var DisplayClaimsTemplate = class extends BaseView_default {
             fontFamily ? { fontFamily } : null
           ]
         },
-        footerMsg.replace(/<br\s*\/?>/gi, "\n")
+        replaceBreakLineTokens(footerMsg).replace(/<br\s*\/?>/gi, "\n")
       )
     ));
   };
@@ -19739,6 +19765,7 @@ import {
   View as View74
 } from "react-native";
 import KoreBotClient2 from "rn-kore-bot-socket-lib-v79";
+init_formButtonParser();
 var ClaimMoreDetailsTemplate = class extends BaseView_default {
   getStatusBadgeStyle = (statusStr) => {
     const status = (statusStr || "").trim().toLowerCase();
@@ -19880,7 +19907,7 @@ var ClaimMoreDetailsTemplate = class extends BaseView_default {
             fontFamily ? { fontFamily } : null
           ]
         },
-        footerMsg.replace(/<br\s*\/?>/gi, "\n")
+        replaceBreakLineTokens(footerMsg).replace(/<br\s*\/?>/gi, "\n")
       )
     ));
   };

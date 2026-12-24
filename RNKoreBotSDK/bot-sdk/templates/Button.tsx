@@ -167,7 +167,7 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
     const btheme = getButtonTheme(this.props?.theme);
     const bbtheme = getBubbleTheme(this.props?.theme);
 
-    if (!payload.stackedButtons && !payload.fullWidth) {
+    if (!payload.stackedButtons && !payload.fullWidth && !payload.wrapButtons) {
       return (
         <FlatList
           pointerEvents={this.isViewDisable() ? 'none' : 'auto'}
@@ -190,7 +190,7 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
     return (
       <View
         pointerEvents={this.isViewDisable() ? 'none' : 'auto'}
-        style={{flexDirection: payload.stackedButtons || payload.fullWidth ? 'column' : 'row'}}>
+        style={payload.wrapButtons ? styles.wrapped_buttons : styles.stacked_buttons}>
         {list.map((item: any, index: any) => {
           return this.getSingleButtonsViewForFlatList({
             item,
@@ -255,6 +255,14 @@ const styles = StyleSheet.create({
   },
 
   bottom_btns: {flexDirection: 'row', marginTop: 0},
+  wrapped_buttons: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+  },
+  stacked_buttons: {
+    flexDirection: 'column',
+  },
   horizontal_button_list: {
     alignSelf: 'stretch',
     flexGrow: 0,

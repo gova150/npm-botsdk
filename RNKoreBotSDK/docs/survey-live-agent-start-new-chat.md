@@ -16,7 +16,8 @@ This page describes each feature as a requirement. Every feature follows the sam
 5. [PDF Transcript Download (`pdf_download` + `pdf_dataResponse`)](#5-pdf-transcript-download)
 6. [Button Template](#6-button-template)
 7. [Message Scrolling and Scroll-Down Button](#7-message-scrolling-and-scroll-down-button)
-8. [Common Rules (apply to all templates)](#8-common-rules)
+8. [Read More and Form Buttons](#8-read-more-and-form-buttons)
+9. [Common Rules (apply to all templates)](#9-common-rules)
 
 ---
 
@@ -866,7 +867,150 @@ The button is now **shown by default**. Previously it never appeared with the de
 
 ---
 
-## 8. Common Rules
+## 8. Read More and Form Buttons
+
+### Story
+
+> As a **customer**, when the bot sends a long answer, I want to see a short version first and open the rest with **"Read more"**. When the bot asks me to pick from a list, I want to **tap a button** instead of typing my choice.
+
+### 8.1 When it happens
+
+The bot sends a normal text message that contains one or more **keywords**. The SDK removes the keywords and changes how the message is shown.
+
+| Keyword | What it does |
+| ------- | ------------ |
+| `wordCountNN` | Collapses the bubble to its first **NN characters** and adds "Read more". Despite the name, it counts characters, not words |
+| `template_type_formButton` | Turns the **numbered lines right after it** into buttons. If no numbered lines follow, it is only removed |
+| `@@QQ-BubbleBreak-@@QQ` | Splits the message into separate bubbles. Empty parts are skipped |
+
+- Works for live, streamed and history messages.
+- A numbered list **without** `template_type_formButton` stays normal text.
+- Messages that already have a `template_type` in the payload keep their own template.
+
+### 8.2 What the user sees
+
+```
+Collapsed                                Expanded
+┌────────────────────────────────────┐   ┌────────────────────────────────────┐
+│ I can help you find your tax       │   │ I can help you find your tax       │
+│ forms....                          │   │ forms. They provide proof of ...   │
+│ ⌄ Read more                        │   │ ⌃ Collapse                         │
+└────────────────────────────────────┘   └────────────────────────────────────┘
+
+┌────────────────────────────────────┐
+│ Which tax form can I help you with?│
+└────────────────────────────────────┘
+( 1. 1099-HC )  ( 2. 1095-B )
+( 3. Additional tax forms )
+```
+
+**Read more / Collapse**
+
+| Element | Specification |
+| ------- | ------------- |
+| Message text | Default text formatter, same as normal bot messages (font, links, bold) |
+| Collapsed text | First NN characters, followed by `...` |
+| Label | "Read more" when collapsed, "Collapse" when expanded. 12px, weight 400, normal line height, `#2574BB` |
+| Arrow | Down when collapsed, up when expanded. 12px SVG, `#333333` |
+| Position | Inside the bubble, 8px below the text |
+
+**Buttons**
+
+| Element | Specification |
+| ------- | ------------- |
+| Style | Same outlined pill as the [Button Template](#6-button-template) |
+| Layout | Buttons fill each row from the left, in order. One that does not fit moves to the next row. Each is as wide as its text; a label wider than the row wraps inside its button |
+| Spacing | 10px between buttons, 8px below each row (the normal Button template keeps 5px below) |
+| Label | Includes the number, e.g. `3. Additional tax forms` |
+
+### 8.3 What the app does when a button is tapped
+
+1. **All** buttons in that message turn grey and can no longer be tapped.
+2. The option **without its number** is shown as the user's message and sent to the bot. Tapping `1. 1099-HC` sends `1099-HC`.
+
+### 8.4 Payload examples
+
+**Read more and buttons in one message** (shown as two bubbles)
+
+```json
+{
+  "type": "text",
+  "payload": {
+    "text": "template_type_formButtonI can help you find your tax forms. They provide proof of health insurance coverage and are sent to members who qualify.\n\nwordCount35\n@@QQ-BubbleBreak-@@QQ\nWhich tax form can I help you with?template_type_formButton\n1. 1099-HC\n2. 1095-B\n3. Additional tax forms"
+  }
+}
+```
+
+**Buttons only**
+
+```json
+{
+  "text": "Which type of form or document are you looking for? template_type_formButton\n1. Plan documents\n2. Summary of Health Plan Payments (SHPP/EOB)\n3. Tax forms\n4. Recently submitted digital forms\n5. Other forms"
+}
+```
+
+### 8.5 Rules
+
+**Read more**
+
+- "Read more" is shown only when the text is longer than NN characters.
+- A link or bold text is never cut in half. If the limit falls inside one, the collapsed text ends after it.
+- "Read more", "Collapse" and links keep working in older messages.
+
+**Buttons**
+
+- Options must be numbered lines such as `1. Text` or `1) Text`, directly after the keyword. The first line that is not numbered ends the list.
+- If the keyword appears more than once in a bubble, the last one is used.
+- After a tap, all buttons stay disabled when the user scrolls away and back.
+- If a newer message arrives before the user taps, the buttons lock but keep their normal colour.
+- History loaded from the server does not remember a tap, so those buttons show in their normal colour. They are still locked if there is a newer message below.
+
+**Text**
+
+- Line breaks work both as real line breaks and as the typed characters `\n`. This applies only to messages that contain these keywords or `$navigationStart$…$navigationEnd$`.
+- `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#91-line-breaks-with-breakline).
+- Spaces at the start of a line are removed, so bullets line up with the left edge.
+- Text-to-speech does not read the keywords or `\n` aloud.
+- In a navigation message (`$navigationStart$…$navigationEnd$`), these keywords are only removed. "Read more" and form buttons are not added.
+
+### 8.6 Acceptance criteria
+
+- [ ] No keyword and no typed `\n` is visible in any bubble.
+- [ ] A message with `wordCount35` shows its first 35 characters, `...` and "Read more" with a down arrow.
+- [ ] Tapping "Read more" shows the full text and "Collapse" with an up arrow. Tapping "Collapse" shortens it again.
+- [ ] A message shorter than its `wordCount` value has no "Read more".
+- [ ] Links in the expanded text open, also in older messages.
+- [ ] Two bubble breaks with nothing between them do not create an empty bubble.
+- [ ] Numbered options show as outlined pill buttons. Short ones share a row when they fit; otherwise the next button starts a new row.
+- [ ] A very long label wraps inside its button and is not cut off at the screen edge.
+- [ ] Tapping a button shows and sends the option without its number, once.
+- [ ] After a tap, all buttons in that message are grey and cannot be tapped, also after scrolling away and back.
+- [ ] When a newer message arrives, the buttons can no longer be tapped.
+- [ ] A numbered list without the keyword is shown as normal text.
+- [ ] When several replies arrive at almost the same time, all of them are shown.
+
+### 8.7 Developer notes
+
+| File | Responsibility |
+| ---- | -------------- |
+| `utils/formButtonParser.ts` | Finds and removes the keywords. Returns `text`, `collapsedText` and `buttons`. Converts typed `\n` and `#BreakLine#` to real line breaks |
+| `templates/FormButtonTemplate.tsx` | Bubble, "Read more" toggle and buttons. Disables all buttons on tap |
+| `templates/Button.tsx` | Draws the buttons. `wrapButtons` (set by `FormButtonTemplate`) turns on the wrapping rows. `buttonContainerStyle` sets the 8px margin and maximum width for form buttons only |
+| `utils/helpers.tsx` | `getTemplateType` returns the new type. `getFormButtonMessage` parses each message once and keeps the disabled state. `splitBotResponseOnBubbleBreak` splits the bubbles |
+| `chat/components/Bubble.tsx`, `templates/BotTemplate.tsx` | Pass the parsed message to the template |
+| `constants/Constant.tsx` | `TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE` (`'formButton'`) |
+| `chat/KoreChat.tsx` | Removes the keywords for text-to-speech. New messages are added to the latest list, so replies that arrive together do not overwrite each other |
+
+**Host app integration**
+
+- Button taps reach `onListItemClick` with the type `button`, the same as the Button template.
+- `item.title` is the label with the number. `item.payload` is the value without it.
+- If the host app passes `onListItemClick`, it must return `KORA_ITEM_CLICK` for the SDK to send the message.
+- To replace the UI, register a custom template for `TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE` in `templateInjection`.
+
+---
+
+## 9. Common Rules
 
 These rules apply to every template above.
 
@@ -879,3 +1023,53 @@ These rules apply to every template above.
 | **Disabled colours** | Background `#DDDDDD`, text `#7D7D7D` |
 | **Theme button colour** | `theme.v3.body.buttons.bg_color` |
 | **History safety** | History messages never trigger live-only actions: the Start a new chat footer, PDF downloads, and hidden live agent messages |
+
+### 9.1 Line breaks with `#BreakLine#`
+
+The bot can send `#BreakLine#` inside a text to start a new line. The SDK treats it as `\n`, so the user never sees the token.
+
+```json
+{
+  "text": "Your claim is approved.#BreakLine#Payment takes 5 days.#BreakLine##BreakLine#Need more help?"
+}
+```
+
+```
+┌────────────────────────────────────┐
+│ Your claim is approved.            │
+│ Payment takes 5 days.              │
+│                                    │
+│ Need more help?                    │
+└────────────────────────────────────┘
+```
+
+**Where it works**
+
+- Text bubbles, including live, streamed and history messages
+- Live agent messages
+- Read more and form button messages. Numbered options can be separated by `#BreakLine#`
+- Navigation message titles
+- Footer text of the claims templates (`footer_msg`)
+- Text-to-speech, which does not read the token aloud
+
+**Rules**
+
+- Upper and lower case do not matter: `#breakline#` works too.
+- Spaces directly before and after the token are removed.
+- Two tokens in a row give one blank line.
+- Text that a template draws directly, such as button labels and claim field values, is not converted.
+- While a message is streaming, a half-received token such as `#Break` can show briefly until the rest arrives.
+
+**Acceptance criteria**
+
+- [ ] `Hello #BreakLine# World` shows as two lines, with no spaces at the start of the second line.
+- [ ] No complete `#BreakLine#` is visible in the places listed above.
+- [ ] Options separated by `#BreakLine#` after `template_type_formButton` show as buttons.
+
+**Developer notes**
+
+| File | Responsibility |
+| ---- | -------------- |
+| `utils/formButtonParser.ts` | `replaceBreakLineTokens` converts the token. `normalizeLineBreaks` calls it |
+| `utils/helpers.tsx` | `sanitizeHtmlToPlainText` calls it for all text that goes through the shared sanitizer |
+| `templates/ClaimMoreDetailsTemplate.tsx`, `templates/DisplayClaimsTemplate.tsx` | Call it for the footer text |

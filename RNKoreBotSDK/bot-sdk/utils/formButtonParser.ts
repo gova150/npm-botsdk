@@ -31,9 +31,14 @@ const OPTION_REGEX = /^\d+[.)]\s+(\S.*)$/;
 const UNBREAKABLE_REGEX =
   /\[[^\]]+\]\([^)]+\)|https?:\/\/\S+|\$boldLetterStart\$[\s\S]*?\$boldLetterEnd\$/gi;
 
+/** Bots can send `#BreakLine#` (any letter case) in place of a line break. */
+export function replaceBreakLineTokens(text: string): string {
+  return text.replace(/[ \t]*#BreakLine#[ \t]*/gi, '\n');
+}
+
 /** Some bots send line breaks as the literal characters `\\n`; make them real ones. */
 export function normalizeLineBreaks(text: string): string {
-  return text.replace(/(?:\\+r)?\\+n/g, '\n');
+  return replaceBreakLineTokens(text).replace(/(?:\\+r)?\\+n/g, '\n');
 }
 
 export function hasFormButtonMarkers(text: any): boolean {

@@ -14,6 +14,7 @@ import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getWindowWidth} from '../charts';
 import KoreBotClient from 'rn-kore-bot-socket-lib-v79';
 import Time from '../chat/components/Time';
+import {replaceBreakLineTokens} from '../utils/formButtonParser';
 
 export interface DisplayClaimsItem {
   claimNumber?: string;
@@ -581,7 +582,7 @@ export default class DisplayClaimsTemplate extends BaseView<
               {color: textColor},
               fontFamily ? {fontFamily} : null,
             ]}>
-            {footerMsg.replace(/<br\s*\/?>/gi, '\n')}
+            {replaceBreakLineTokens(footerMsg).replace(/<br\s*\/?>/gi, '\n')}
           </Text>
         </View>
       </View>

@@ -14,6 +14,7 @@ import KoreBotClient from 'rn-kore-bot-socket-lib-v79';
 import Time from '../chat/components/Time';
 import {getBrandingButtonColor} from './DisplayClaimsTemplate';
 import {handleExternalLinkPress} from '../utils/ExternalLinkHelper';
+import {replaceBreakLineTokens} from '../utils/formButtonParser';
 
 export interface ClaimHeaderItem {
   title?: string;
@@ -236,7 +237,7 @@ export default class ClaimMoreDetailsTemplate extends BaseView<
               {color: textColor},
               fontFamily ? {fontFamily} : null,
             ]}>
-            {footerMsg.replace(/<br\s*\/?>/gi, '\n')}
+            {replaceBreakLineTokens(footerMsg).replace(/<br\s*\/?>/gi, '\n')}
           </Text>
         </View>
       </View>
