@@ -44,6 +44,7 @@ import PdfDataResponseTemplate from './PdfDataResponseTemplate';
 import InternalAppNavigationTemplate from './InternalAppNavigationTemplate';
 import DisplayClaimsTemplate from './DisplayClaimsTemplate';
 import ClaimMoreDetailsTemplate from './ClaimMoreDetailsTemplate';
+import DisplayReferralsTemplate from './DisplayReferralsTemplate';
 import LiveAgentTemplate from './LiveAgentTemplate';
 import {
   extractLiveAgentInfo,
@@ -293,6 +294,16 @@ export default class BotTemplate extends React.Component<
       case TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE:
           return (
             <ClaimMoreDetailsTemplate
+              payload={payload}
+              theme={theme}
+              currentMessage={this.props.currentMessage}
+              onListItemClick={this.props.onListItemClick}
+            />
+          );
+      case TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_REFERRALS:
+      case TEMPLATE_TYPES.CUSTOM_TEMPLATE_DISPLAY_AUTHORIZATIONS:
+          return (
+            <DisplayReferralsTemplate
               payload={payload}
               theme={theme}
               currentMessage={this.props.currentMessage}

@@ -148,6 +148,8 @@ export const TEMPLATE_TYPES = {
   FORM_BUTTON_TEMPLATE: 'formButton',
   CUSTOM_TEMPLATE_DISPLAY_CLAIMS: 'customTemplate_displayClaims',
   CLAIM_MORE_DETAILS_TEMPLATE: 'claimMoreDetails_template',
+  CUSTOM_TEMPLATE_DISPLAY_REFERRALS: 'customTemplate_displayReferrals',
+  CUSTOM_TEMPLATE_DISPLAY_AUTHORIZATIONS: 'customTemplate_displayAuthorizations',
   AGENT_START_TYPING: 'agent_start_typing',
   AGENT_STOP_TYPING: 'agent_stop_typing',
 };

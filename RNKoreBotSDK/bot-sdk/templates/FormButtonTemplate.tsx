@@ -73,6 +73,10 @@ export default class FormButtonTemplate extends BaseView<
     const {text, collapsedText, buttons = []} = payload || {};
     const bubbleTheme = getBubbleTheme(theme);
     const fontFamily = theme?.v3?.body?.font?.family || 'Inter';
+    // A newer message below expires the options: show them as disabled too.
+    const visibleButtons = this.isViewDisable()
+      ? buttons.map((button: any) => ({...button, disabled: true}))
+      : buttons;
 
     return (
       <View>
@@ -102,7 +106,7 @@ export default class FormButtonTemplate extends BaseView<
           <Button
             payload={{
               template_type: TEMPLATE_TYPES.BUTTON,
-              buttons,
+              buttons: visibleButtons,
               wrapButtons: true,
               isLastMessage: payload.isLastMessage,
             }}

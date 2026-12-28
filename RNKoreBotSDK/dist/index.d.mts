@@ -96,6 +96,8 @@ declare const TEMPLATE_TYPES: {
     FORM_BUTTON_TEMPLATE: string;
     CUSTOM_TEMPLATE_DISPLAY_CLAIMS: string;
     CLAIM_MORE_DETAILS_TEMPLATE: string;
+    CUSTOM_TEMPLATE_DISPLAY_REFERRALS: string;
+    CUSTOM_TEMPLATE_DISPLAY_AUTHORIZATIONS: string;
     AGENT_START_TYPING: string;
     AGENT_STOP_TYPING: string;
 };
@@ -1606,6 +1608,52 @@ declare class ClaimMoreDetailsTemplate extends BaseView<ClaimMoreDetailsTemplate
     render(): React.JSX.Element;
 }
 
+interface DisplayReferralsItem {
+    /** Card title, e.g. "Botox 200 UNIT" or "Referral Details". */
+    headerType?: string;
+    status?: string;
+    detailsStatusLabel?: string;
+    detailsStatus?: string;
+    /** Link added to the end of the detailsStatus text; ignored without LinkUrl. */
+    Linktitle?: string;
+    LinkUrl?: string;
+    approvedFrom?: string;
+    approvedTo?: string;
+    /** Letter name -> URL, e.g. {"APPROVAL LETTER": "https://..."}. */
+    decisionLetterLinks?: Record<string, string>;
+    /** Every other key is a label/value row, shown in payload order. */
+    [key: string]: any;
+}
+interface DisplayReferralsPayloadData {
+    template_type?: string;
+    header_msg?: string;
+    footer_msg?: string;
+    buttons?: DisplayReferralsItem[];
+    /** Link line below the cards: "<prefix> <label>". */
+    viewDetailPrefixText?: string;
+    viewDetailLinkLabel?: string;
+    viewDetailLink?: string;
+    payload?: any;
+    [key: string]: any;
+}
+interface DisplayReferralsTemplateProps extends BaseViewProps {
+    payload?: DisplayReferralsPayloadData;
+    theme?: IThemeType;
+    currentMessage?: any;
+    onListItemClick?: (type: string, item: any) => void;
+    onBottomSheetClose?: any;
+}
+interface DisplayReferralsTemplateState extends BaseViewState {
+}
+declare class DisplayReferralsTemplate extends BaseView<DisplayReferralsTemplateProps, DisplayReferralsTemplateState> {
+    private getBadgeColors;
+    /** Full URL -> external link. Page name (e.g. "id-cards") -> in-app navigation. */
+    private handleLinkPress;
+    private renderCard;
+    private renderInlineLink;
+    render(): React.JSX.Element;
+}
+
 interface PdfCardItem {
     PDFData: string;
     fileName: string;
@@ -1987,4 +2035,4 @@ declare class CustomVoiceRecognition {
 }
 declare const customVoiceRecognition: CustomVoiceRecognition;
 
-export { BOT_ICON_URL, BRANDING_RESPONSE_FILE, BotConfigModel, BotTemplate, BotTemplateProps, BotTemplateState, BubbleTheme, ButtonTheme, CONNECTION_STATE, ChatHeaderType, ClaimMoreDetailsTemplate, _default as Color, CustomTemplate, CustomViewProps, CustomViewState, customVoiceRecognition as CustomVoiceRecognition, DATE_FORMAT, DEFAULT_PLACEHOLDER, DisplayClaimsTemplate, ExternalLinkClickHandler, FILE_CONTEXT, FallbackCommunications, FallbackCommunicationsAPI, FallbackSound, FallbackSoundAPI, HEADER_ICON, HeaderIconsId, IThemeType, InputToolbar, InternalAppNavigationTemplate, KORA_ITEM_CLICK, LIMIT_MESSAGE, LazyCommunications, LazySound, LiveAgentDisplayMessage, LiveAgentMessageInfo, LiveAgentSender, LiveAgentSenderUser, LiveAgentTemplate, MAX_COMPOSER_HEIGHT, MAX_FILE_NAME_LENGTH, MAX_INPUT_TEXT_LENGTH, MAX_SOURCE_LIMIT, MAX_TOOL_BAR_HEIGHT, MIN_COMPOSER_HEIGHT, MIN_HEADER_HEIGHT, MIN_TOOL_BAR_HEIGHT, ParsedInternalAppNavigation, PdfDataResponseTemplate, PdfDownloadTemplate, QuickReplies, RENDER_KORA_BUBBLE, SHOW_BUTTONS_LIMIT, TEMPLATE_TYPES, TIME_FORMAT, URL_VERSION, UUID, WelcomeHeaderConstants, applyKoreBotClientPatches, attach_menu_buttons, KoreChat as default, downloadPdfDataResponse, extractLiveAgentInfo, extractPdfCards, formatCamelCaseToLabel, getBrandingButtonColor, hidePdfDownloadLoader, onListItemClickProps, parseInternalAppNavigationText, resetSession, sanitizeHtmlToPlainText, showPdfDownloadLoader, useLazyCommunications, useLazySound };
+export { BOT_ICON_URL, BRANDING_RESPONSE_FILE, BotConfigModel, BotTemplate, BotTemplateProps, BotTemplateState, BubbleTheme, ButtonTheme, CONNECTION_STATE, ChatHeaderType, ClaimMoreDetailsTemplate, _default as Color, CustomTemplate, CustomViewProps, CustomViewState, customVoiceRecognition as CustomVoiceRecognition, DATE_FORMAT, DEFAULT_PLACEHOLDER, DisplayClaimsTemplate, DisplayReferralsTemplate, ExternalLinkClickHandler, FILE_CONTEXT, FallbackCommunications, FallbackCommunicationsAPI, FallbackSound, FallbackSoundAPI, HEADER_ICON, HeaderIconsId, IThemeType, InputToolbar, InternalAppNavigationTemplate, KORA_ITEM_CLICK, LIMIT_MESSAGE, LazyCommunications, LazySound, LiveAgentDisplayMessage, LiveAgentMessageInfo, LiveAgentSender, LiveAgentSenderUser, LiveAgentTemplate, MAX_COMPOSER_HEIGHT, MAX_FILE_NAME_LENGTH, MAX_INPUT_TEXT_LENGTH, MAX_SOURCE_LIMIT, MAX_TOOL_BAR_HEIGHT, MIN_COMPOSER_HEIGHT, MIN_HEADER_HEIGHT, MIN_TOOL_BAR_HEIGHT, ParsedInternalAppNavigation, PdfDataResponseTemplate, PdfDownloadTemplate, QuickReplies, RENDER_KORA_BUBBLE, SHOW_BUTTONS_LIMIT, TEMPLATE_TYPES, TIME_FORMAT, URL_VERSION, UUID, WelcomeHeaderConstants, applyKoreBotClientPatches, attach_menu_buttons, KoreChat as default, downloadPdfDataResponse, extractLiveAgentInfo, extractPdfCards, formatCamelCaseToLabel, getBrandingButtonColor, hidePdfDownloadLoader, onListItemClickProps, parseInternalAppNavigationText, resetSession, sanitizeHtmlToPlainText, showPdfDownloadLoader, useLazyCommunications, useLazySound };

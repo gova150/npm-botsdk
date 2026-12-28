@@ -17,7 +17,8 @@ This page describes each feature as a requirement. Every feature follows the sam
 6. [Button Template](#6-button-template)
 7. [Message Scrolling and Scroll-Down Button](#7-message-scrolling-and-scroll-down-button)
 8. [Read More and Form Buttons](#8-read-more-and-form-buttons)
-9. [Common Rules (apply to all templates)](#9-common-rules)
+9. [Referrals and Authorizations Template](#9-referrals-and-authorizations-template)
+10. [Common Rules (apply to all templates)](#10-common-rules)
 
 ---
 
@@ -962,13 +963,13 @@ Collapsed                                Expanded
 - Options must be numbered lines such as `1. Text` or `1) Text`, directly after the keyword. The first line that is not numbered ends the list.
 - If the keyword appears more than once in a bubble, the last one is used.
 - After a tap, all buttons stay disabled when the user scrolls away and back.
-- If a newer message arrives before the user taps, the buttons lock but keep their normal colour.
-- History loaded from the server does not remember a tap, so those buttons show in their normal colour. They are still locked if there is a newer message below.
+- If a newer message (bot or user) appears before the user taps, for example when the user types a reply instead, all buttons turn grey and can no longer be tapped.
+- History loaded from the server does not remember a tap. Those buttons are grey and locked if there is a newer message below; otherwise they stay active.
 
 **Text**
 
 - Line breaks work both as real line breaks and as the typed characters `\n`. This applies only to messages that contain these keywords or `$navigationStart$…$navigationEnd$`.
-- `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#91-line-breaks-with-breakline).
+- `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#101-line-breaks-with-breakline).
 - Spaces at the start of a line are removed, so bullets line up with the left edge.
 - Text-to-speech does not read the keywords or `\n` aloud.
 - In a navigation message (`$navigationStart$…$navigationEnd$`), these keywords are only removed. "Read more" and form buttons are not added.
@@ -1010,7 +1011,149 @@ Collapsed                                Expanded
 
 ---
 
-## 9. Common Rules
+## 9. Referrals and Authorizations Template
+
+### Story
+
+> As a **member**, when I ask about my referrals or authorizations, I want to see each one as a card with its status and details. I also want to open my decision letters or the matching app page with one tap.
+
+### 9.1 When it happens
+
+The bot sends one of these `template_type` values. Both use the same template.
+
+| `template_type` | Used for |
+| --------------- | -------- |
+| `customTemplate_displayReferrals` | Referrals and Rx prior authorizations |
+| `customTemplate_displayAuthorizations` | Medical authorizations |
+
+### 9.2 What the user sees
+
+```
+┌──────────────────────────────────────────┐
+│ Here are the first three authorizations: │  ← header_msg
+│ ┌──────────────────────────────────────┐ │
+│ │ Authorization Details                │ │  ← headerType
+│ │ (Partially Approved)    #61205JAUA02 │ │  ← status, authorizationNumber
+│ │ ──────────────────────────────────── │ │
+│ │ Service Type:              Inpatient │ │
+│ │ Approved From/To:  10/13/25–10/21/25 │ │
+│ │ ──────────────────────────────────── │ │
+│ │ Detailed Status                      │ │  ← detailsStatusLabel
+│ │ Only part of your request was        │ │  ← detailsStatus
+│ │ approved. Go to My Plans             │ │  ← Linktitle (link)
+│ │ ↓ Approval letter                    │ │  ← decisionLetterLinks
+│ └──────────────────────────────────────┘ │
+│ You can also view your authorizations    │  ← viewDetail… keys
+│ Would you like to see more?              │  ← footer_msg
+└──────────────────────────────────────────┘
+```
+
+| Status | Badge |
+| ------ | ----- |
+| Approved, Partially Approved, Completed | `#0D4877`, white text |
+| Denied | `#FFECEC`, text `#AD2929` |
+| Pending, In Progress, anything else | `#F4F2F0`, border `#DDD`, text `#282828` |
+
+The number is beside the badge when `headerType` ends in "Details". Otherwise, as on Rx cards, it is beside the title.
+
+### 9.3 Payload
+
+**Message level**
+
+| Key | Use |
+| --- | --- |
+| `header_msg`, `footer_msg` | Text above and below the cards |
+| `buttons` | List of cards |
+| `viewDetailPrefixText` | Plain text before the link below the cards |
+| `viewDetailLinkLabel`, `viewDetailLink` | Link text and target. The line is hidden if either is empty |
+
+**Card level** (each item in `buttons`)
+
+| Key | Use |
+| --- | --- |
+| `headerType`, `status` | Card title and badge |
+| `authorizationNumber` | Shown with `#` in the card header, and as a row |
+| `Authorization Number` | Shown with `#` in the card header only |
+| `approvedFrom`, `approvedTo` | Combined into one "Approved From/To:" row |
+| `detailsStatusLabel`, `detailsStatus` | Detailed Status section |
+| `Linktitle`, `LinkUrl` | Link added to the end of `detailsStatus`. Ignored if either is empty |
+| `decisionLetterLinks` | One link per letter. `APPROVAL LETTER` is shown as "Approval letter" |
+| Any other key | A label and value row, in payload order |
+
+```json
+{
+  "template_type": "customTemplate_displayAuthorizations",
+  "header_msg": "Here are the first three authorizations:",
+  "footer_msg": "Would you like to see more authorizations?",
+  "viewDetailPrefixText": "You can also ",
+  "viewDetailLinkLabel": "view your authorizations & referrals in myApp.",
+  "viewDetailLink": "/my-authorizations-and-referrals?tab=medications",
+  "buttons": [
+    {
+      "headerType": "Authorization Details",
+      "status": "Partially Approved",
+      "authorizationNumber": "61205JAUA02",
+      "serviceType": "Inpatient",
+      "memberName": "Member Name\n(Subscriber)",
+      "approvedFrom": "10/13/25",
+      "approvedTo": "10/21/25",
+      "requestingProvider": "Provider Name",
+      "detailsStatusLabel": "Detailed Status",
+      "detailsStatus": "Only part of your request was approved.",
+      "Linktitle": "Go to My Plans to review your benefits",
+      "LinkUrl": "/myplans",
+      "decisionLetterLinks": { "APPROVAL LETTER": "https://example.com/letter.pdf" }
+    }
+  ]
+}
+```
+
+### 9.4 What the app does when a link is tapped
+
+| Link value | Type | Result |
+| ---------- | ---- | ------ |
+| Starts with `http://`, `https://`, `www.`, `mailto:` or `tel:` | External | Calls `onExternalLinkClick`. Without that callback, the device opens it |
+| Anything else, e.g. `/myplans` | Internal | Minimizes the chat and calls `onAppNavigation` with the full value. Without that callback, the SDK navigates to the screen name, without the leading `/` and the query |
+
+### 9.5 Rules
+
+- Rows with an empty value are hidden.
+- Keys such as `serviceType` are shown as "Service Type:". Keys such as `Member Name:` are shown as sent.
+- A new key inside a card appears as a row automatically, so the bot must not send internal values there.
+- `moreDetailBtnName` and `numberOfReferrals` are not shown.
+- All links turn grey (`#7D7D7D`) and stop working when a newer bot or user message appears below.
+- If the very next message is hidden, such as a PDF data response, the links stay active.
+- `#BreakLine#` works in all texts and values of this template.
+
+### 9.6 Acceptance criteria
+
+- [ ] Both `template_type` values show the same card layout.
+- [ ] "Partially Approved" has the same badge colour as "Approved".
+- [ ] `approvedFrom` and `approvedTo` show as one row.
+- [ ] An empty `totalApproved` or `admissionDate` has no row.
+- [ ] With an empty `LinkUrl`, no link is added to Detailed Status.
+- [ ] A letter link opens the letter.
+- [ ] `/myplans` minimizes the chat and reaches `onAppNavigation`.
+- [ ] After a newer message, all links are grey and do nothing when tapped.
+
+### 9.7 Developer notes
+
+| File | Responsibility |
+| ---- | -------------- |
+| `templates/DisplayReferralsTemplate.tsx` | Cards, rows, badges and links. `handleLinkPress` chooses external or internal. `isViewDisable()` (from `BaseView`) locks the links |
+| `templates/BotTemplate.tsx` | Shows the template for both types |
+| `constants/Constant.tsx` | `CUSTOM_TEMPLATE_DISPLAY_REFERRALS`, `CUSTOM_TEMPLATE_DISPLAY_AUTHORIZATIONS` |
+| `utils/ExternalLinkHelper.ts` | Opens external links |
+| `chat/KoreChat.tsx` | Handles internal navigation (`handleInternalAppNavigation`) |
+| `src/index.tsx` | Exports `DisplayReferralsTemplate` |
+
+**Host app integration**
+
+- Internal links reach `onListItemClick` with the type `internal_app_navigation`. If the host app passes `onListItemClick`, it must return `KORA_ITEM_CLICK` for the SDK to navigate.
+
+---
+
+## 10. Common Rules
 
 These rules apply to every template above.
 
@@ -1024,7 +1167,7 @@ These rules apply to every template above.
 | **Theme button colour** | `theme.v3.body.buttons.bg_color` |
 | **History safety** | History messages never trigger live-only actions: the Start a new chat footer, PDF downloads, and hidden live agent messages |
 
-### 9.1 Line breaks with `#BreakLine#`
+### 10.1 Line breaks with `#BreakLine#`
 
 The bot can send `#BreakLine#` inside a text to start a new line. The SDK treats it as `\n`, so the user never sees the token.
 
@@ -1050,6 +1193,7 @@ The bot can send `#BreakLine#` inside a text to start a new line. The SDK treats
 - Read more and form button messages. Numbered options can be separated by `#BreakLine#`
 - Navigation message titles
 - Footer text of the claims templates (`footer_msg`)
+- All texts and values of the referrals and authorizations template
 - Text-to-speech, which does not read the token aloud
 
 **Rules**
@@ -1073,3 +1217,4 @@ The bot can send `#BreakLine#` inside a text to start a new line. The SDK treats
 | `utils/formButtonParser.ts` | `replaceBreakLineTokens` converts the token. `normalizeLineBreaks` calls it |
 | `utils/helpers.tsx` | `sanitizeHtmlToPlainText` calls it for all text that goes through the shared sanitizer |
 | `templates/ClaimMoreDetailsTemplate.tsx`, `templates/DisplayClaimsTemplate.tsx` | Call it for the footer text |
+| `templates/DisplayReferralsTemplate.tsx` | Calls it for every text and value |

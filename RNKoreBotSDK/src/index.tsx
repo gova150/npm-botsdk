@@ -45,6 +45,7 @@ export {
   getBrandingButtonColor,
 } from '../bot-sdk/templates/DisplayClaimsTemplate';
 export {default as ClaimMoreDetailsTemplate} from '../bot-sdk/templates/ClaimMoreDetailsTemplate';
+export {default as DisplayReferralsTemplate} from '../bot-sdk/templates/DisplayReferralsTemplate';
 export {
   default as PdfDataResponseTemplate,
   downloadPdfDataResponse,
