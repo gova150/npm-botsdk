@@ -41,6 +41,57 @@ export function normalizeLineBreaks(text: string): string {
   return replaceBreakLineTokens(text).replace(/(?:\\+r)?\\+n/g, '\n');
 }
 
+/** Keeps `&nbsp;` as a real non-breaking space, so it is not cleaned up as a plain one. */
+export function decodeNbsp(text: string): string {
+  return text.replace(/&nbsp;|&#160;|&#xa0;/gi, '\u00A0');
+}
+
+/** Drops plain-space indentation and repeated plain spaces; line breaks and nbsp stay. */
+export function collapsePlainSpaces(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ ?\n ?/g, '\n');
+}
+
+/**
+ * Turns the extra indent of nested bullets into non-breaking spaces, so it is not
+ * cleaned up with the other plain spaces. The indent is relative to the list.
+ */
+export function keepNestedBulletIndent(text: string): string {
+  return text
+    .split(/(```[\s\S]*?```)/)
+    .map((part, index) => {
+      if (index % 2) {
+        return part;
+      }
+      let base: number | undefined;
+      return part
+        .split('\n')
+        .map(line => {
+          if (!line.trim()) {
+            return line;
+          }
+          const lead = line.match(/^[ \t]*/)?.[0] ?? '';
+          const indent = lead.replace(/\t/g, '    ').length;
+          const marker = line.slice(lead.length).match(/^(?:([-*•])|\d+[.)])[ \t]/);
+          if (!marker) {
+            // Text that is not part of a list item ends the list.
+            if (base !== undefined && indent <= base) {
+              base = undefined;
+            }
+            return line;
+          }
+          base = base === undefined ? indent : Math.min(base, indent);
+          return marker[1]
+            ? '\u00A0'.repeat(indent - base) + line.slice(lead.length)
+            : line;
+        })
+        .join('\n');
+    })
+    .join('');
+}
+
 export function hasFormButtonMarkers(text: any): boolean {
   return (
     typeof text === 'string' &&
@@ -87,7 +138,7 @@ export function parseFormButtonText(input: string): ParsedFormButtonMessage {
     for (const line of lines) {
       const option = line.trim().match(OPTION_REGEX);
       if (option) {
-        const value = option[1].trim();
+        const value = option[1].replace(/\u00A0/g, ' ').trim();
         buttons.push({
           type: 'postback',
           title: line.trim(),

@@ -145,7 +145,9 @@ export function getParseList(theme?: any, customLinkColor?: string): any[] {
   //   <Text style={styles1.unorderedList}>{matches[1]}</Text>
   // );
   const renderUnorderedList = (matchingString: string, matches: string[]) => {
-    return `\n\u2022 ${matches[1]}`;
+    // Nested bullets are indented with non-breaking spaces (keepNestedBulletIndent).
+    const indent = matchingString.match(/(\u00A0*)[-*]\s/)?.[1] ?? '';
+    return `\n${indent}\u2022 ${matches[1]}`;
   };
 
   const renderCheckboxList = (matchingString: string, matches: string[]) => {

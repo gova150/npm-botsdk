@@ -567,6 +567,13 @@ By default, tapping an external link opens the destination in the device's defau
 * **When `onExternalLinkClick` is NOT provided:** The SDK uses its default behavior (`Linking.openURL`) to open the link in the browser.
 * **When `onExternalLinkClick` IS provided:** Default SDK URL opening stops completely, and your callback receives the normalized full URL and metadata so your root app decides what to do with it.
 
+### 🚪 Confirmation Drawer (`?alert=y`)
+
+Add `alert=y` (case-insensitive) to a web link's query string to show a "Leaving the app" bottom drawer before the link opens, e.g. `https://www.google.com/?alert=y`. The drawer shows the link's domain (`google.com`) in the title and the full URL (`https://www.google.com`) in the description.
+
+* **Continue in browser** closes the drawer and opens the link as described above, including `onExternalLinkClick` when provided. The `alert=y` parameter is removed from the URL first.
+* **Go back** or **X** closes the drawer without opening the link.
+
 ### 🛠️ Callback Integration Example
 
 ```tsx

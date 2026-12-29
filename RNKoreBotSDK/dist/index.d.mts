@@ -1063,6 +1063,9 @@ interface KoraChatState {
     showBackButtonDialog?: boolean;
     showTemplateBottomSheet: boolean;
     messageBottomSheet?: any;
+    showLinkDrawer?: boolean;
+    linkDrawerUrl?: string;
+    linkDrawerItem?: any;
     androidKeyboardPadding?: number;
 }
 declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
@@ -1087,6 +1090,7 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     _unsubscribeSessionReset?: () => void;
     _unsubscribeStartNewChat?: () => void;
     _restartChatTimeout?: any;
+    _linkDrawerTimeout?: any;
     backHandler: any;
     unsubscribeNavigation: any;
     allowNavigation: boolean;
@@ -1204,6 +1208,10 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private closeChatDirectly;
     private handleDialogMinimize;
     private externalLinkHandler;
+    /** Shows the "leaving the app" drawer for links flagged with `alert=y`. */
+    private showLinkDrawer;
+    private closeLinkDrawer;
+    private continueToLink;
     private syncExternalLinkHandler;
     private handleInstanceSessionReset;
     componentDidMount(): void;

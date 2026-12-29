@@ -18,7 +18,8 @@ This page describes each feature as a requirement. Every feature follows the sam
 7. [Message Scrolling and Scroll-Down Button](#7-message-scrolling-and-scroll-down-button)
 8. [Read More and Form Buttons](#8-read-more-and-form-buttons)
 9. [Referrals and Authorizations Template](#9-referrals-and-authorizations-template)
-10. [Common Rules (apply to all templates)](#10-common-rules)
+10. [Leaving the App Drawer (`alert=y`)](#10-leaving-the-app-drawer-alerty)
+11. [Common Rules (apply to all templates)](#11-common-rules)
 
 ---
 
@@ -969,8 +970,9 @@ Collapsed                                Expanded
 **Text**
 
 - Line breaks work both as real line breaks and as the typed characters `\n`. This applies only to messages that contain these keywords or `$navigationStart$…$navigationEnd$`.
-- `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#101-line-breaks-with-breakline).
-- Spaces at the start of a line are removed, so bullets line up with the left edge.
+- `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#111-line-breaks-with-breakline).
+- Plain spaces at the start or end of a line are removed, and repeated spaces become one. Only `\n` and `&nbsp;` add visible spacing. This also applies to normal bot text messages, except inside code blocks. The user's own messages keep the spacing they typed.
+- Nested bullets (`-`, `*` or `•`) keep their indent, relative to the rest of the list.
 - Text-to-speech does not read the keywords or `\n` aloud.
 - In a navigation message (`$navigationStart$…$navigationEnd$`), these keywords are only removed. "Read more" and form buttons are not added.
 
@@ -1153,7 +1155,100 @@ The number is beside the badge when `headerType` ends in "Details". Otherwise, a
 
 ---
 
-## 10. Common Rules
+## 10. Leaving the App Drawer (`alert=y`)
+
+### Story
+
+> As a **customer**, when I tap a link that takes me out of the app, I want to see where I am going and confirm it first, so that I don't leave by accident.
+
+### 10.1 When it happens
+
+The user taps a web link that has `alert=y` in its query string.
+
+| Link | Drawer shown? |
+| ---- | ------------- |
+| `https://www.google.com/?alert=y` | Yes |
+| `https://example.com/page?id=5&ALERT=Y` | Yes. Case is ignored |
+| `www.google.com/?alert=y` | Yes. `https://` is added first |
+| `https://www.google.com/` | No. Opens right away |
+| `https://example.com/?alert=yes` or `?alert=n` | No. The value must be exactly `y` |
+| `mailto:` and `tel:` links | No |
+
+### 10.2 What the user sees
+
+```
+┌──────────────────────────────────────────┐
+│                                        X │
+│ Leaving the app to go to google.com      │  ← domain
+│                                          │
+│ By selecting “Continue”, you acknowledge │
+│ … visit the https://www.google.com       │  ← full URL
+│ website.                                 │
+│                                          │
+│ Your use of the selected site is …       │  ← disclaimer
+│                                          │
+│ [        Continue in browser  >        ] │
+│ [               Go back                ] │
+└──────────────────────────────────────────┘
+```
+
+| Element | Specification |
+| ------- | ------------- |
+| Drawer | White, slides up from the bottom, top corners 20px, up to 90% of the screen height. Long text scrolls |
+| Title | 24px, weight 700, `#0D4877`. Domain without `www.`, port or path |
+| Description | 14px, `#282828`. Full URL without `alert=y` or a trailing `/` |
+| Disclaimer | 12px, `#282828` |
+| Continue in browser | Background `#2574BB`, white text |
+| Go back | Border and text `#2574BB` |
+
+### 10.3 What the app does
+
+| Action | Result |
+| ------ | ------ |
+| **Continue in browser** | The drawer closes and the link opens without `alert=y`. If the host app passes `onExternalLinkClick`, that callback gets the URL instead |
+| **Go back**, **X** or the Android back button | The drawer closes. The link does not open |
+
+### 10.4 Payload example
+
+```json
+{
+  "type": "web_url",
+  "title": "Visit website",
+  "url": "https://example.com/page?id=5&alert=y"
+}
+```
+
+After **Continue in browser**, the URL is `https://example.com/page?id=5`.
+
+### 10.5 Rules
+
+- Only `alert=y` is removed. Other query parameters are kept.
+- `onExternalLinkClick` is not called until the user continues.
+- If another SDK popup is open, it closes before the drawer appears.
+- The drawer text and colours are fixed in the SDK. They do not come from the bot or the theme.
+
+### 10.6 Acceptance criteria
+
+- [ ] `https://www.google.com/?alert=y` shows the drawer with `google.com` in the title.
+- [ ] The same link without `alert=y` opens right away.
+- [ ] **Continue in browser** opens the link without `alert=y` and keeps other parameters.
+- [ ] With `onExternalLinkClick`, the callback runs only after **Continue in browser**.
+- [ ] **Go back**, **X** and the Android back button close the drawer without opening the link.
+
+### 10.7 Developer notes
+
+| File | Responsibility |
+| ---- | -------------- |
+| `utils/ExternalLinkHelper.ts` | `handleExternalLinkPress` checks the link. `isAlertLink` and `stripAlertParam` find and remove the flag. `openExternalLink` opens the URL or calls the host app |
+| `chat/components/ExternalLinkDrawer.tsx` | Drawer layout and text |
+| `chat/KoreChat.tsx` | Shows and closes the drawer (`showLinkDrawer`, `closeLinkDrawer`, `continueToLink`) |
+
+- New templates must open links with `handleExternalLinkPress`. A direct `Linking.openURL` call skips the drawer.
+- On iOS, the link opens 500ms after the drawer closes, so the host app can show its own modal.
+
+---
+
+## 11. Common Rules
 
 These rules apply to every template above.
 
@@ -1167,7 +1262,7 @@ These rules apply to every template above.
 | **Theme button colour** | `theme.v3.body.buttons.bg_color` |
 | **History safety** | History messages never trigger live-only actions: the Start a new chat footer, PDF downloads, and hidden live agent messages |
 
-### 10.1 Line breaks with `#BreakLine#`
+### 11.1 Line breaks with `#BreakLine#`
 
 The bot can send `#BreakLine#` inside a text to start a new line. The SDK treats it as `\n`, so the user never sees the token.
 

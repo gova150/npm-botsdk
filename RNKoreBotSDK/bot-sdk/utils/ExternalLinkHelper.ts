@@ -5,6 +5,52 @@ const WWW_URL_PATTERN = /^www\./i;
 export type ExternalLinkClickHandler = (url: string, item?: any) => void;
 
 let activeExternalLinkHandler: ExternalLinkClickHandler | null = null;
+let activeLinkAlertHandler: ExternalLinkClickHandler | null = null;
+
+/** Registers the KoreChat callback that shows the "leaving the app" drawer. */
+export function registerLinkAlertHandler(
+  handler: ExternalLinkClickHandler,
+): void {
+  activeLinkAlertHandler = handler;
+}
+
+/** Clears the drawer callback if it is still the registered one. */
+export function unregisterLinkAlertHandler(
+  handler: ExternalLinkClickHandler,
+): void {
+  if (activeLinkAlertHandler === handler) {
+    activeLinkAlertHandler = null;
+  }
+}
+
+/** True for web links flagged with `alert=y` (case-insensitive). */
+export function isAlertLink(url: string): boolean {
+  return /^https?:\/\//i.test(url) && /[?&]alert=y(?=&|#|$)/i.test(url);
+}
+
+/** Removes the `alert=y` flag, keeping any other query params. */
+export function stripAlertParam(url: string): string {
+  return url.replace(
+    /([?&])alert=y(&|(?=#|$))/i,
+    (_match, prefix, next) => (next ? prefix : ''),
+  );
+}
+
+/** Full URL for display, without a trailing slash. */
+export function getDisplayUrl(url: string): string {
+  return (url || '').replace(/\/$/, '');
+}
+
+/** e.g. "https://www.google.com/?alert=y" -> "google.com" */
+export function getDisplayDomain(url: string): string {
+  return (url || '')
+    .replace(/^https?:\/\//i, '')
+    .split(/[/?#\\]/)[0]
+    .replace(/^.*@/, '')
+    .replace(/:\d+$/, '')
+    .replace(/^www\./i, '')
+    .toLowerCase();
+}
 
 /**
  * Registers the active KoreChat `onExternalLinkClick` callback.
@@ -59,10 +105,8 @@ export function normalizeExternalUrl(rawUrl: string): string {
 }
 
 /**
- * Handles an external URL click inside the chatbot:
- * - If `onExternalLinkClick` is registered on `<KoreChat />`, invokes it with
- *   the full URL and stops default `Linking.openURL` handling.
- * - Otherwise, opens the URL directly via `Linking.openURL`.
+ * Handles an external URL click inside the chatbot. Links flagged with
+ * `alert=y` show the confirmation drawer first; others open right away.
  */
 export function handleExternalLinkPress(
   rawUrl: string,
@@ -73,7 +117,24 @@ export function handleExternalLinkPress(
     return false;
   }
 
+  if (activeLinkAlertHandler && isAlertLink(targetUrl)) {
+    activeLinkAlertHandler(stripAlertParam(targetUrl), item);
+    return true;
+  }
 
+  return openExternalLink(targetUrl, item);
+}
+
+/**
+ * Opens a normalized external URL:
+ * - If `onExternalLinkClick` is registered on `<KoreChat />`, invokes it with
+ *   the full URL and stops default `Linking.openURL` handling.
+ * - Otherwise, opens the URL directly via `Linking.openURL`.
+ */
+export function openExternalLink(
+  targetUrl: string,
+  item?: Record<string, any>,
+): boolean {
   if (activeExternalLinkHandler) {
     try {
       activeExternalLinkHandler(targetUrl, {

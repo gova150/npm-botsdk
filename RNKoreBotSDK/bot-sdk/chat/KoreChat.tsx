@@ -107,8 +107,11 @@ import {
 } from '../utils/formButtonParser';
 import {
   handleExternalLinkPress,
+  openExternalLink,
   registerExternalLinkHandler,
+  registerLinkAlertHandler,
   unregisterExternalLinkHandler,
+  unregisterLinkAlertHandler,
 } from '../utils/ExternalLinkHelper';
 import QuickReplies from '../templates/QuickReplies';
 import Color from '../theme/Color';
@@ -137,6 +140,7 @@ import CustomTemplate, {
 import Welcome from '../components/WelcomeScreen';
 import CustomAlertComponent from '../components/CustomAlertComponent';
 import TemplateBottomSheet from './components/TemplateBottomSheet';
+import ExternalLinkDrawer from './components/ExternalLinkDrawer';
 import ArticleTemplate from '../templates/ArticleTemplate';
 import { LazyLoader } from '../utils/LazyLoader';
 import { hidePdfDownloadLoader } from '../utils/PdfDownloadLoader';
@@ -296,6 +300,9 @@ interface KoraChatState {
   showBackButtonDialog?: boolean;
   showTemplateBottomSheet: boolean;
   messageBottomSheet?: any;
+  showLinkDrawer?: boolean;
+  linkDrawerUrl?: string;
+  linkDrawerItem?: any;
   androidKeyboardPadding?: number;
 }
 
@@ -330,6 +337,7 @@ export default class KoreChat extends React.Component<
   _unsubscribeSessionReset?: () => void;
   _unsubscribeStartNewChat?: () => void;
   _restartChatTimeout?: any;
+  _linkDrawerTimeout?: any;
   backHandler: any;
   unsubscribeNavigation: any;
   allowNavigation: boolean = false;
@@ -463,6 +471,9 @@ export default class KoreChat extends React.Component<
       showBackButtonDialog: false,
       showTemplateBottomSheet: false,
       messageBottomSheet: null,
+      showLinkDrawer: false,
+      linkDrawerUrl: '',
+      linkDrawerItem: undefined,
       isTTSenable: false,
       androidKeyboardPadding: 0,
     };
@@ -901,6 +912,59 @@ export default class KoreChat extends React.Component<
     }
   };
 
+  /** Shows the "leaving the app" drawer for links flagged with `alert=y`. */
+  private showLinkDrawer = (url: string, item?: any) => {
+    const {
+      modalVisible,
+      showSeeMoreModal,
+      showTemplateBottomSheet,
+      wlcomeModalVisible,
+    } = this.state;
+    const open = () =>
+      this.setState({
+        showLinkDrawer: true,
+        linkDrawerUrl: url,
+        linkDrawerItem: item,
+      });
+
+    clearTimeout(this._linkDrawerTimeout);
+    if (
+      modalVisible ||
+      showSeeMoreModal ||
+      showTemplateBottomSheet ||
+      wlcomeModalVisible
+    ) {
+      // iOS cannot present a modal while another one is open or closing.
+      this.setState({
+        modalVisible: false,
+        showSeeMoreModal: false,
+        showTemplateBottomSheet: false,
+        wlcomeModalVisible: false,
+      });
+      this._linkDrawerTimeout = setTimeout(open, 500);
+    } else {
+      open();
+    }
+  };
+
+  private closeLinkDrawer = () => {
+    this.setState({showLinkDrawer: false});
+  };
+
+  private continueToLink = () => {
+    const {showLinkDrawer, linkDrawerUrl, linkDrawerItem} = this.state;
+    if (!showLinkDrawer || !linkDrawerUrl) {
+      return;
+    }
+    this.closeLinkDrawer();
+    // Let the drawer finish closing, in case the host app presents its own modal.
+    clearTimeout(this._linkDrawerTimeout);
+    this._linkDrawerTimeout = setTimeout(
+      () => openExternalLink(linkDrawerUrl, linkDrawerItem),
+      Platform.OS === 'ios' ? 500 : 0,
+    );
+  };
+
   private syncExternalLinkHandler = () => {
     if (this.props.onExternalLinkClick) {
       registerExternalLinkHandler(this.externalLinkHandler);
@@ -925,6 +989,7 @@ export default class KoreChat extends React.Component<
 
   componentDidMount() {
     this.syncExternalLinkHandler();
+    registerLinkAlertHandler(this.showLinkDrawer);
     if (this.props.fontFamily) {
       TEMPLATE_STYLE_VALUES.FONT_FAMILY = this.props.fontFamily;
     }
@@ -1031,6 +1096,8 @@ export default class KoreChat extends React.Component<
 
   componentWillUnmount() {
     unregisterExternalLinkHandler(this.externalLinkHandler);
+    unregisterLinkAlertHandler(this.showLinkDrawer);
+    clearTimeout(this._linkDrawerTimeout);
     this._unsubscribeSessionReset?.();
     this._unsubscribeSessionReset = undefined;
     this._unsubscribeStartNewChat?.();
@@ -3895,6 +3962,13 @@ export default class KoreChat extends React.Component<
                     )}
                     {/* Covers header + body so the chat can't be closed while reconnecting. */}
                     {this.renderRestartChatLoader()}
+                    <ExternalLinkDrawer
+                      visible={!!this.state.showLinkDrawer}
+                      url={this.state.linkDrawerUrl || ''}
+                      bottomInset={rawBottomInset}
+                      onContinue={this.continueToLink}
+                      onClose={this.closeLinkDrawer}
+                    />
                   </View>
                 </Wrapper>
               </ThemeProvider>

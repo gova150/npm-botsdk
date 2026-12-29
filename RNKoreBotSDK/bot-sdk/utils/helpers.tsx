@@ -10,7 +10,10 @@ import ColorMappings from './colorMappings';
 import RenderImage from './RenderImage';
 import {TEMPLATE_TYPES} from '../constants/Constant';
 import {
+  collapsePlainSpaces,
+  decodeNbsp,
   hasFormButtonMarkers,
+  keepNestedBulletIndent,
   normalizeLineBreaks,
   replaceBreakLineTokens,
   parseFormButtonText,
@@ -435,8 +438,12 @@ export function getFormButtonMessage(message: any): ParsedFormButtonMessage {
     parseJsonSafe(msg?.component?.payload),
   );
   const parsed = parseFormButtonText(
-    sanitizeHtmlToPlainText(
-      typeof text === 'string' ? normalizeLineBreaks(text) : text,
+    collapsePlainSpaces(
+      sanitizeHtmlToPlainText(
+        typeof text === 'string'
+          ? keepNestedBulletIndent(decodeNbsp(normalizeLineBreaks(text)))
+          : text,
+      ),
     ),
   );
   if (cacheKey && typeof cacheKey === 'object') {
@@ -816,10 +823,18 @@ export function sanitizeHtmlToPlainText(input: any): string {
   return cleaned
     .replace(/\r\n?/g, '\n')
     .split('\n')
-    .map(line => line.replace(/[ \t]{2,}/g, ' ').trim())
+    .map(line => line.replace(/[ \t]+/g, ' ').replace(/^ | $/g, ''))
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
+}
+
+/** Plain text for a bot message: only line breaks and `&nbsp;` add spacing. Code blocks keep theirs. */
+export function cleanMessageSpacing(text: string): string {
+  return sanitizeHtmlToPlainText(keepNestedBulletIndent(decodeNbsp(text)))
+    .split(/(```[\s\S]*?```)/)
+    .map((part, index) => (index % 2 ? part : collapsePlainSpaces(part)))
+    .join('');
 }
 
 /**

@@ -21,7 +21,7 @@ import {ThemeContext} from '../theme/ThemeContext';
 import {getBubbleTheme, getButtonTheme} from '../theme/themeHelper';
 import {getParseList} from '../utils/ParseList';
 import {handleExternalLinkPress} from '../utils/ExternalLinkHelper';
-import {sanitizeHtmlToPlainText} from '../utils/helpers';
+import {cleanMessageSpacing, sanitizeHtmlToPlainText} from '../utils/helpers';
 
 interface MessageTextProps extends BaseViewProps {
   optionTitles?: string[];
@@ -212,7 +212,10 @@ class MessageText extends BaseView<MessageTextProps, MessageTextState> {
     if (!text || typeof text !== 'string') {
       return text;
     }
-    return sanitizeHtmlToPlainText(text);
+    // The user's own messages keep the spacing they typed.
+    return this.props.position === 'right'
+      ? sanitizeHtmlToPlainText(text)
+      : cleanMessageSpacing(text);
   };
 
   render() {
@@ -294,7 +297,7 @@ class MessageText extends BaseView<MessageTextProps, MessageTextState> {
 
     const isPassword = this.checkIsPassword(text);
     const formattedText = text
-      ? this.parseTextWithIcons(text?.trim?.())?.trim()
+      ? this.parseTextWithIcons(text)?.trim?.()
       : '';
 
     return formattedText ? (
