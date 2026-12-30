@@ -3,6 +3,7 @@ import {ThemeType} from './ThemeType';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {BRANDING_RESPONSE_FILE} from '../constants/Constant';
 import {defaultTheme} from './AppTheme';
+import {sanitizeTheme} from './sanitizeTheme';
 
 // Define your theme object type
 
@@ -64,7 +65,7 @@ export class ThemeProvider extends Component<
       const result = await AsyncStorage.getItem(BRANDING_RESPONSE_FILE);
       // Do not allow a slower storage read to overwrite a newer API response.
       if (result && this.props.theme == null) {
-        const savedTheme = JSON.parse(result) as ThemeType;
+        const savedTheme = sanitizeTheme(JSON.parse(result)) as ThemeType;
         this.setState({theme: savedTheme});
       }
     } catch (error) {

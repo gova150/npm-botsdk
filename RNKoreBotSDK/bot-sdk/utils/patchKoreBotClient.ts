@@ -22,8 +22,40 @@ const LOGIN_RETRY_DELAYS = [2000, 4000, 8000];
 const SLOW_FAILURE_MS = 10000;
 const MAX_SOCKET_RETRIES = 5;
 const PING_REPLY_TIMEOUT_MS = 3000;
+/** Limit for each step: host token, jwtgrant, socket URL, socket opening. */
+const STEP_TIMEOUT_MS = 30000;
 /** The platform's closing message arrives just after `Session_End`. */
 const SESSION_END_DELAY_MS = 2000;
+
+/** Why a bot config cannot be used to log in, or undefined if it can. */
+const getConfigError = (config: any): string | undefined => {
+  if (!config) {
+    return 'BotConfigModel object cannot be null';
+  }
+  const {getJwtToken, jwtToken} = config;
+  const hasDynamicToken =
+    typeof getJwtToken === 'function' || typeof getJwtToken?.then === 'function';
+  const hasStaticToken =
+    (typeof jwtToken === 'string' && jwtToken.length > 0) ||
+    (typeof getJwtToken === 'string' && getJwtToken.length > 0);
+
+  if (hasDynamicToken || hasStaticToken) {
+    if (!config.botId || !config.botUrl || !config.botName) {
+      return 'BotConfigModel requires botName, botId, and botUrl when jwtToken or getJwtToken is provided';
+    }
+  } else if (
+    // Legacy STS validation (only needed if generating test tokens via Kore STS endpoint)
+    !config.botId ||
+    !config.clientId ||
+    !config.clientSecret ||
+    !config.botUrl ||
+    !config.identity ||
+    !config.value_aud
+  ) {
+    return 'BotConfigModel object has some values are missing';
+  }
+  return undefined;
+};
 
 /**
  * Patches KoreBotClient prototype to properly support:
@@ -163,38 +195,9 @@ export function applyKoreBotClientPatches() {
 
     // 1. Patch initializeBotClient: Allow JWT auth (getJwtToken or jwtToken) without clientId/clientSecret
     proto.initializeBotClient = function (config: any, isFirstTime?: boolean) {
-      if (!config) {
-        throw new Error('BotConfigModel object cannot be null');
-      }
-
-      const botName = config.botName;
-      const botId = config.botId;
-
-      const hasDynamicToken =
-        typeof config.getJwtToken === 'function' ||
-        (config.getJwtToken && typeof config.getJwtToken.then === 'function');
-      const hasStaticToken =
-        (typeof config.jwtToken === 'string' && config.jwtToken.length > 0) ||
-        (typeof config.getJwtToken === 'string' && config.getJwtToken.length > 0);
-
-      if (hasDynamicToken || hasStaticToken) {
-        if (!botId || !config.botUrl || !botName) {
-          throw new Error(
-            'BotConfigModel requires botName, botId, and botUrl when jwtToken or getJwtToken is provided',
-          );
-        }
-      } else {
-        // Legacy STS validation (only needed if generating test tokens via Kore STS endpoint)
-        if (
-          !botId ||
-          !config.clientId ||
-          !config.clientSecret ||
-          !config.botUrl ||
-          !config.identity ||
-          !config.value_aud
-        ) {
-          throw new Error('BotConfigModel object has some values are missing');
-        }
+      const configError = getConfigError(config);
+      if (configError) {
+        throw new Error(configError);
       }
 
       this.botConfig = config;
@@ -217,6 +220,7 @@ export function applyKoreBotClientPatches() {
 
     const nextConnectionId = (client: any): number => {
       clearTimeout(client.loginTimer);
+      clearTimeout(client.stepTimer);
       clearTimeout(client.sessionEndTimer);
       client.connectionId = (client.connectionId || 0) + 1;
       return client.connectionId;
@@ -307,6 +311,22 @@ export function applyKoreBotClientPatches() {
       }
     };
 
+    /** Fails the login if the current step gets no answer; a late one is ignored. */
+    const startStepTimer = (client: any, step: string, isFirstTime: boolean) => {
+      const id = client.connectionId;
+      const startedAt = Date.now();
+      clearTimeout(client.stepTimer);
+      client.stepTimer = setTimeout(() => {
+        if (id !== client.connectionId) return;
+        nextConnectionId(client);
+        const ws = client.webSocket;
+        client.webSocket = undefined;
+        client.connectionState = CONNECTION_STATE.DISCONNECTED;
+        ws?.close();
+        onLoginFailed(client, `${step} timed out`, isFirstTime, startedAt);
+      }, STEP_TIMEOUT_MS);
+    };
+
     proto.getConnectionStatus = function () {
       return this.connectionStatus;
     };
@@ -346,10 +366,12 @@ export function applyKoreBotClientPatches() {
       ensureBotInfo(this, config || this.botConfig);
 
       let token: string;
+      startStepTimer(this, 'JWT token', isFirstTime);
       try {
         token = await resolveJwtToken(this, isFirstTime);
       } catch (err: any) {
         if (id === this.connectionId) {
+          clearTimeout(this.stepTimer);
           onLoginFailed(
             this,
             'Failed to get JWT token: ' + (err?.message || err),
@@ -360,6 +382,7 @@ export function applyKoreBotClientPatches() {
         return;
       }
       if (id !== this.connectionId) return;
+      clearTimeout(this.stepTimer);
 
       this.jwtToken = token;
       if (this.botConfig.isWebHook) {
@@ -382,6 +405,7 @@ export function applyKoreBotClientPatches() {
 
       const id = this.connectionId;
       const startedAt = Date.now();
+      startStepTimer(this, 'JWT grant', !isReconnectionAttempt);
       const apiService = new ApiService(this.botConfig?.botUrl + '', this);
       await apiService.getJwtGrant(
         jwtToken,
@@ -391,6 +415,18 @@ export function applyKoreBotClientPatches() {
         },
         async (response: any) => {
           if (id !== this.connectionId) return;
+          clearTimeout(this.stepTimer);
+          // Without it no socket can be opened, and the lib would log in again
+          // in an endless loop.
+          if (!response?.authorization?.accessToken) {
+            onLoginFailed(
+              this,
+              'JWT Grant returned no authorization',
+              !isReconnectionAttempt,
+              startedAt,
+            );
+            return;
+          }
           this.userInfo = response.userInfo;
           this.authorization = response.authorization;
           this.emit(RTM_EVENT.ON_JWT_TOKEN_AUTHORIZED);
@@ -400,6 +436,7 @@ export function applyKoreBotClientPatches() {
         },
         (error: any) => {
           if (id !== this.connectionId) return;
+          clearTimeout(this.stepTimer);
           onLoginFailed(
             this,
             'JWT Grant Authorization Failed: ' +
@@ -415,6 +452,7 @@ export function applyKoreBotClientPatches() {
     proto.getRtmUrl = async function (isReconnectionAttempt: boolean) {
       const id = this.connectionId;
       const startedAt = Date.now();
+      startStepTimer(this, 'Socket URL', !isReconnectionAttempt);
       const apiService: any = new ApiService(this.botConfig?.botUrl + '', this);
       await apiService.getRtmUrl(
         isReconnectionAttempt,
@@ -425,6 +463,7 @@ export function applyKoreBotClientPatches() {
         },
         (error: any) => {
           if (id !== this.connectionId) return;
+          clearTimeout(this.stepTimer);
           const attempt = this.loginRetryCount || 0;
           if (
             error?.response?.status === 401 &&
@@ -466,6 +505,30 @@ export function applyKoreBotClientPatches() {
     proto.retryConnection = function () {
       this.loginRetryCount = 0;
       return this.refreshTokenAndReconnect(!this.isConnectAtleastOnce);
+    };
+
+    /** Uses the host's latest config (e.g. a new token) from the next login on. */
+    proto.updateBotConfig = function (config: any) {
+      if (
+        this.botConfig &&
+        config?.botId === this.botConfig.botId &&
+        !getConfigError(config)
+      ) {
+        this.botConfig = config;
+      }
+    };
+
+    /** The app is back in the foreground after `awayMs`. */
+    proto.resumeConnection = function (awayMs: number) {
+      if (
+        this.connectionStatus === CONNECTION_STATUS.CONNECTING &&
+        awayMs >= STEP_TIMEOUT_MS
+      ) {
+        // The login that was running when the app was suspended is stale.
+        this.retryConnection();
+        return;
+      }
+      this.checkSocketAndReconnect();
     };
 
     // The lib silently gives up after 5 failed sockets; report it instead.
@@ -541,10 +604,12 @@ export function applyKoreBotClientPatches() {
 
       const ws = this.webSocket;
       if (!ws) return;
+      startStepTimer(this, 'Socket connection', !isReconnectionAttempt);
       const { onopen, onmessage, onerror, onclose } = ws;
 
       ws.onopen = (event: any) => {
         if (this.webSocket !== ws) return;
+        clearTimeout(this.stepTimer);
         this.isConnecting = false;
         this.loginRetryCount = 0;
         setStatus(this, CONNECTION_STATUS.CONNECTED);
@@ -557,10 +622,13 @@ export function applyKoreBotClientPatches() {
       };
       // Late events of a replaced socket must not touch the current one.
       ws.onerror = (event: any) => {
-        if (this.webSocket === ws) onerror?.call(ws, event);
+        if (this.webSocket !== ws) return;
+        clearTimeout(this.stepTimer);
+        onerror?.call(ws, event);
       };
       ws.onclose = (event: any) => {
         if (this.webSocket !== ws) return;
+        clearTimeout(this.stepTimer);
         onclose?.call(ws, event);
         // The lib ignores a normal close (1000) and keeps reporting CONNECTED.
         // Closes started by the SDK clear `webSocket` first, so this one came

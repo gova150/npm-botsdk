@@ -578,7 +578,7 @@ function isNearWhiteRGB(r, g, b, threshold = 15) {
   return Math.abs(255 - r) <= threshold && Math.abs(255 - g) <= threshold && Math.abs(255 - b) <= threshold;
 }
 function isWhiteStatusBar(color) {
-  if (!color || color.toLowerCase() === "white") {
+  if (typeof color !== "string" || !color || color.toLowerCase() === "white") {
     return true;
   }
   color = color.trim();
@@ -593,7 +593,7 @@ function isDarkColor(r, g, b, brightnessThreshold = 80) {
   return brightness < brightnessThreshold;
 }
 function isBlackStatusBar(color) {
-  if (!color || color.toLowerCase() === "black") {
+  if (typeof color !== "string" || !color || color.toLowerCase() === "black") {
     return true;
   }
   if (isHexColor(color)) {
@@ -1975,6 +1975,31 @@ var defaultTheme = {
   version: "3.0.0"
 };
 
+// bot-sdk/theme/sanitizeTheme.ts
+init_esm_shims();
+import { processColor } from "react-native";
+var COLOR_KEY = /(^|_)colou?r$|^(bgColor|textColor|borderColor|primary|secondary|primary_text|secondary_text)$/;
+function sanitizeTheme(theme) {
+  if (!theme || typeof theme !== "object") {
+    return theme;
+  }
+  if (Array.isArray(theme)) {
+    return theme.map(sanitizeTheme);
+  }
+  const result = {};
+  Object.entries(theme).forEach(([key, value]) => {
+    if (!COLOR_KEY.test(key) || value == null || value === "") {
+      result[key] = sanitizeTheme(value);
+      return;
+    }
+    const color = typeof value === "string" ? value.trim() : void 0;
+    if (color && processColor(color) != null) {
+      result[key] = color;
+    }
+  });
+  return result;
+}
+
 // bot-sdk/theme/ThemeContext.tsx
 var ThemeContext = createContext2(void 0);
 var ThemeProvider = class extends Component {
@@ -1997,7 +2022,7 @@ var ThemeProvider = class extends Component {
     try {
       const result = await AsyncStorage.getItem(BRANDING_RESPONSE_FILE);
       if (result && this.props.theme == null) {
-        const savedTheme = JSON.parse(result);
+        const savedTheme = sanitizeTheme(JSON.parse(result));
         this.setState({ theme: savedTheme });
       }
     } catch (error) {
@@ -4098,7 +4123,7 @@ var AdvancedListTemplate = class extends BaseView_default {
           onPress: () => {
             if (this.props.onListItemClick) {
               this.props.onListItemClick(
-                this.props.payload?.template_type.trim(),
+                this.props.payload?.template_type?.trim?.(),
                 this.props.payload?.listItems,
                 true,
                 this.props?.theme
@@ -4136,7 +4161,7 @@ var AdvancedListTemplate = class extends BaseView_default {
         onPress: () => {
           if (item?.type && this.props.onListItemClick) {
             this.props.onListItemClick(
-              this.props.payload?.template_type.trim(),
+              this.props.payload?.template_type?.trim?.(),
               {
                 ...item
               }
@@ -4480,7 +4505,7 @@ var AdvancedListTemplate = class extends BaseView_default {
               {
                 onPress: () => {
                   this.props.onListItemClick(
-                    this.props.payload?.template_type.trim(),
+                    this.props.payload?.template_type?.trim?.(),
                     { ...item2, item_type }
                   );
                 },
@@ -4556,7 +4581,7 @@ var AdvancedListTemplate = class extends BaseView_default {
                       showPopover: false
                     });
                     this.props.onListItemClick(
-                      this.props.payload?.template_type.trim(),
+                      this.props.payload?.template_type?.trim?.(),
                       { ...option, item_type }
                     );
                   },
@@ -4635,6 +4660,9 @@ var AdvancedListTemplate = class extends BaseView_default {
             let selectedItem = listItems.filter(
               (btn) => btn.id === setSelectedId
             );
+            if (!selectedItem[0]) {
+              return;
+            }
             let isSelect = !selectedItem[0].isChecked;
             let obj = {
               ...selectedItem[0],
@@ -11296,7 +11324,7 @@ var styles30 = StyleSheet28.create({
 // bot-sdk/templates/charts/LineChartTemplate.tsx
 init_esm_shims();
 import * as React49 from "react";
-import { View as View35, StyleSheet as StyleSheet29, processColor, Dimensions as Dimensions13 } from "react-native";
+import { View as View35, StyleSheet as StyleSheet29, processColor as processColor2, Dimensions as Dimensions13 } from "react-native";
 init_helpers();
 var windowWidth8 = Dimensions13.get("window").width;
 var MATERIAL_COLORS2 = [
@@ -11306,16 +11334,16 @@ var MATERIAL_COLORS2 = [
   "#3498db"
 ];
 var colors = [
-  processColor("#78C6C3"),
-  processColor("#5F98EB"),
-  processColor("#9BC96D"),
-  processColor(generateColor()),
-  processColor(generateColor()),
-  processColor(generateColor()),
-  processColor(generateColor()),
-  processColor(generateColor()),
-  processColor(generateColor()),
-  processColor(generateColor())
+  processColor2("#78C6C3"),
+  processColor2("#5F98EB"),
+  processColor2("#9BC96D"),
+  processColor2(generateColor()),
+  processColor2(generateColor()),
+  processColor2(generateColor()),
+  processColor2(generateColor()),
+  processColor2(generateColor()),
+  processColor2(generateColor()),
+  processColor2(generateColor())
 ];
 var LineChartTemplate = class extends BaseView_default {
   renderLineChart = (payload) => {
@@ -11335,9 +11363,9 @@ var LineChartTemplate = class extends BaseView_default {
     let marker = {
       enabled: true,
       digits: 4,
-      backgroundTint: processColor("teal"),
-      markerColor: processColor("#F0C0FF8C"),
-      textColor: processColor("black")
+      backgroundTint: processColor2("teal"),
+      markerColor: processColor2("#F0C0FF8C"),
+      textColor: processColor2("black")
     };
     let xAxis = {
       valueFormatter: payload.X_axis,
@@ -11440,7 +11468,7 @@ var styles31 = StyleSheet29.create({
 // bot-sdk/templates/charts/PieChartView.tsx
 init_esm_shims();
 import * as React50 from "react";
-import { View as View36, StyleSheet as StyleSheet30, processColor as processColor2, Dimensions as Dimensions14 } from "react-native";
+import { View as View36, StyleSheet as StyleSheet30, processColor as processColor3, Dimensions as Dimensions14 } from "react-native";
 init_helpers();
 var windowWidth9 = Dimensions14.get("window").width;
 var PIE_TYPE_DONUT = "donut";
@@ -11460,16 +11488,16 @@ var MATERIAL_COLORS3 = [
   "#008930"
 ];
 var colors2 = [
-  processColor2("#78C6C3"),
-  processColor2("#5F98EB"),
-  processColor2("#9BC96D"),
-  processColor2(generateColor()),
-  processColor2(generateColor()),
-  processColor2(generateColor()),
-  processColor2(generateColor()),
-  processColor2(generateColor()),
-  processColor2(generateColor()),
-  processColor2(generateColor())
+  processColor3("#78C6C3"),
+  processColor3("#5F98EB"),
+  processColor3("#9BC96D"),
+  processColor3(generateColor()),
+  processColor3(generateColor()),
+  processColor3(generateColor()),
+  processColor3(generateColor()),
+  processColor3(generateColor()),
+  processColor3(generateColor()),
+  processColor3(generateColor())
 ];
 var PieChartTemplate = class extends BaseView_default {
   getExtraConfig = (payload) => {
@@ -11480,14 +11508,14 @@ var PieChartTemplate = class extends BaseView_default {
       xValuePosition: "OUTSIDE_SLICE",
       yValuePosition: "OUTSIDE_SLICE",
       drawValues: true,
-      valueTextColor: processColor2("black"),
+      valueTextColor: processColor3("black"),
       valueLinePart2Length: 0.2
     } : {
       valueLinePart2Length: 0,
       valueLineWidth: 0,
-      valueLineColor: processColor2("white"),
+      valueLineColor: processColor3("white"),
       drawValues: true,
-      valueTextColor: processColor2("white")
+      valueTextColor: processColor3("white")
     };
   };
   renderPieChartView = (payload) => {
@@ -11505,7 +11533,7 @@ var PieChartTemplate = class extends BaseView_default {
     let description = {
       text: "",
       textSize: 15,
-      textColor: processColor2("darkgray")
+      textColor: processColor3("darkgray")
     };
     let holeRadius = 0;
     let transparentCircleRadius = 0;
@@ -11517,13 +11545,13 @@ var PieChartTemplate = class extends BaseView_default {
     let marker = {
       enabled: true,
       digits: 3,
-      backgroundTint: processColor2("teal"),
-      markerColor: processColor2("#F0C0FF8C"),
-      textColor: processColor2("black")
+      backgroundTint: processColor3("teal"),
+      markerColor: processColor3("#F0C0FF8C"),
+      textColor: processColor3("black")
     };
     let styledCenterText = {
       text: "",
-      color: processColor2(generateColor()),
+      color: processColor3(generateColor()),
       fontFamily: "HelveticaNeue-Medium",
       size: normalize(12)
     };
@@ -14090,7 +14118,7 @@ var DropdownTemplate = class extends BaseView_default {
             if (!item) {
               return;
             }
-            this.props.onListItemClick(
+            this.props.onListItemClick?.(
               this.props.payload.template_type,
               {
                 title: item?.title,
@@ -15553,7 +15581,7 @@ var ListWidgetButtonsView = class extends React69.Component {
           onBtnPress?.();
           if (!btn?.isMoreButton) {
             this.props.onListItemClick(
-              this.props.payload?.template_type.trim(),
+              this.props.payload?.template_type?.trim?.(),
               btn
             );
           }
@@ -19301,7 +19329,27 @@ var LOGIN_RETRY_DELAYS = [2e3, 4e3, 8e3];
 var SLOW_FAILURE_MS = 1e4;
 var MAX_SOCKET_RETRIES = 5;
 var PING_REPLY_TIMEOUT_MS = 3e3;
+var STEP_TIMEOUT_MS = 3e4;
 var SESSION_END_DELAY_MS = 2e3;
+var getConfigError = (config) => {
+  if (!config) {
+    return "BotConfigModel object cannot be null";
+  }
+  const { getJwtToken, jwtToken } = config;
+  const hasDynamicToken = typeof getJwtToken === "function" || typeof getJwtToken?.then === "function";
+  const hasStaticToken = typeof jwtToken === "string" && jwtToken.length > 0 || typeof getJwtToken === "string" && getJwtToken.length > 0;
+  if (hasDynamicToken || hasStaticToken) {
+    if (!config.botId || !config.botUrl || !config.botName) {
+      return "BotConfigModel requires botName, botId, and botUrl when jwtToken or getJwtToken is provided";
+    }
+  } else if (
+    // Legacy STS validation (only needed if generating test tokens via Kore STS endpoint)
+    !config.botId || !config.clientId || !config.clientSecret || !config.botUrl || !config.identity || !config.value_aud
+  ) {
+    return "BotConfigModel object has some values are missing";
+  }
+  return void 0;
+};
 function applyKoreBotClientPatches() {
   try {
     const clientInstance = KoreBotClient.getInstance();
@@ -19398,23 +19446,9 @@ function applyKoreBotClientPatches() {
       }
     };
     proto.initializeBotClient = function(config, isFirstTime) {
-      if (!config) {
-        throw new Error("BotConfigModel object cannot be null");
-      }
-      const botName = config.botName;
-      const botId = config.botId;
-      const hasDynamicToken = typeof config.getJwtToken === "function" || config.getJwtToken && typeof config.getJwtToken.then === "function";
-      const hasStaticToken = typeof config.jwtToken === "string" && config.jwtToken.length > 0 || typeof config.getJwtToken === "string" && config.getJwtToken.length > 0;
-      if (hasDynamicToken || hasStaticToken) {
-        if (!botId || !config.botUrl || !botName) {
-          throw new Error(
-            "BotConfigModel requires botName, botId, and botUrl when jwtToken or getJwtToken is provided"
-          );
-        }
-      } else {
-        if (!botId || !config.clientId || !config.clientSecret || !config.botUrl || !config.identity || !config.value_aud) {
-          throw new Error("BotConfigModel object has some values are missing");
-        }
+      const configError = getConfigError(config);
+      if (configError) {
+        throw new Error(configError);
       }
       this.botConfig = config;
       this.loginRetryCount = 0;
@@ -19431,6 +19465,7 @@ function applyKoreBotClientPatches() {
     };
     const nextConnectionId = (client) => {
       clearTimeout(client.loginTimer);
+      clearTimeout(client.stepTimer);
       clearTimeout(client.sessionEndTimer);
       client.connectionId = (client.connectionId || 0) + 1;
       return client.connectionId;
@@ -19500,6 +19535,21 @@ function applyKoreBotClientPatches() {
         failConnection(client, message);
       }
     };
+    const startStepTimer = (client, step, isFirstTime) => {
+      const id = client.connectionId;
+      const startedAt = Date.now();
+      clearTimeout(client.stepTimer);
+      client.stepTimer = setTimeout(() => {
+        if (id !== client.connectionId)
+          return;
+        nextConnectionId(client);
+        const ws = client.webSocket;
+        client.webSocket = void 0;
+        client.connectionState = CONNECTION_STATE.DISCONNECTED;
+        ws?.close();
+        onLoginFailed(client, `${step} timed out`, isFirstTime, startedAt);
+      }, STEP_TIMEOUT_MS);
+    };
     proto.getConnectionStatus = function() {
       return this.connectionStatus;
     };
@@ -19532,10 +19582,12 @@ function applyKoreBotClientPatches() {
       setStatus(this, CONNECTION_STATUS.CONNECTING);
       ensureBotInfo(this, config || this.botConfig);
       let token;
+      startStepTimer(this, "JWT token", isFirstTime);
       try {
         token = await resolveJwtToken(this, isFirstTime);
       } catch (err) {
         if (id === this.connectionId) {
+          clearTimeout(this.stepTimer);
           onLoginFailed(
             this,
             "Failed to get JWT token: " + (err?.message || err),
@@ -19547,6 +19599,7 @@ function applyKoreBotClientPatches() {
       }
       if (id !== this.connectionId)
         return;
+      clearTimeout(this.stepTimer);
       this.jwtToken = token;
       if (this.botConfig.isWebHook) {
         this.getWebhookMeta(this.botConfig, isFirstTime);
@@ -19562,6 +19615,7 @@ function applyKoreBotClientPatches() {
       ensureBotInfo(this);
       const id = this.connectionId;
       const startedAt = Date.now();
+      startStepTimer(this, "JWT grant", !isReconnectionAttempt);
       const apiService = new ApiService(this.botConfig?.botUrl + "", this);
       await apiService.getJwtGrant(
         jwtToken,
@@ -19572,6 +19626,16 @@ function applyKoreBotClientPatches() {
         async (response) => {
           if (id !== this.connectionId)
             return;
+          clearTimeout(this.stepTimer);
+          if (!response?.authorization?.accessToken) {
+            onLoginFailed(
+              this,
+              "JWT Grant returned no authorization",
+              !isReconnectionAttempt,
+              startedAt
+            );
+            return;
+          }
           this.userInfo = response.userInfo;
           this.authorization = response.authorization;
           this.emit(RTM_EVENT.ON_JWT_TOKEN_AUTHORIZED);
@@ -19582,6 +19646,7 @@ function applyKoreBotClientPatches() {
         (error) => {
           if (id !== this.connectionId)
             return;
+          clearTimeout(this.stepTimer);
           onLoginFailed(
             this,
             "JWT Grant Authorization Failed: " + (error?.message || error || "Please verify bot configuration and JWT token"),
@@ -19595,6 +19660,7 @@ function applyKoreBotClientPatches() {
     proto.getRtmUrl = async function(isReconnectionAttempt) {
       const id = this.connectionId;
       const startedAt = Date.now();
+      startStepTimer(this, "Socket URL", !isReconnectionAttempt);
       const apiService = new ApiService(this.botConfig?.botUrl + "", this);
       await apiService.getRtmUrl(
         isReconnectionAttempt,
@@ -19606,6 +19672,7 @@ function applyKoreBotClientPatches() {
         (error) => {
           if (id !== this.connectionId)
             return;
+          clearTimeout(this.stepTimer);
           const attempt = this.loginRetryCount || 0;
           if (error?.response?.status === 401 && attempt < LOGIN_RETRY_DELAYS.length) {
             this.loginRetryCount = attempt + 1;
@@ -19640,6 +19707,18 @@ function applyKoreBotClientPatches() {
     proto.retryConnection = function() {
       this.loginRetryCount = 0;
       return this.refreshTokenAndReconnect(!this.isConnectAtleastOnce);
+    };
+    proto.updateBotConfig = function(config) {
+      if (this.botConfig && config?.botId === this.botConfig.botId && !getConfigError(config)) {
+        this.botConfig = config;
+      }
+    };
+    proto.resumeConnection = function(awayMs) {
+      if (this.connectionStatus === CONNECTION_STATUS.CONNECTING && awayMs >= STEP_TIMEOUT_MS) {
+        this.retryConnection();
+        return;
+      }
+      this.checkSocketAndReconnect();
     };
     const originalReconnect = proto.reconnect;
     proto.reconnect = function(...args) {
@@ -19699,10 +19778,12 @@ function applyKoreBotClientPatches() {
       const ws = this.webSocket;
       if (!ws)
         return;
+      startStepTimer(this, "Socket connection", !isReconnectionAttempt);
       const { onopen, onmessage, onerror, onclose } = ws;
       ws.onopen = (event) => {
         if (this.webSocket !== ws)
           return;
+        clearTimeout(this.stepTimer);
         this.isConnecting = false;
         this.loginRetryCount = 0;
         setStatus(this, CONNECTION_STATUS.CONNECTED);
@@ -19715,12 +19796,15 @@ function applyKoreBotClientPatches() {
         onmessage?.call(ws, event);
       };
       ws.onerror = (event) => {
-        if (this.webSocket === ws)
-          onerror?.call(ws, event);
+        if (this.webSocket !== ws)
+          return;
+        clearTimeout(this.stepTimer);
+        onerror?.call(ws, event);
       };
       ws.onclose = (event) => {
         if (this.webSocket !== ws)
           return;
+        clearTimeout(this.stepTimer);
         onclose?.call(ws, event);
         if (event?.code === 1e3) {
           endSession(this);
@@ -21902,10 +21986,16 @@ var CustomTemplate = class extends BaseView_default {
 };
 var CustomTemplate_default = CustomTemplate;
 
+// bot-sdk/chat/SafeKoreChat.tsx
+init_esm_shims();
+import * as React127 from "react";
+import { StyleSheet as StyleSheet96, Text as Text47, TouchableOpacity as TouchableOpacity57, View as View106 } from "react-native";
+
 // bot-sdk/chat/KoreChat.tsx
 init_esm_shims();
 import * as React126 from "react";
 import {
+  AppState,
   Platform as Platform22,
   StyleSheet as StyleSheet95,
   View as View105,
@@ -24891,6 +24981,7 @@ var MessageErrorBoundary = class extends React104.Component {
   }
   componentDidCatch(error) {
     console.warn("Unable to render part of the chat:", error?.message || error);
+    this.props.onError?.(error);
   }
   componentDidUpdate(prevProps) {
     if (this.state.hasError && prevProps.message !== this.props.message) {
@@ -28693,8 +28784,31 @@ var styles96 = StyleSheet94.create({
 init_esm_shims();
 import * as React125 from "react";
 var Section = ({ render }) => /* @__PURE__ */ React125.createElement(React125.Fragment, null, render());
-var SectionErrorBoundary = ({ retryKey, render }) => /* @__PURE__ */ React125.createElement(MessageErrorBoundary, { message: retryKey }, /* @__PURE__ */ React125.createElement(Section, { render }));
+var SectionErrorBoundary = ({
+  retryKey,
+  render,
+  onError
+}) => /* @__PURE__ */ React125.createElement(MessageErrorBoundary, { message: retryKey, onError }, /* @__PURE__ */ React125.createElement(Section, { render }));
 var SectionErrorBoundary_default = SectionErrorBoundary;
+
+// bot-sdk/utils/safeCall.ts
+init_esm_shims();
+function guard(label, fn) {
+  return (...args) => {
+    try {
+      return fn(...args);
+    } catch (error) {
+      console.warn(`${label} failed:`, error?.message || error);
+      return void 0;
+    }
+  };
+}
+function toText2(value) {
+  if (typeof value === "string") {
+    return value.trim();
+  }
+  return typeof value === "number" ? String(value) : "";
+}
 
 // bot-sdk/chat/KoreChat.tsx
 applyKoreBotClientPatches();
@@ -28737,6 +28851,17 @@ var KoreChat = class _KoreChat extends React126.Component {
   static resetSession = () => {
     resetSession();
   };
+  /** Internal: the screen failed and is restarting; keep the session. */
+  static isRecovering = false;
+  /** Internal: the screen could not be restarted; end the session. */
+  static endFailedChat = () => {
+    _KoreChat.isRecovering = false;
+    isMinimizedWindow = false;
+    cachedChatMessages = [];
+    const botClient = KoreBotClient7.getInstance();
+    botClient?.clearCachedMessages?.();
+    botClient?.disconnect?.();
+  };
   _messageContainerRef = React126.createRef();
   // MessageContainer instance (scroll-to-message-top API); _messageContainerRef is its FlatList.
   _messageListRef = React126.createRef();
@@ -28756,6 +28881,15 @@ var KoreChat = class _KoreChat extends React126.Component {
   _unsubscribeStartNewChat;
   _restartChatTimeout;
   _linkDrawerTimeout;
+  _initTimeout;
+  _appStateSubscription;
+  _backgroundedAt;
+  /** init() has run; before that there is no connection to restore. */
+  _isStarted = false;
+  /** The chat could not start with the given `botConfig`. */
+  _isStartFailed = false;
+  /** The client has no login to retry: "Try again" has to run init(). */
+  _needsInit = false;
   backHandler;
   unsubscribeNavigation;
   allowNavigation = false;
@@ -28908,23 +29042,61 @@ var KoreChat = class _KoreChat extends React126.Component {
     const { connectionStatus, isOffline, showStartNewChat: isEnded } = this.state;
     return !!isEnded || !!isOffline || !!connectionStatus && connectionStatus !== CONNECTION_STATUS.CONNECTED;
   };
-  retryConnection = () => {
-    KoreBotClient7.getInstance().retryConnection?.();
-  };
-  init = () => {
-    if (!this.props.botConfig) {
-      setTimeout(() => {
-        try {
-          if (this.props.navigation?.canGoBack?.()) {
-            this.props.navigation?.goBack?.();
-          } else {
-            BackHandler2.exitApp();
-          }
-        } catch (error) {
-          BackHandler2.exitApp();
-        }
-      }, 5e3);
+  retryConnection = guard("Retrying the connection", () => {
+    if (this._needsInit) {
+      this.init();
       return;
+    }
+    const botClient = KoreBotClient7.getInstance();
+    botClient.updateBotConfig?.(this.props.botConfig);
+    botClient.retryConnection?.();
+  });
+  /** Shows "Unable to connect"; "Try again" then starts from the beginning. */
+  showNotConnected = () => {
+    this._needsInit = true;
+    this.setState({
+      connectionStatus: CONNECTION_STATUS.FAILED,
+      showLoader: false,
+      isThemeLoaded: true
+    });
+  };
+  /**
+   * Connects the chat. Runs from a timer, where an uncaught error would close
+   * the host app, e.g. when `botConfig` has no token because its login expired.
+   */
+  init = () => {
+    this._isStarted = true;
+    this._isStartFailed = false;
+    this._needsInit = false;
+    try {
+      this.startClient();
+    } catch (error) {
+      console.warn("Unable to start the chat:", error?.message);
+      this._isStartFailed = true;
+      this.showNotConnected();
+      this.finishRestartChat();
+    }
+  };
+  onAppStateChange = (nextState) => {
+    if (nextState === "background") {
+      this._backgroundedAt = Date.now();
+      return;
+    }
+    if (nextState !== "active" || !this._backgroundedAt) {
+      return;
+    }
+    const awayMs = Date.now() - this._backgroundedAt;
+    this._backgroundedAt = void 0;
+    if (!this._isStarted || this._needsInit || StartNewChatManager_default.getInstance().isVisible()) {
+      return;
+    }
+    const botClient = KoreBotClient7.getInstance();
+    botClient.updateBotConfig?.(this.props.botConfig);
+    botClient.resumeConnection?.(awayMs);
+  };
+  startClient = () => {
+    if (!this.props.botConfig) {
+      throw new Error("botConfig is missing");
     }
     const botClient = KoreBotClient7.getInstance();
     if (botClient.getConnectionStatus?.() === CONNECTION_STATUS.ENDED) {
@@ -29051,7 +29223,8 @@ var KoreChat = class _KoreChat extends React126.Component {
     );
   };
   getThemeData = () => {
-    this.themApi?.getThemeAPI(this.props.botConfig, (data) => {
+    this.themApi?.getThemeAPI(this.props.botConfig, (response) => {
+      const data = this.props.useDefaultTheme ? null : sanitizeTheme(response);
       if (data?.v3) {
         if (data.v3.header?.buttons?.reconnect) {
           data.v3.header.buttons.reconnect.show = false;
@@ -29116,17 +29289,20 @@ var KoreChat = class _KoreChat extends React126.Component {
       return true;
     }
     this.minimizeChat();
+    return this.goBack();
+  };
+  /** Goes to the previous screen; false if there is none. Never exits the app. */
+  goBack = () => {
     try {
       if (this.props.navigation?.canGoBack?.()) {
         this.allowNavigation = true;
-        this.props.navigation?.goBack?.();
-      } else {
-        BackHandler2.exitApp();
+        this.props.navigation.goBack();
+        return true;
       }
     } catch (error) {
-      BackHandler2.exitApp();
+      console.warn("Unable to go back:", error?.message);
     }
-    return true;
+    return false;
   };
   handleDialogCancel = () => {
     this.setState({ showBackButtonDialog: false });
@@ -29200,34 +29376,12 @@ var KoreChat = class _KoreChat extends React126.Component {
       this.props.onClose();
       return;
     }
-    setTimeout(() => {
-      try {
-        if (this.props.navigation?.canGoBack?.()) {
-          this.allowNavigation = true;
-          this.props.navigation.goBack();
-        } else {
-          BackHandler2.exitApp();
-        }
-      } catch (error) {
-        BackHandler2.exitApp();
-      }
-    }, 100);
+    setTimeout(this.goBack, 100);
   };
   handleDialogMinimize = () => {
     this.minimizeChat();
     this.setState({ showBackButtonDialog: false });
-    setTimeout(() => {
-      try {
-        if (this.props.navigation?.canGoBack?.()) {
-          this.allowNavigation = true;
-          this.props.navigation.goBack();
-        } else {
-          BackHandler2.exitApp();
-        }
-      } catch (error) {
-        BackHandler2.exitApp();
-      }
-    }, 100);
+    setTimeout(this.goBack, 100);
   };
   externalLinkHandler = (url, item) => {
     if (this.props.onExternalLinkClick) {
@@ -29293,9 +29447,13 @@ var KoreChat = class _KoreChat extends React126.Component {
         isReconnecting: false,
         showBackButtonDialog: false
       });
+      if (this._isStarted && !this.state.isRestartingChat) {
+        this.showNotConnected();
+      }
     }
   };
   componentDidMount() {
+    _KoreChat.isRecovering = false;
     this.syncExternalLinkHandler();
     registerLinkAlertHandler(this.showLinkDrawer);
     if (this.props.fontFamily) {
@@ -29333,6 +29491,10 @@ var KoreChat = class _KoreChat extends React126.Component {
         isOffline: isConnected === false
       });
     });
+    this._appStateSubscription = AppState.addEventListener(
+      "change",
+      this.onAppStateChange
+    );
     botClient.setSessionActive(true);
     if (isAndroid) {
       this.backHandler = BackHandler2.addEventListener("hardwareBackPress", this.handleBackPress);
@@ -29376,7 +29538,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       }
       setTimeout(() => this.keepScrollPosition(false), 100);
     });
-    setTimeout(() => {
+    this._initTimeout = setTimeout(() => {
       if (StartNewChatManager_default.getInstance().isVisible()) {
         return;
       }
@@ -29390,6 +29552,9 @@ var KoreChat = class _KoreChat extends React126.Component {
     unregisterExternalLinkHandler(this.externalLinkHandler);
     unregisterLinkAlertHandler(this.showLinkDrawer);
     clearTimeout(this._linkDrawerTimeout);
+    clearTimeout(this._initTimeout);
+    this._appStateSubscription?.remove?.();
+    this._appStateSubscription = void 0;
     this._unsubscribeConn?.();
     this._unsubscribeConn = void 0;
     this._unsubscribeSessionReset?.();
@@ -29415,7 +29580,7 @@ var KoreChat = class _KoreChat extends React126.Component {
     botClient.removeAllListeners(RTM_EVENT2.ON_MESSAGE);
     botClient.removeAllListeners(RTM_EVENT2.ON_ACK);
     botClient.removeAllListeners(RTM_EVENT2.ON_EVENTS);
-    if (!isMinimizedWindow) {
+    if (!isMinimizedWindow && !_KoreChat.isRecovering) {
       botClient?.disconnect();
       cachedChatMessages = [];
       botClient?.clearCachedMessages?.();
@@ -29426,6 +29591,13 @@ var KoreChat = class _KoreChat extends React126.Component {
     const { messages, text, inverted } = this.props;
     if (this.props.onExternalLinkClick !== prevProps.onExternalLinkClick) {
       this.syncExternalLinkHandler();
+    }
+    if (this.props.botConfig !== prevProps.botConfig && this.props.botConfig) {
+      if (this._isStartFailed) {
+        this.init();
+      } else if (!this._needsInit) {
+        KoreBotClient7.getInstance().updateBotConfig?.(this.props.botConfig);
+      }
     }
     if (this.props.messages !== prevProps.messages) {
       this.setMessages(messages || []);
@@ -29575,7 +29747,7 @@ var KoreChat = class _KoreChat extends React126.Component {
     }
     return null;
   };
-  processMessage = (newMessages) => {
+  processMessage = guard("Handling a message", (newMessages) => {
     let modifiedMessages = null;
     const itemId = getItemId();
     const incomingTemplateType = getTemplateType(newMessages?.message);
@@ -29735,7 +29907,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         this.textToSpeech(newMessages);
       }, 1e3);
     }
-  };
+  });
   stopTTS = async () => {
     if (!this.ttsModule || !this.isTTSAvailable) {
       return;
@@ -29814,7 +29986,7 @@ var KoreChat = class _KoreChat extends React126.Component {
   isSliderView = (message) => {
     return message.message && message.message[0] && message.message[0].component && message.message[0].component.type === "template" && message.message[0].component.payload && message.message[0].component.payload.payload && message.message[0].component.payload.payload.template_type && message.message[0].component.payload.payload.sliderView && (message.message[0].component.payload.payload.template_type === TEMPLATE_TYPES.OTP_TEMPLATE || message.message[0].component.payload.payload.template_type === TEMPLATE_TYPES.FEEDBACK_TEMPLATE || message.message[0].component.payload.payload.template_type === TEMPLATE_TYPES.RESET_PIN_TEMPLATE);
   };
-  textToSpeech = (botResponse) => {
+  textToSpeech = guard("Text to speech", (botResponse) => {
     if (!this.state.isTTSenable) {
       this.stopTTS();
       return;
@@ -29861,7 +30033,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         }
       }
     }
-  };
+  });
   initLocale = () => {
     LocalizationManager.initializeLocale(this.props.locale);
     this.setLocale(LocalizationManager.getLocale());
@@ -29972,15 +30144,15 @@ var KoreChat = class _KoreChat extends React126.Component {
     list.anchorToMessage(String(key));
   };
   /** Keyboard / composer resize: keep the anchored reply or the bottom in view. */
-  keepScrollPosition = (animated = true) => {
+  keepScrollPosition = guard("Scrolling", (animated = true) => {
     const list = this._messageListRef.current;
     if (list) {
       list.keepScrollPosition(animated);
     } else {
       this.scrollToBottom(animated);
     }
-  };
-  scrollToBottom = (animated = true) => {
+  });
+  scrollToBottom = guard("Scrolling", (animated = true) => {
     const list = this._messageListRef.current;
     if (list) {
       list.scrollToBottom(animated);
@@ -29997,7 +30169,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         });
       }
     }
-  };
+  });
   renderMessages = () => {
     const { messagesContainerStyle, ...messagesContainerProps } = this.props;
     return /* @__PURE__ */ React126.createElement(View105, { style: [messagesContainerStyle, { flex: 1 }] }, /* @__PURE__ */ React126.createElement(
@@ -30061,7 +30233,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       data_type: "attachments"
     };
   };
-  onSendText = (message, shouldResetInputToolbar = true, data_type = "") => {
+  onSendText = guard("Sending a message", (message, shouldResetInputToolbar = true, data_type = "") => {
     if (this.isSendBlocked()) {
       return;
     }
@@ -30094,7 +30266,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         });
       }
     }
-  };
+  });
   renderQuickRepliesView = (props) => {
     const itemClick = (item) => {
       this.computePostBack(item, TEMPLATE_TYPES.QUICK_REPLIES);
@@ -30180,7 +30352,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       });
     }
   };
-  onSend = ({
+  onSend = guard("Sending a message", ({
     message = {
       text: ""
     },
@@ -30223,7 +30395,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         }
       }, 100);
     }
-  };
+  });
   resolveRouteNameFromUrl = (url) => {
     if (!url) {
       return "";
@@ -30238,7 +30410,16 @@ var KoreChat = class _KoreChat extends React126.Component {
     return target;
   };
   handleInternalAppNavigation = (item = {}, template_type = "") => {
-    const navUrl = item?.navigationUrl || item?.url || item?.route || item?.actionUrl || item?.LinkUrl || item?.linkUrl || item?.linkurl || item?.routeName || "";
+    const navUrl = [
+      item?.navigationUrl,
+      item?.url,
+      item?.route,
+      item?.actionUrl,
+      item?.LinkUrl,
+      item?.linkUrl,
+      item?.linkurl,
+      item?.routeName
+    ].find((value) => typeof value === "string" && value) || "";
     this.allowNavigation = true;
     this.minimizeChat();
     if (this.props.onAppNavigation) {
@@ -30303,7 +30484,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       }
     }
   };
-  computePostBack = (item = {}, template_type = "") => {
+  computePostBack = guard("A button action", (item = {}, template_type = "") => {
     if (!item) {
       return;
     }
@@ -30317,7 +30498,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       case "text":
       case "dateTime":
       case "person":
-        let message = item?.utterance?.trim() || item?.title?.value?.trim() || item?.title?.trim() || item?.message?.trim();
+        let message = toText2(item?.utterance) || toText2(item?.title?.value) || toText2(item?.title) || toText2(item?.message);
         if (template_type === TEMPLATE_TYPES.QUICK_REPLIES) {
           if (item?.renderMsg) {
             message = item?.renderMsg;
@@ -30380,8 +30561,8 @@ var KoreChat = class _KoreChat extends React126.Component {
           }
         }
     }
-  };
-  onListItemClick = (template_type, item, isFromViewMore, theme) => {
+  });
+  onListItemClick = guard("A button action", (template_type, item, isFromViewMore, theme) => {
     if (template_type === TEMPLATE_TYPES.INTERNAL_APP_NAVIGATION_TEMPLATE || template_type === TEMPLATE_TYPES.CLAIM_MORE_DETAILS_TEMPLATE) {
       this.minimizeChat();
     }
@@ -30428,7 +30609,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         break;
       case TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE:
         if (!isFromViewMore) {
-          const title = item?.title?.trim() || "";
+          const title = toText2(item?.title);
           const msgToSend = typeof item?.payload === "string" && item.payload.trim().length > 0 ? item.payload.trim() : `DD_Download, ${title}`;
           this.onSend({
             message: { text: msgToSend },
@@ -30528,7 +30709,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         }
         break;
     }
-  };
+  });
   getDateRangeText(item) {
     if (!item?.startDate || !item?.endDate) {
       return void 0;
@@ -30568,7 +30749,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       }
     }
   };
-  onInputTextChanged = (text) => {
+  onInputTextChanged = guard("Typing", (text) => {
     if (isAgentConnect == true) {
       if (text.length == 0) {
         KoreBotClient7.getInstance()?.sendEvent("stop_typing", false);
@@ -30588,7 +30769,7 @@ var KoreChat = class _KoreChat extends React126.Component {
     if (this.props.text === null || this.props.text === void 0) {
       this.setState({ text });
     }
-  };
+  });
   notifyInputTextReset = () => {
     if (this.props.onInputTextChanged) {
       this.props.onInputTextChanged("");
@@ -31334,7 +31515,7 @@ var KoreChat = class _KoreChat extends React126.Component {
       };
     });
   }
-  computeMediaResult = (result) => {
+  computeMediaResult = guard("Attaching a file", (result) => {
     let totalLength = result?.length || 0;
     if (totalLength <= MAX_SOURCE_LIMIT) {
       let filesLessthan10Mb = result?.filter((item) => {
@@ -31419,7 +31600,7 @@ var KoreChat = class _KoreChat extends React126.Component {
     } else {
       this.showCustomToast(LIMIT_MESSAGE);
     }
-  };
+  });
   showCustomToast = (msg) => {
     Toast4.show({
       type: "error",
@@ -31428,20 +31609,11 @@ var KoreChat = class _KoreChat extends React126.Component {
       bottomOffset: 100
     });
   };
-  onHeaderActionsClick = (item) => {
+  onHeaderActionsClick = guard("A header action", (item) => {
     switch (item) {
       case HeaderIconsId.BACK:
         this.minimizeChat();
-        try {
-          if (this.props.navigation?.canGoBack?.()) {
-            this.allowNavigation = true;
-            this.props.navigation?.goBack?.();
-          } else {
-            BackHandler2.exitApp();
-          }
-        } catch (error) {
-          BackHandler2.exitApp();
-        }
+        this.goBack();
         break;
       case HeaderIconsId.MINIMISE:
         this.handleDialogMinimize();
@@ -31474,7 +31646,7 @@ var KoreChat = class _KoreChat extends React126.Component {
         }, 1e3);
         break;
     }
-  };
+  });
   renderHeader() {
     if (this.props.renderChatHeader) {
       return this.props.renderChatHeader();
@@ -31665,116 +31837,139 @@ var KoreChat = class _KoreChat extends React126.Component {
   renderSection = (render) => /* @__PURE__ */ React126.createElement(SectionErrorBoundary_default, { retryKey: this.state, render });
   render() {
     if (this.state.isInitialized === true && this.state.isThemeLoaded) {
-      const { wrapInSafeArea } = this.props;
-      const Wrapper = wrapInSafeArea ? SafeAreaView2 : View105;
-      const bgColor = this.state.themeData?.v3?.header?.bg_color || "#EAECF0";
-      const isWhiteStatus = isWhiteStatusBar(bgColor);
-      const isBlackStatus = isBlackStatusBar(bgColor);
-      return /* @__PURE__ */ React126.createElement(SafeAreaInsetsContext.Consumer, null, (insets) => {
-        const insetsTop = insets?.top ?? initialWindowMetrics?.insets?.top ?? 0;
-        const rawTopInset = insetsTop;
-        const statusBarHeight = Platform22.OS === "android" ? StatusBar3.currentHeight || 0 : 0;
-        const screenH = Dimensions37.get("screen").height;
-        const windowH = Dimensions37.get("window").height;
-        const potentialNavBar = Math.max(
-          0,
-          Math.round(screenH - windowH - (statusBarHeight || 0))
-        );
-        const rawBottomInset = insets?.bottom ?? initialWindowMetrics?.insets?.bottom ?? (potentialNavBar > 16 ? potentialNavBar : 0);
-        this.currentBottomInset = rawBottomInset;
-        let androidTopPadding = 0;
-        if (this.props.headerPaddingTop !== void 0) {
-          androidTopPadding = this.props.headerPaddingTop;
-        } else if (Platform22.OS === "android") {
-          if (wrapInSafeArea !== false) {
-            androidTopPadding = insetsTop > 0 ? Math.max(insetsTop, statusBarHeight) : statusBarHeight > 0 ? statusBarHeight : 36;
-          }
+      return /* @__PURE__ */ React126.createElement(
+        SectionErrorBoundary_default,
+        {
+          retryKey: this.state.themeData,
+          render: this.renderChat,
+          onError: this.onScreenError
         }
-        const defaultBottomPadding = this.state.androidKeyboardPadding === 0 && Platform22.OS === "android" && wrapInSafeArea !== false && rawBottomInset > 0 ? rawBottomInset : 0;
-        return /* @__PURE__ */ React126.createElement(ThemeProvider, { theme: this.state.themeData || null }, /* @__PURE__ */ React126.createElement(SendBlockedContext.Provider, { value: this.isSendBlocked() }, /* @__PURE__ */ React126.createElement(Wrapper, { style: [styles97.safeArea, { backgroundColor: bgColor }] }, /* @__PURE__ */ React126.createElement(
-          View105,
-          {
-            style: [
-              styles97.container,
-              {
-                flexDirection: "column",
-                paddingTop: androidTopPadding
-              }
-            ],
-            onLayout: this.onMainViewLayout
-          },
-          bgColor && !isWhiteStatus ? /* @__PURE__ */ React126.createElement(
-            StatusBar3,
-            {
-              barStyle: isBlackStatus ? "default" : "dark-content",
-              backgroundColor: bgColor
-            }
-          ) : /* @__PURE__ */ React126.createElement(
-            StatusBar3,
-            {
-              barStyle: "dark-content",
-              backgroundColor: Color_default.white
-            }
-          ),
-          this.renderSection(() => this.renderHeader()),
-          Platform22.OS === "ios" ? this.props.isKeyboardInternallyHandled !== false ? /* @__PURE__ */ React126.createElement(
-            KeyboardAvoidingView,
-            {
-              style: styles97.chat_body_container,
-              behavior: "padding",
-              keyboardVerticalOffset: (this.props.bottomOffset || 0) + (rawTopInset || 0)
-            },
-            this.renderSection(() => this.openFullScreenDialog()),
-            this.renderSection(() => this.renderMessages()),
-            this.renderSection(() => this.renderTypingIndicator()),
-            this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)),
-            this.renderSection(() => this.renderInputToolbar()),
-            this.state.activetheme && this.renderLoader(),
-            this.renderSection(() => this.renderAttachedBottomSheet()),
-            this.renderSection(() => this.renderMenuBottomSheet()),
-            this.renderSection(() => this.renderSeeMoreBottomSheet()),
-            this.renderSection(() => this.renderWelcomeScreenModel()),
-            this.renderSection(() => this.renderBackButtonDialog()),
-            /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })
-          ) : /* @__PURE__ */ React126.createElement(View105, { style: styles97.chat_body_container }, this.renderSection(() => this.openFullScreenDialog()), this.renderSection(() => this.renderMessages()), this.renderSection(() => this.renderTypingIndicator()), this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)), this.renderSection(() => this.renderInputToolbar()), this.state.activetheme && this.renderLoader(), this.renderSection(() => this.renderAttachedBottomSheet()), this.renderSection(() => this.renderMenuBottomSheet()), this.renderSection(() => this.renderSeeMoreBottomSheet()), this.renderSection(() => this.renderWelcomeScreenModel()), this.renderSection(() => this.renderBackButtonDialog()), /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })) : /* @__PURE__ */ React126.createElement(
-            View105,
-            {
-              style: [
-                styles97.chat_body_container,
-                {
-                  paddingBottom: this.state.androidKeyboardPadding > 0 ? this.state.androidKeyboardPadding : defaultBottomPadding
-                }
-              ]
-            },
-            this.renderSection(() => this.openFullScreenDialog()),
-            this.renderSection(() => this.renderMessages()),
-            this.renderSection(() => this.renderTypingIndicator()),
-            this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)),
-            this.renderSection(() => this.renderInputToolbar()),
-            this.state.activetheme && this.renderLoader(),
-            this.renderSection(() => this.renderAttachedBottomSheet()),
-            this.renderSection(() => this.renderMenuBottomSheet()),
-            this.renderSection(() => this.renderSeeMoreBottomSheet()),
-            this.renderSection(() => this.renderWelcomeScreenModel()),
-            this.renderSection(() => this.renderBackButtonDialog()),
-            /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })
-          ),
-          this.renderRestartChatLoader(),
-          /* @__PURE__ */ React126.createElement(
-            ExternalLinkDrawer_default,
-            {
-              visible: !!this.state.showLinkDrawer,
-              url: this.state.linkDrawerUrl || "",
-              bottomInset: rawBottomInset,
-              onContinue: this.continueToLink,
-              onClose: this.closeLinkDrawer
-            }
-          )
-        ))));
-      });
+      );
     }
     return /* @__PURE__ */ React126.createElement(View105, { style: styles97.container, onLayout: this.onInitialLayoutViewLayout }, this.renderLoading(), /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef }));
   }
+  /**
+   * The screen itself failed: show it again in the default colors, or, if it
+   * already uses them, let SafeKoreChat restart the chat.
+   */
+  onScreenError = (error) => {
+    if (!this.state.themeData || this.state.themeData === defaultTheme) {
+      this.setState(() => {
+        throw error;
+      });
+      return;
+    }
+    this.setState({ themeData: defaultTheme, activetheme: defaultTheme });
+  };
+  renderChat = () => {
+    const { wrapInSafeArea } = this.props;
+    const Wrapper = wrapInSafeArea ? SafeAreaView2 : View105;
+    const bgColor = this.state.themeData?.v3?.header?.bg_color || "#EAECF0";
+    const isWhiteStatus = isWhiteStatusBar(bgColor);
+    const isBlackStatus = isBlackStatusBar(bgColor);
+    return /* @__PURE__ */ React126.createElement(SafeAreaInsetsContext.Consumer, null, (insets) => {
+      const insetsTop = insets?.top ?? initialWindowMetrics?.insets?.top ?? 0;
+      const rawTopInset = insetsTop;
+      const statusBarHeight = Platform22.OS === "android" ? StatusBar3.currentHeight || 0 : 0;
+      const screenH = Dimensions37.get("screen").height;
+      const windowH = Dimensions37.get("window").height;
+      const potentialNavBar = Math.max(
+        0,
+        Math.round(screenH - windowH - (statusBarHeight || 0))
+      );
+      const rawBottomInset = insets?.bottom ?? initialWindowMetrics?.insets?.bottom ?? (potentialNavBar > 16 ? potentialNavBar : 0);
+      this.currentBottomInset = rawBottomInset;
+      let androidTopPadding = 0;
+      if (this.props.headerPaddingTop !== void 0) {
+        androidTopPadding = this.props.headerPaddingTop;
+      } else if (Platform22.OS === "android") {
+        if (wrapInSafeArea !== false) {
+          androidTopPadding = insetsTop > 0 ? Math.max(insetsTop, statusBarHeight) : statusBarHeight > 0 ? statusBarHeight : 36;
+        }
+      }
+      const defaultBottomPadding = this.state.androidKeyboardPadding === 0 && Platform22.OS === "android" && wrapInSafeArea !== false && rawBottomInset > 0 ? rawBottomInset : 0;
+      return /* @__PURE__ */ React126.createElement(ThemeProvider, { theme: this.state.themeData || null }, /* @__PURE__ */ React126.createElement(SendBlockedContext.Provider, { value: this.isSendBlocked() }, /* @__PURE__ */ React126.createElement(Wrapper, { style: [styles97.safeArea, { backgroundColor: bgColor }] }, /* @__PURE__ */ React126.createElement(
+        View105,
+        {
+          style: [
+            styles97.container,
+            {
+              flexDirection: "column",
+              paddingTop: androidTopPadding
+            }
+          ],
+          onLayout: this.onMainViewLayout
+        },
+        bgColor && !isWhiteStatus ? /* @__PURE__ */ React126.createElement(
+          StatusBar3,
+          {
+            barStyle: isBlackStatus ? "default" : "dark-content",
+            backgroundColor: bgColor
+          }
+        ) : /* @__PURE__ */ React126.createElement(
+          StatusBar3,
+          {
+            barStyle: "dark-content",
+            backgroundColor: Color_default.white
+          }
+        ),
+        this.renderSection(() => this.renderHeader()),
+        Platform22.OS === "ios" ? this.props.isKeyboardInternallyHandled !== false ? /* @__PURE__ */ React126.createElement(
+          KeyboardAvoidingView,
+          {
+            style: styles97.chat_body_container,
+            behavior: "padding",
+            keyboardVerticalOffset: (this.props.bottomOffset || 0) + (rawTopInset || 0)
+          },
+          this.renderSection(() => this.openFullScreenDialog()),
+          this.renderSection(() => this.renderMessages()),
+          this.renderSection(() => this.renderTypingIndicator()),
+          this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)),
+          this.renderSection(() => this.renderInputToolbar()),
+          this.state.activetheme && this.renderLoader(),
+          this.renderSection(() => this.renderAttachedBottomSheet()),
+          this.renderSection(() => this.renderMenuBottomSheet()),
+          this.renderSection(() => this.renderSeeMoreBottomSheet()),
+          this.renderSection(() => this.renderWelcomeScreenModel()),
+          this.renderSection(() => this.renderBackButtonDialog()),
+          /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })
+        ) : /* @__PURE__ */ React126.createElement(View105, { style: styles97.chat_body_container }, this.renderSection(() => this.openFullScreenDialog()), this.renderSection(() => this.renderMessages()), this.renderSection(() => this.renderTypingIndicator()), this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)), this.renderSection(() => this.renderInputToolbar()), this.state.activetheme && this.renderLoader(), this.renderSection(() => this.renderAttachedBottomSheet()), this.renderSection(() => this.renderMenuBottomSheet()), this.renderSection(() => this.renderSeeMoreBottomSheet()), this.renderSection(() => this.renderWelcomeScreenModel()), this.renderSection(() => this.renderBackButtonDialog()), /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })) : /* @__PURE__ */ React126.createElement(
+          View105,
+          {
+            style: [
+              styles97.chat_body_container,
+              {
+                paddingBottom: this.state.androidKeyboardPadding > 0 ? this.state.androidKeyboardPadding : defaultBottomPadding
+              }
+            ]
+          },
+          this.renderSection(() => this.openFullScreenDialog()),
+          this.renderSection(() => this.renderMessages()),
+          this.renderSection(() => this.renderTypingIndicator()),
+          this.renderSection(() => this.renderSTTview(this.state?.onSTTValue)),
+          this.renderSection(() => this.renderInputToolbar()),
+          this.state.activetheme && this.renderLoader(),
+          this.renderSection(() => this.renderAttachedBottomSheet()),
+          this.renderSection(() => this.renderMenuBottomSheet()),
+          this.renderSection(() => this.renderSeeMoreBottomSheet()),
+          this.renderSection(() => this.renderWelcomeScreenModel()),
+          this.renderSection(() => this.renderBackButtonDialog()),
+          /* @__PURE__ */ React126.createElement(CustomAlertComponent_default, { ref: this.alertRef })
+        ),
+        this.renderRestartChatLoader(),
+        /* @__PURE__ */ React126.createElement(
+          ExternalLinkDrawer_default,
+          {
+            visible: !!this.state.showLinkDrawer,
+            url: this.state.linkDrawerUrl || "",
+            bottomInset: rawBottomInset,
+            onContinue: this.continueToLink,
+            onClose: this.closeLinkDrawer
+          }
+        )
+      ))));
+    });
+  };
   onHistoryLoaded = (historyMessages2) => {
     const cleanHistory = (Array.isArray(historyMessages2) ? historyMessages2 : []).filter((msg) => {
       if (!msg) {
@@ -32239,6 +32434,90 @@ KoreChat.defaultProps = {
   menuItems: []
 };
 
+// bot-sdk/chat/SafeKoreChat.tsx
+init_Constant();
+var MAX_RECOVERIES = 2;
+var RECOVERY_RESET_MS = 6e4;
+var ChatRecovery = class extends React127.Component {
+  state = { hasError: false, recoveries: 0 };
+  lastErrorAt = 0;
+  static getDerivedStateFromError() {
+    KoreChat.isRecovering = true;
+    return { hasError: true };
+  }
+  componentDidCatch(error) {
+    console.warn("The chat screen failed:", error?.message || error);
+    const now = Date.now();
+    const recoveries = now - this.lastErrorAt > RECOVERY_RESET_MS ? 0 : this.state.recoveries;
+    this.lastErrorAt = now;
+    if (recoveries < MAX_RECOVERIES) {
+      this.setState({ hasError: false, recoveries: recoveries + 1 });
+    } else {
+      KoreChat.endFailedChat();
+    }
+  }
+  close = guard("Closing the chat", () => {
+    const { onClose, navigation, onHeaderActionsClick } = this.props.chatProps;
+    if (onClose) {
+      onClose();
+    } else if (navigation?.canGoBack?.()) {
+      navigation.goBack();
+    } else {
+      onHeaderActionsClick?.(HeaderIconsId.CLOSE);
+    }
+  });
+  render() {
+    if (this.state.hasError) {
+      return /* @__PURE__ */ React127.createElement(View106, { style: styles98.blank }, /* @__PURE__ */ React127.createElement(
+        TouchableOpacity57,
+        {
+          onPress: this.close,
+          style: styles98.close,
+          accessibilityRole: "button",
+          accessibilityLabel: "Close"
+        },
+        /* @__PURE__ */ React127.createElement(Text47, { style: styles98.closeText }, "\u2715")
+      ));
+    }
+    const { chatProps, chatRef } = this.props;
+    return /* @__PURE__ */ React127.createElement(
+      KoreChat,
+      {
+        ...chatProps,
+        ref: chatRef,
+        useDefaultTheme: this.state.recoveries > 0
+      }
+    );
+  }
+};
+var guardedCallbacks = /* @__PURE__ */ new WeakMap();
+var guardCallbacks = (props) => {
+  const result = {};
+  Object.keys(props).forEach((key) => {
+    const value = props[key];
+    const isCallback = typeof value === "function" && (/^(on|render)[A-Z]/.test(key) || key === "statusBarColor");
+    if (!isCallback) {
+      result[key] = value;
+      return;
+    }
+    if (!guardedCallbacks.has(value)) {
+      guardedCallbacks.set(value, guard(`Host app callback ${key}`, value));
+    }
+    result[key] = guardedCallbacks.get(value);
+  });
+  return result;
+};
+var SafeKoreChat = Object.assign(
+  React127.forwardRef((props, ref) => /* @__PURE__ */ React127.createElement(ChatRecovery, { chatProps: guardCallbacks(props), chatRef: ref })),
+  { resetSession: KoreChat.resetSession, append: KoreChat.append }
+);
+var SafeKoreChat_default = SafeKoreChat;
+var styles98 = StyleSheet96.create({
+  blank: { flex: 1, backgroundColor: "#FFFFFF" },
+  close: { alignSelf: "flex-end", marginTop: 48, marginRight: 8, padding: 12 },
+  closeText: { fontSize: 20, color: "#111827" }
+});
+
 // src/index.tsx
 init_helpers();
 init_Color();
@@ -32249,7 +32528,7 @@ try {
   console.warn("react-native-svg not available, SVG features will be disabled");
 }
 applyKoreBotClientPatches();
-var src_default = KoreChat;
+var src_default = SafeKoreChat_default;
 export {
   APP_STATE3 as APP_STATE,
   BOT_ICON_URL,

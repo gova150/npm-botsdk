@@ -257,7 +257,7 @@ export default class AdvancedListTemplate extends BaseView<
               onPress={() => {
                 if (this.props.onListItemClick) {
                   this.props.onListItemClick(
-                    this.props.payload?.template_type.trim(),
+                    this.props.payload?.template_type?.trim?.(),
                     this.props.payload?.listItems,
                     true,
                     this.props?.theme,
@@ -300,7 +300,7 @@ export default class AdvancedListTemplate extends BaseView<
           onPress={() => {
             if (item?.type && this.props.onListItemClick) {
               this.props.onListItemClick(
-                this.props.payload?.template_type.trim(),
+                this.props.payload?.template_type?.trim?.(),
                 {
                   ...item,
                 },
@@ -718,7 +718,7 @@ export default class AdvancedListTemplate extends BaseView<
               <TouchableOpacity
                 onPress={() => {
                   this.props.onListItemClick(
-                    this.props.payload?.template_type.trim(),
+                    this.props.payload?.template_type?.trim?.(),
                     { ...item, item_type: item_type },
                   );
                 }}
@@ -794,7 +794,7 @@ export default class AdvancedListTemplate extends BaseView<
                         });
 
                         this.props.onListItemClick(
-                          this.props.payload?.template_type.trim(),
+                          this.props.payload?.template_type?.trim?.(),
                           { ...option, item_type: item_type },
                         );
                       }}
@@ -887,6 +887,9 @@ export default class AdvancedListTemplate extends BaseView<
                 (btn: any) => btn.id === setSelectedId,
               );
 
+              if (!selectedItem[0]) {
+                return;
+              }
               let isSelect = !selectedItem[0].isChecked;
               let obj = {
                 ...selectedItem[0],

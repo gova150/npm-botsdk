@@ -248,7 +248,7 @@ export function isWhiteStatusBar(color: any): boolean {
   // console.log(color);
 
   // If color is null, undefined, or explicitly 'white', return true
-  if (!color || color.toLowerCase() === 'white') {
+  if (typeof color !== 'string' || !color || color.toLowerCase() === 'white') {
     return true;
   }
 
@@ -281,7 +281,7 @@ function isDarkColor(
 export function isBlackStatusBar(color: any): boolean {
   // console.log('isBlackStatusBar color --------->:', color);
 
-  if (!color || color.toLowerCase() === 'black') {
+  if (typeof color !== 'string' || !color || color.toLowerCase() === 'black') {
     return true;
   }
 

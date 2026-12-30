@@ -138,7 +138,7 @@ export default class DropdownTemplate extends BaseView<
                   if (!item) {
                     return;
                   }
-                  this.props.onListItemClick(
+                  this.props.onListItemClick?.(
                     this.props.payload.template_type,
                     {
                       title: item?.title,

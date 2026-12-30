@@ -505,6 +505,18 @@ You can override the branding API font family globally and use your host applica
 
 ---
 
+## 🛡️ Host App Setup for a Stable Chat
+
+The SDK catches errors inside the chat screen, button taps and your `on…` / `render…` callbacks, so they don't close your app. Callback errors are logged with `console.warn`. A few things have to be set up in the host app:
+
+* **Login token:** `getJwtToken` should return a promise that resolves with a valid token within 30 seconds, and rejects if the login has expired. The chat then shows "Unable to connect" with **Try again**.
+* **Logout:** call `resetSession()` when the user logs out.
+* **Leaving the chat:** pass `navigation` or `onClose`. The SDK never exits the app: if there is no screen to go back to, the header buttons keep the chat open, and the Android back button is left to your app.
+* **iOS permissions:** add every `UsageDescription` key from [Platform Setup](#step-3-platform-setup). iOS closes an app that opens the camera, microphone or speech recognition without them.
+* **Android with `react-native-screens`:** follow that library's `MainActivity` setup (`super.onCreate(null)`). Without it, the app can crash when Android restores it after closing it in the background.
+
+---
+
 ## 🧭 App Navigation (ChatBot to Root Application)
 
 The SDK provides built-in support for the `internal_app_navigation` template. It renders a title message and one or more full-width action buttons that navigate the user from the SDK ChatBot directly to a target screen in the root host application.

@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {ReactNode, RefObject} from 'react';
 import {
+  AppState,
   Platform,
   StyleSheet,
   View,
@@ -32,6 +33,7 @@ import InputToolbar from './components/InputToolbar';
 import MessageContainer from './components/MessageContainer';
 import NetInfo from '@react-native-community/netinfo';
 import {ThemeProvider} from '../theme/ThemeContext';
+import {defaultTheme} from '../theme/AppTheme';
 import {getBubbleTheme, getButtonTheme} from '../theme/themeHelper';
 import {
   MIN_COMPOSER_HEIGHT,
@@ -77,6 +79,8 @@ type ExtendedKoreBotClient = ReturnType<typeof KoreBotClient.getInstance> & {
   getConnectionState?(): number;
   getConnectionStatus?(): string | undefined;
   retryConnection?(): void;
+  updateBotConfig?(config: BotConfigModel): void;
+  resumeConnection?(awayMs: number): void;
   setCachedMessages?(messages: any[]): void;
   getCachedMessages?(): any[];
   clearCachedMessages?(): void;
@@ -160,6 +164,8 @@ import StartNewChatFooter from './components/StartNewChatFooter';
 import ConnectionStatusBar from './components/ConnectionStatusBar';
 import SectionErrorBoundary from './components/SectionErrorBoundary';
 import {SendBlockedContext} from './ConnectionContext';
+import {guard, toText} from '../utils/safeCall';
+import {sanitizeTheme} from '../theme/sanitizeTheme';
 import ArcSpinnerLoader from '../components/ArcSpinnerLoader';
 import { downloadPdfDataResponse } from '../templates/PdfDataResponseTemplate';
 
@@ -267,6 +273,8 @@ interface KoraChatProps {
   headerStyle?: any;
   isKeyboardInternallyHandled?: boolean;
   bottomOffset?: number;
+  /** Internal: ignore the bot's branding after the screen failed. */
+  useDefaultTheme?: boolean;
   templateInjection?: Map<
     string,
     CustomTemplate<CustomViewProps, CustomViewState>
@@ -333,6 +341,19 @@ export default class KoreChat extends React.Component<
     resetSession();
   };
 
+  /** Internal: the screen failed and is restarting; keep the session. */
+  public static isRecovering = false;
+
+  /** Internal: the screen could not be restarted; end the session. */
+  public static endFailedChat = () => {
+    KoreChat.isRecovering = false;
+    isMinimizedWindow = false;
+    cachedChatMessages = [];
+    const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+    botClient?.clearCachedMessages?.();
+    botClient?.disconnect?.();
+  };
+
   _messageContainerRef: RefObject<any> = React.createRef()
   // MessageContainer instance (scroll-to-message-top API); _messageContainerRef is its FlatList.
   _messageListRef: RefObject<MessageContainer> = React.createRef();
@@ -353,6 +374,15 @@ export default class KoreChat extends React.Component<
   _unsubscribeStartNewChat?: () => void;
   _restartChatTimeout?: any;
   _linkDrawerTimeout?: any;
+  _initTimeout?: any;
+  _appStateSubscription?: any;
+  _backgroundedAt?: number;
+  /** init() has run; before that there is no connection to restore. */
+  _isStarted = false;
+  /** The chat could not start with the given `botConfig`. */
+  _isStartFailed = false;
+  /** The client has no login to retry: "Try again" has to run init(). */
+  _needsInit = false;
   backHandler: any;
   unsubscribeNavigation: any;
   allowNavigation: boolean = false;
@@ -599,24 +629,69 @@ export default class KoreChat extends React.Component<
     );
   };
 
-  private retryConnection = () => {
-    (KoreBotClient.getInstance() as ExtendedKoreBotClient).retryConnection?.();
+  private retryConnection = guard('Retrying the connection', () => {
+    if (this._needsInit) {
+      this.init();
+      return;
+    }
+    const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+    botClient.updateBotConfig?.(this.props.botConfig);
+    botClient.retryConnection?.();
+  });
+
+  /** Shows "Unable to connect"; "Try again" then starts from the beginning. */
+  private showNotConnected = () => {
+    this._needsInit = true;
+    this.setState({
+      connectionStatus: CONNECTION_STATUS.FAILED,
+      showLoader: false,
+      isThemeLoaded: true,
+    });
   };
 
+  /**
+   * Connects the chat. Runs from a timer, where an uncaught error would close
+   * the host app, e.g. when `botConfig` has no token because its login expired.
+   */
   private init = () => {
-    if (!this.props.botConfig) {
-      setTimeout(() => {
-        try {
-          if (this.props.navigation?.canGoBack?.()) {
-            this.props.navigation?.goBack?.();
-          } else {
-            BackHandler.exitApp();
-          }
-        } catch (error) {
-          BackHandler.exitApp();
-        }
-      }, 5000);
+    this._isStarted = true;
+    this._isStartFailed = false;
+    this._needsInit = false;
+    try {
+      this.startClient();
+    } catch (error: any) {
+      console.warn('Unable to start the chat:', error?.message);
+      this._isStartFailed = true;
+      this.showNotConnected();
+      this.finishRestartChat();
+    }
+  };
+
+  private onAppStateChange = (nextState: string) => {
+    if (nextState === 'background') {
+      this._backgroundedAt = Date.now();
       return;
+    }
+    if (nextState !== 'active' || !this._backgroundedAt) {
+      return;
+    }
+    const awayMs = Date.now() - this._backgroundedAt;
+    this._backgroundedAt = undefined;
+    if (
+      !this._isStarted ||
+      this._needsInit ||
+      StartNewChatManager.getInstance().isVisible()
+    ) {
+      return;
+    }
+    const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+    botClient.updateBotConfig?.(this.props.botConfig);
+    botClient.resumeConnection?.(awayMs);
+  };
+
+  private startClient = () => {
+    if (!this.props.botConfig) {
+      throw new Error('botConfig is missing');
     }
     const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
 
@@ -770,7 +845,10 @@ export default class KoreChat extends React.Component<
   };
 
   private getThemeData = () => {
-    this.themApi?.getThemeAPI(this.props.botConfig, (data: any) => {
+    this.themApi?.getThemeAPI(this.props.botConfig, (response: any) => {
+      const data = this.props.useDefaultTheme
+        ? null
+        : sanitizeTheme(response);
       if (data?.v3) {
         if (data.v3.header?.buttons?.reconnect) {
           data.v3.header.buttons.reconnect.show = false;
@@ -839,17 +917,22 @@ export default class KoreChat extends React.Component<
       return true;
     }
     this.minimizeChat();
+    // Nothing to go back to: leave it to the host app, then to Android.
+    return this.goBack();
+  };
+
+  /** Goes to the previous screen; false if there is none. Never exits the app. */
+  private goBack = (): boolean => {
     try {
       if (this.props.navigation?.canGoBack?.()) {
         this.allowNavigation = true;
-        this.props.navigation?.goBack?.();
-      } else {
-        BackHandler.exitApp();
+        this.props.navigation.goBack();
+        return true;
       }
-    } catch (error) {
-      BackHandler.exitApp();
+    } catch (error: any) {
+      console.warn('Unable to go back:', error?.message);
     }
-    return true;
+    return false;
   };
 
   private handleDialogCancel = () => {
@@ -933,35 +1016,13 @@ export default class KoreChat extends React.Component<
       return;
     }
     
-    setTimeout(() => {
-      try {
-        if (this.props.navigation?.canGoBack?.()) {
-          this.allowNavigation = true;
-          this.props.navigation.goBack();
-        } else {
-          BackHandler.exitApp();
-        }
-      } catch (error) {
-        BackHandler.exitApp();
-      }
-    }, 100);
+    setTimeout(this.goBack, 100);
   };
 
   private handleDialogMinimize = () => {
     this.minimizeChat();
     this.setState({ showBackButtonDialog: false });
-    setTimeout(() => {
-      try {
-        if (this.props.navigation?.canGoBack?.()) {
-          this.allowNavigation = true; // Set flag to allow navigation
-          this.props.navigation.goBack();
-        } else {
-          BackHandler.exitApp();
-        }
-      } catch (error) {
-        BackHandler.exitApp();
-      }
-    }, 100);
+    setTimeout(this.goBack, 100);
   };
 
   private externalLinkHandler = (url: string, item?: any) => {
@@ -1042,10 +1103,16 @@ export default class KoreChat extends React.Component<
         isReconnecting: false,
         showBackButtonDialog: false,
       });
+      // Reset by the host app, e.g. on logout, while the chat is open. Don't log
+      // in again without the user asking: it could be the previous user's login.
+      if (this._isStarted && !this.state.isRestartingChat) {
+        this.showNotConnected();
+      }
     }
   };
 
   componentDidMount() {
+    KoreChat.isRecovering = false;
     this.syncExternalLinkHandler();
     registerLinkAlertHandler(this.showLinkDrawer);
     if (this.props.fontFamily) {
@@ -1092,6 +1159,10 @@ export default class KoreChat extends React.Component<
         isOffline: isConnected === false,
       });
     });
+    this._appStateSubscription = AppState.addEventListener(
+      'change',
+      this.onAppStateChange,
+    );
     botClient.setSessionActive(true);
     if (isAndroid) {
       this.backHandler = BackHandler.addEventListener('hardwareBackPress', this.handleBackPress);
@@ -1142,7 +1213,7 @@ export default class KoreChat extends React.Component<
       setTimeout(() => this.keepScrollPosition(false), 100);
     });
 
-    setTimeout(() => {
+    this._initTimeout = setTimeout(() => {
       // Stay disconnected while the "Start a new chat" footer is shown;
       // startNewChat() connects a new session.
       if (StartNewChatManager.getInstance().isVisible()) {
@@ -1160,6 +1231,9 @@ export default class KoreChat extends React.Component<
     unregisterExternalLinkHandler(this.externalLinkHandler);
     unregisterLinkAlertHandler(this.showLinkDrawer);
     clearTimeout(this._linkDrawerTimeout);
+    clearTimeout(this._initTimeout);
+    this._appStateSubscription?.remove?.();
+    this._appStateSubscription = undefined;
     this._unsubscribeConn?.();
     this._unsubscribeConn = undefined;
     this._unsubscribeSessionReset?.();
@@ -1187,7 +1261,7 @@ export default class KoreChat extends React.Component<
     botClient.removeAllListeners(RTM_EVENT.ON_EVENTS);
 
     // Only close WebSocket and clear cache if NOT minimized
-    if (!isMinimizedWindow) {
+    if (!isMinimizedWindow && !KoreChat.isRecovering) {
       botClient?.disconnect();
       cachedChatMessages = [];
       botClient?.clearCachedMessages?.();
@@ -1200,6 +1274,17 @@ export default class KoreChat extends React.Component<
 
     if (this.props.onExternalLinkClick !== prevProps.onExternalLinkClick) {
       this.syncExternalLinkHandler();
+    }
+
+    if (this.props.botConfig !== prevProps.botConfig && this.props.botConfig) {
+      if (this._isStartFailed) {
+        // The host app now has a config, e.g. its token has arrived.
+        this.init();
+      } else if (!this._needsInit) {
+        (
+          KoreBotClient.getInstance() as ExtendedKoreBotClient
+        ).updateBotConfig?.(this.props.botConfig);
+      }
     }
 
     if (this.props.messages !== prevProps.messages) {
@@ -1403,7 +1488,7 @@ export default class KoreChat extends React.Component<
     return null;
   };
 
-  private processMessage = (newMessages: any) => {
+  private processMessage = guard('Handling a message', (newMessages: any) => {
     
     let modifiedMessages: any = null;
     const itemId = getItemId();
@@ -1597,7 +1682,7 @@ export default class KoreChat extends React.Component<
         this.textToSpeech(newMessages);
       }, 1000);
     }
-  };
+  });
   private stopTTS = async () => {
     if (!this.ttsModule || !this.isTTSAvailable) {
       return;
@@ -1711,7 +1796,7 @@ export default class KoreChat extends React.Component<
       message.message[0].component.payload.payload.template_type === TEMPLATE_TYPES.RESET_PIN_TEMPLATE);
   }
 
-  private textToSpeech = (botResponse: any) => {
+  private textToSpeech = guard('Text to speech', (botResponse: any) => {
     if (!this.state.isTTSenable) {
       this.stopTTS();
       return;
@@ -1768,7 +1853,7 @@ export default class KoreChat extends React.Component<
         }
       }
     }
-  };
+  });
 
   private initLocale = () => {
     LocalizationManager.initializeLocale(this.props.locale);
@@ -1905,16 +1990,16 @@ export default class KoreChat extends React.Component<
   };
 
   /** Keyboard / composer resize: keep the anchored reply or the bottom in view. */
-  private keepScrollPosition = (animated = true) => {
+  private keepScrollPosition = guard('Scrolling', (animated = true) => {
     const list = this._messageListRef.current;
     if (list) {
       list.keepScrollPosition(animated);
     } else {
       this.scrollToBottom(animated);
     }
-  };
+  });
 
-  private scrollToBottom = (animated = true) => {
+  private scrollToBottom = guard('Scrolling', (animated = true) => {
     const list = this._messageListRef.current;
     if (list) {
       list.scrollToBottom(animated);
@@ -1931,7 +2016,7 @@ export default class KoreChat extends React.Component<
         });
       }
     }
-  };
+  });
 
   private renderMessages = (): ReactNode => {
     const {messagesContainerStyle, ...messagesContainerProps} = this.props;
@@ -2014,7 +2099,7 @@ export default class KoreChat extends React.Component<
       data_type: 'attachments',
     };
   };
-  onSendText = (
+  onSendText = guard('Sending a message', (
     message: any,
     shouldResetInputToolbar = true,
     data_type = '',
@@ -2055,7 +2140,7 @@ export default class KoreChat extends React.Component<
         });
       }
     }
-  };
+  });
   private renderQuickRepliesView = (props: any) => {
     const itemClick = (item: any) => {
       this.computePostBack(item, TEMPLATE_TYPES.QUICK_REPLIES);
@@ -2160,7 +2245,7 @@ export default class KoreChat extends React.Component<
     }
   };
 
-  private onSend = ({
+  private onSend = guard('Sending a message', ({
     message = {
       text: '',
     },
@@ -2215,7 +2300,7 @@ export default class KoreChat extends React.Component<
         }
       }, 100);
     }
-  };
+  });
 
   private resolveRouteNameFromUrl = (url: string): string => {
     if (!url) {
@@ -2235,15 +2320,16 @@ export default class KoreChat extends React.Component<
 
   private handleInternalAppNavigation = (item: any = {}, template_type = '') => {
     const navUrl =
-      item?.navigationUrl ||
-      item?.url ||
-      item?.route ||
-      item?.actionUrl ||
-      item?.LinkUrl ||
-      item?.linkUrl ||
-      item?.linkurl ||
-      item?.routeName ||
-      '';
+      [
+        item?.navigationUrl,
+        item?.url,
+        item?.route,
+        item?.actionUrl,
+        item?.LinkUrl,
+        item?.linkUrl,
+        item?.linkurl,
+        item?.routeName,
+      ].find(value => typeof value === 'string' && value) || '';
 
     this.allowNavigation = true;
     // Trigger minimize button functionality instead of closing:
@@ -2321,7 +2407,7 @@ export default class KoreChat extends React.Component<
     }
   };
 
-  private computePostBack = (item: any = {}, template_type = '') => {
+  private computePostBack = guard('A button action', (item: any = {}, template_type = '') => {
     if (!item) {
       return;
     }
@@ -2336,10 +2422,10 @@ export default class KoreChat extends React.Component<
       case 'dateTime':
       case 'person':
         let message =
-          item?.utterance?.trim() ||
-          item?.title?.value?.trim() ||
-          item?.title?.trim() ||
-          item?.message?.trim();
+          toText(item?.utterance) ||
+          toText(item?.title?.value) ||
+          toText(item?.title) ||
+          toText(item?.message);
         if (template_type === TEMPLATE_TYPES.QUICK_REPLIES) {
           if (item?.renderMsg) {
             message = item?.renderMsg;
@@ -2426,9 +2512,9 @@ export default class KoreChat extends React.Component<
           }
         }
     }
-  };
+  });
 
-  private onListItemClick = (
+  private onListItemClick = guard('A button action', (
     template_type?: string,
     item?: any,
     isFromViewMore?: boolean,
@@ -2490,7 +2576,7 @@ export default class KoreChat extends React.Component<
         break;
       case TEMPLATE_TYPES.PDF_DOWNLOAD_TEMPLATE:
         if (!isFromViewMore) {
-          const title = item?.title?.trim() || '';
+          const title = toText(item?.title);
           const msgToSend =
             typeof item?.payload === 'string' && item.payload.trim().length > 0
               ? item.payload.trim()
@@ -2610,7 +2696,7 @@ export default class KoreChat extends React.Component<
         }
         break;
     }
-  };
+  });
 
   private getDateRangeText(item: any) {
     if (!item?.startDate || !item?.endDate) {
@@ -2660,7 +2746,7 @@ export default class KoreChat extends React.Component<
     }
   };
 
-  private onInputTextChanged = (text: string) => {
+  private onInputTextChanged = guard('Typing', (text: string) => {
 
     if (isAgentConnect == true){
       if (text.length == 0){
@@ -2682,7 +2768,7 @@ export default class KoreChat extends React.Component<
     if (this.props.text === null || this.props.text === undefined) {
       this.setState({text});
     }
-  };
+  });
 
   private notifyInputTextReset = () => {
     if (this.props.onInputTextChanged) {
@@ -3548,7 +3634,7 @@ export default class KoreChat extends React.Component<
     });
   }
 
-  private computeMediaResult = (result: any) => {
+  private computeMediaResult = guard('Attaching a file', (result: any) => {
     let totalLength = result?.length || 0;
 
     if (totalLength <= MAX_SOURCE_LIMIT) {
@@ -3640,7 +3726,7 @@ export default class KoreChat extends React.Component<
     } else {
       this.showCustomToast(LIMIT_MESSAGE);
     }
-  };
+  });
 
   private showCustomToast = (msg: any) => {
     // Toast.showWithGravity(msg, Toast.LONG, Toast.BOTTOM);
@@ -3652,21 +3738,11 @@ export default class KoreChat extends React.Component<
     });
   };
 
-  private onHeaderActionsClick = (item: any) => {
+  private onHeaderActionsClick = guard('A header action', (item: any) => {
     switch (item) {
       case HeaderIconsId.BACK:
         this.minimizeChat();
-        try {
-          if (this.props.navigation?.canGoBack?.()) {
-            this.allowNavigation = true;
-            this.props.navigation?.goBack?.();
-          } else {
-            BackHandler.exitApp();
-          }
-        } catch (error) {
-          BackHandler.exitApp();
-        }
-
+        this.goBack();
         break;
 
       case HeaderIconsId.MINIMISE:
@@ -3702,7 +3778,7 @@ export default class KoreChat extends React.Component<
         }, 1000);
         break;
     }
-  };
+  });
   private renderHeader(): React.ReactNode {
     if (this.props.renderChatHeader) {
       return this.props.renderChatHeader();
@@ -3923,6 +3999,37 @@ export default class KoreChat extends React.Component<
 
   render() {
     if (this.state.isInitialized === true && this.state.isThemeLoaded) {
+      return (
+        <SectionErrorBoundary
+          retryKey={this.state.themeData}
+          render={this.renderChat}
+          onError={this.onScreenError}
+        />
+      );
+    }
+    return (
+      <View style={styles.container} onLayout={this.onInitialLayoutViewLayout}>
+        {this.renderLoading()}
+        <CustomAlertComponent ref={this.alertRef} />
+      </View>
+    );
+  }
+
+  /**
+   * The screen itself failed: show it again in the default colors, or, if it
+   * already uses them, let SafeKoreChat restart the chat.
+   */
+  private onScreenError = (error: any) => {
+    if (!this.state.themeData || this.state.themeData === defaultTheme) {
+      this.setState(() => {
+        throw error;
+      });
+      return;
+    }
+    this.setState({themeData: defaultTheme, activetheme: defaultTheme});
+  };
+
+  private renderChat = (): React.ReactNode => {
       const {wrapInSafeArea} = this.props;
       const Wrapper = wrapInSafeArea ? SafeAreaView : View;
       const bgColor = this.state.themeData?.v3?.header?.bg_color || '#EAECF0';
@@ -4082,14 +4189,7 @@ export default class KoreChat extends React.Component<
           }}
         </SafeAreaInsetsContext.Consumer>
       );
-    }
-    return (
-      <View style={styles.container} onLayout={this.onInitialLayoutViewLayout}>
-        {this.renderLoading()}
-        <CustomAlertComponent ref={this.alertRef} />
-      </View>
-    );
-  }
+  };
 
   private onHistoryLoaded = (historyMessages: any[]) => {
     const cleanHistory = (Array.isArray(historyMessages) ? historyMessages : [])

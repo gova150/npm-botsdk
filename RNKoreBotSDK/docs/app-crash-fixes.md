@@ -2,15 +2,20 @@
 
 **Product:** React Native Bot SDK
 **Audience:** Developers, QA, Product
-**Status:** Code complete and built. Device testing pending. Not released.
+**Status:** Code complete and built. Not published to npm.
+
+| Round | Content | Testers |
+| ----- | ------- | ------- |
+| 1 | Error boundaries, incomplete data, connection loss, session expiry | Have this build |
+| 2 | Login and app switching (4.7), last crash paths (4.8) | Need a new build |
 
 ## 1. Summary
 
-A TestFlight user reported that the app crashed when they returned from Safari after about 20 minutes of chat use with idle gaps.
+A TestFlight user reported that the app crashed when they returned from Safari after about 20 minutes of chat use with idle gaps. Testers later reported a crash on real devices when switching apps after about 25 minutes of chat.
 
 We checked the SDK's JavaScript code for anything that could crash the host app, and fixed every problem we found. We also fixed what the user sees when the session expires or the connection is lost while the app is idle.
 
-**The exact cause of the reported crash is not confirmed.** We do not have the crash report from the device. The fixes remove the crash paths found in the SDK, but only the crash report, or a repeat of the same steps on a device, can show whether one of them was the cause. Native iOS code was not covered.
+**The exact cause of the reported crashes is not confirmed.** We do not have a crash report or the source of the client's app. The fixes remove the crash paths found in the SDK's JavaScript code. The SDK cannot prevent crashes in the client's own code or in native code, or the phone closing the app to free memory.
 
 | Area | Before | Now |
 | ---- | ------ | --- |
@@ -18,16 +23,30 @@ We checked the SDK's JavaScript code for anything that could crash the host app,
 | Header, message list, input area or a popup fails to display | Could crash the app | Only that part is hidden; the rest keeps working |
 | Tapping a feedback, file link or PDF card with incomplete data | Could crash the app | No crash |
 | Login fails after the chat was closed | Raised an uncaught error | Logged only |
+| Chat opened without a token, e.g. the client's login expired | Could crash the app | "Unable to connect" with **Try again** |
+| The main chat screen fails, e.g. a branding color in the wrong format | Could crash the app | Default colors are used, or the chat restarts by itself. No error is shown. |
+| Tapping a button whose data has the wrong format | Could crash the app | No crash |
+| A callback of the client's app fails | Could crash the app | Logged only |
+| Back, Close or Minimise with no screen to go back to (Android) | The SDK exited the app, which looks like a crash | The SDK never exits the app |
 | Connection lost | User could type messages that never reached the bot | Sending is blocked and a spinner is shown |
 | Session expired while idle or in the background | Normal input box on a finished conversation | "Start a new chat" is shown |
 
-## 2. Reported issue
+## 2. Reported issues
+
+**First report (TestFlight)**
 
 1. The user chatted for about 20 minutes, with idle gaps.
 2. The user tapped an external link, and Safari opened.
 3. The user returned to the app, and the "App Crashed" alert appeared.
 
 The platform ends a session after about 5 to 6 minutes without user input. Returning from Safari can therefore mean an expired session, a lost connection, or both.
+
+**Second report (testers, real devices)**
+
+1. The user chatted for about 25 minutes.
+2. The user switched to another app, and the app crashed.
+
+The client's app logs the user in and passes the token to the SDK through a promise (`getJwtToken`). We therefore also checked the login, the WebSocket connection, messages, app switching and background use.
 
 A related problem was seen on the emulator: after an idle period, the login call (`jwtgrant`) returned HTTP 500 and the chat kept switching between states.
 
@@ -95,6 +114,31 @@ An error boundary only catches errors while drawing. Errors in taps and timers h
 
 The full rules are in the feature specification, sections 1.1 to 1.9 (`docs/survey-live-agent-start-new-chat.md`).
 
+### 4.7 Login and app switching (round 2)
+
+| Situation | Before | Now |
+| --------- | ------ | --- |
+| Chat opened with an empty token or incomplete `botConfig` | Uncaught error in a timer | "Unable to connect". Connects by itself when the client's app passes a new config with a token. |
+| Chat opened without `botConfig` | Went back or exited the app after 5 seconds | "Unable to connect", and the app stays open |
+| Token, `jwtgrant`, socket URL or socket does not answer | Endless spinner | "Unable to connect" after 30 seconds per step |
+| `jwtgrant` answers without `authorization` | Endless spinner, or repeated logins without a limit | Up to 4 tries, then "Unable to connect" |
+| User returns from another app | No connection check | The connection is checked and restored if needed |
+| Fixed token (`jwtToken`) expired | **Try again** used the old token | The latest `botConfig` is used |
+| `resetSession()` while the chat is open | The chat never reconnected | "Unable to connect" with **Try again** |
+| Chat closed within a second of opening | Still logged in afterwards | No login |
+
+After `resetSession()` the chat does not log in by itself, because that could connect the previous user after a logout.
+
+### 4.8 Last crash paths (round 2)
+
+- **Main chat screen:** colors that React Native cannot use are removed from the branding, so the default color is used. If the screen still fails, it is drawn again in the default colors. If the chat component itself fails, it restarts by itself and keeps its messages and connection. The user sees no error text.
+- **Repeated failure:** after two restarts, a third failure shows a blank screen with only a ✕ to close it, and the session ends. The count starts again if a minute passes between failures.
+- **Taps and timers:** titles, messages and links that are not text no longer cause an error. The chat's main tap, typing, send and scroll actions are also protected, so an unexpected error is only logged.
+- **Callbacks of the client's app:** all `on…` and `render…` props and `statusBarColor` are protected.
+- **Leaving the chat:** all `exitApp()` calls were removed. If there is no screen to go back to, the header buttons keep the chat open. The Android back button is left to the client's app, and then to Android, which may leave the app as it normally does.
+
+The client does not need to change how the SDK is used. Setup notes are in `README.md`, "Host App Setup for a Stable Chat".
+
 ## 5. Test results
 
 **Automated tests** (Node.js with a simulated React Native environment)
@@ -107,6 +151,14 @@ The full rules are in the feature specification, sections 1.1 to 1.9 (`docs/surv
 | Connection lost, login failures, network changes (17 scenarios) | Not comparable | All pass |
 | Session end and expiry (12 scenarios) | Not comparable | All pass |
 
+| Login cases from 4.7, iOS and Android settings | Empty token raised an uncaught error; missing config exited the app | All pass |
+| Damaged messages and button taps (about 38,000 cases) | 24 places raised an uncaught error | 0 |
+| Main screen failure and bad branding colors, drawn with React | The whole screen was removed | The chat recovers |
+| Every callback of the client's app fails | Errors were not caught | 0 uncaught errors |
+| 200 dropped connections in a row | Reconnects | Reconnects |
+
+The round 2 rows compare with the code just before each change, not with the original code.
+
 The type check shows the same 67 errors as before the changes. The build succeeds.
 
 **Live tests** (SDK connection code against the sample bot, without the app screen)
@@ -116,10 +168,19 @@ The type check shows the same 67 errors as before the changes. The build succeed
 | Session expires while connected | `Session_End` after about 6 minutes, then the closing message. The session was marked as ended 2 seconds later. |
 | Session expires while disconnected | Reported as inactive after the reconnect. The session was marked as ended 2 seconds later. |
 
+**Simulator test** (iOS, release build, round 1 code)
+
+25 minutes of chat, 8 minutes in Safari, then back to the app: no crash. The version before round 1 did not crash in this test either, so the reported crash was not reproduced.
+
+Round 2 has not been tested in a real app or on a device.
+
 ## 6. Device test checklist
 
 Run on a release build (TestFlight), on iOS and Android.
 
+- [ ] Chat for **25 minutes**, switch to another app, then return. The app stays open.
+- [ ] Let the login of the client's app expire while the chat is in the background, then return. The app stays open.
+- [ ] Android: use Back, Close and Minimise in the chat. The app does not close unexpectedly.
 - [ ] Tap an external link, stay in the browser for **more than 6 minutes**, then return. The app stays open and shows "Start a new chat".
 - [ ] Do the same, but return after **1 minute**. The conversation continues.
 - [ ] Leave the chat open and idle for more than 6 minutes. The closing message appears, then "Start a new chat".
@@ -132,21 +193,28 @@ Run on a release build (TestFlight), on iOS and Android.
 
 | Point | What is needed |
 | ----- | -------------- |
-| Cause of the TestFlight crash | The crash report from TestFlight or App Store Connect |
+| Cause of the reported crashes | A crash report from TestFlight, App Store Connect or the device. If the app still crashes with the round 2 build, check whether it also crashes with the chat closed, which would point to the client's app. |
+| Round 2 build | Delivery to the testers |
 | `jwtgrant` returning HTTP 500 | Investigation on the server side. The SDK now retries, but does not fix the cause. |
 | Survey after a live agent chat | Device test. If the platform sends `Session_End` before the user answers, the survey can no longer be sent. |
 | End-of-chat texts | The final texts. The current ones are placeholders. |
 
 ## 8. Changed files
 
-All paths are under `bot-sdk/`.
+Paths are under `bot-sdk/`, unless they start with `src/` or are `README.md`.
 
 | File | Change |
 | ---- | ------ |
-| `utils/patchKoreBotClient.ts` | Connection status, retries, connection check, session end detection |
+| `utils/patchKoreBotClient.ts` | Connection status, retries, connection check, session end detection, 30-second limit per login step |
 | `utils/StartNewChatManager.ts` | Full stop ignored in end-of-chat texts |
 | `utils/dropEmptyListItems.ts` (new) | Removes empty entries from template lists |
-| `chat/KoreChat.tsx` | Send blocking, listener cleanup, section error boundaries, empty message filter |
+| `chat/KoreChat.tsx` | Send blocking, listener cleanup, section error boundaries, empty message filter, safe start, app switching, protected actions, no `exitApp()` |
+| `chat/SafeKoreChat.tsx` (new) | Restarts the chat if it fails; protects the callbacks of the client's app |
+| `utils/safeCall.ts` (new) | Logs errors in taps, timers and callbacks instead of raising them |
+| `theme/sanitizeTheme.ts` (new), `theme/ThemeContext.tsx`, `utils/helpers.tsx` | Unusable branding colors are ignored |
+| `components/ListWidgetButtonsView.tsx` | Handling of a missing template type |
+| `src/index.tsx` | Exports the protected chat component |
+| `README.md` | Host app setup notes |
 | `chat/ConnectionContext.tsx` (new) | Tells feedback templates when sending is blocked |
 | `chat/components/MessageContainer.tsx` | Error boundary around each message |
 | `chat/components/MessageErrorBoundary.tsx` (new) | Skips content that cannot be drawn |

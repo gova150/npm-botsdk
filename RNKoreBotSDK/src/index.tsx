@@ -13,7 +13,7 @@ export * from '../bot-sdk/templates/CustomTemplate';
 export {default as BotTemplate} from '../bot-sdk/templates/BotTemplate';
 //import BotTemplate from '../bot-sdk/templates/BotTemplate';
 
-import KoreChat from '../bot-sdk/chat/KoreChat';
+import KoreChat from '../bot-sdk/chat/SafeKoreChat';
 import { applyKoreBotClientPatches, resetSession } from '../bot-sdk/utils/patchKoreBotClient';
 
 // Public socket/configuration API used by host applications.

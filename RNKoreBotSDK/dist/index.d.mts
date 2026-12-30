@@ -1024,6 +1024,8 @@ interface KoraChatProps {
     headerStyle?: any;
     isKeyboardInternallyHandled?: boolean;
     bottomOffset?: number;
+    /** Internal: ignore the bot's branding after the screen failed. */
+    useDefaultTheme?: boolean;
     templateInjection?: Map<string, CustomTemplate<CustomViewProps, CustomViewState>>;
 }
 interface KoraChatState {
@@ -1079,6 +1081,10 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
      * Call this from the host app on user logout.
      */
     static resetSession: () => void;
+    /** Internal: the screen failed and is restarting; keep the session. */
+    static isRecovering: boolean;
+    /** Internal: the screen could not be restarted; end the session. */
+    static endFailedChat: () => void;
     _messageContainerRef: RefObject<any>;
     _messageListRef: RefObject<MessageContainer>;
     private awaitingReplyAnchor;
@@ -1096,6 +1102,15 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     _unsubscribeStartNewChat?: () => void;
     _restartChatTimeout?: any;
     _linkDrawerTimeout?: any;
+    _initTimeout?: any;
+    _appStateSubscription?: any;
+    _backgroundedAt?: number;
+    /** init() has run; before that there is no connection to restore. */
+    _isStarted: boolean;
+    /** The chat could not start with the given `botConfig`. */
+    _isStartFailed: boolean;
+    /** The client has no login to retry: "Try again" has to run init(). */
+    _needsInit: boolean;
     backHandler: any;
     unsubscribeNavigation: any;
     allowNavigation: boolean;
@@ -1192,13 +1207,23 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     /** No usable socket: messages would be shown but never reach the bot. */
     private isSendBlocked;
     private retryConnection;
+    /** Shows "Unable to connect"; "Try again" then starts from the beginning. */
+    private showNotConnected;
+    /**
+     * Connects the chat. Runs from a timer, where an uncaught error would close
+     * the host app, e.g. when `botConfig` has no token because its login expired.
+     */
     private init;
+    private onAppStateChange;
+    private startClient;
     private showAlert;
     private saveThemeData;
     private getThemeData;
     static append(currentMessages: any, messages: any): any;
     minimizeChat: () => void;
     private handleBackPress;
+    /** Goes to the previous screen; false if there is none. Never exits the app. */
+    private goBack;
     private handleDialogCancel;
     private sendAbandonedInteractionEvent;
     /** feedbackTemplate / feedback_template_survey message that is not from history. */
@@ -1280,7 +1305,7 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     renderTemplateBottomSheet: () => React.JSX.Element;
     onSendPlainText: (message?: any) => void;
     private getAttachmentPayload;
-    onSendText: (message: any, shouldResetInputToolbar?: boolean, data_type?: string) => void;
+    onSendText: (message: any, shouldResetInputToolbar?: any, data_type?: any) => void;
     private renderQuickRepliesView;
     private renderMediaView;
     private getFileType;
@@ -1331,9 +1356,18 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private renderBackButtonDialog;
     private renderSection;
     render(): React.JSX.Element;
+    /**
+     * The screen itself failed: show it again in the default colors, or, if it
+     * already uses them, let SafeKoreChat restart the chat.
+     */
+    private onScreenError;
+    private renderChat;
     private onHistoryLoaded;
     private loadHistory;
 }
+
+declare const SafeKoreChat: typeof KoreChat;
+type SafeKoreChat = KoreChat;
 
 /**
  * Patches KoreBotClient prototype to properly support:
@@ -2053,4 +2087,4 @@ declare class CustomVoiceRecognition {
 }
 declare const customVoiceRecognition: CustomVoiceRecognition;
 
-export { BOT_ICON_URL, BRANDING_RESPONSE_FILE, BotConfigModel, BotTemplate, BotTemplateProps, BotTemplateState, BubbleTheme, ButtonTheme, CONNECTION_STATE, ChatHeaderType, ClaimMoreDetailsTemplate, _default as Color, CustomTemplate, CustomViewProps, CustomViewState, customVoiceRecognition as CustomVoiceRecognition, DATE_FORMAT, DEFAULT_PLACEHOLDER, DisplayClaimsTemplate, DisplayReferralsTemplate, ExternalLinkClickHandler, FILE_CONTEXT, FallbackCommunications, FallbackCommunicationsAPI, FallbackSound, FallbackSoundAPI, HEADER_ICON, HeaderIconsId, IThemeType, InputToolbar, InternalAppNavigationTemplate, KORA_ITEM_CLICK, LIMIT_MESSAGE, LazyCommunications, LazySound, LiveAgentDisplayMessage, LiveAgentMessageInfo, LiveAgentSender, LiveAgentSenderUser, LiveAgentTemplate, MAX_COMPOSER_HEIGHT, MAX_FILE_NAME_LENGTH, MAX_INPUT_TEXT_LENGTH, MAX_SOURCE_LIMIT, MAX_TOOL_BAR_HEIGHT, MIN_COMPOSER_HEIGHT, MIN_HEADER_HEIGHT, MIN_TOOL_BAR_HEIGHT, ParsedInternalAppNavigation, PdfDataResponseTemplate, PdfDownloadTemplate, QuickReplies, RENDER_KORA_BUBBLE, SHOW_BUTTONS_LIMIT, TEMPLATE_TYPES, TIME_FORMAT, URL_VERSION, UUID, WelcomeHeaderConstants, applyKoreBotClientPatches, attach_menu_buttons, KoreChat as default, downloadPdfDataResponse, extractLiveAgentInfo, extractPdfCards, formatCamelCaseToLabel, getBrandingButtonColor, hidePdfDownloadLoader, onListItemClickProps, parseInternalAppNavigationText, resetSession, sanitizeHtmlToPlainText, showPdfDownloadLoader, useLazyCommunications, useLazySound };
+export { BOT_ICON_URL, BRANDING_RESPONSE_FILE, BotConfigModel, BotTemplate, BotTemplateProps, BotTemplateState, BubbleTheme, ButtonTheme, CONNECTION_STATE, ChatHeaderType, ClaimMoreDetailsTemplate, _default as Color, CustomTemplate, CustomViewProps, CustomViewState, customVoiceRecognition as CustomVoiceRecognition, DATE_FORMAT, DEFAULT_PLACEHOLDER, DisplayClaimsTemplate, DisplayReferralsTemplate, ExternalLinkClickHandler, FILE_CONTEXT, FallbackCommunications, FallbackCommunicationsAPI, FallbackSound, FallbackSoundAPI, HEADER_ICON, HeaderIconsId, IThemeType, InputToolbar, InternalAppNavigationTemplate, KORA_ITEM_CLICK, LIMIT_MESSAGE, LazyCommunications, LazySound, LiveAgentDisplayMessage, LiveAgentMessageInfo, LiveAgentSender, LiveAgentSenderUser, LiveAgentTemplate, MAX_COMPOSER_HEIGHT, MAX_FILE_NAME_LENGTH, MAX_INPUT_TEXT_LENGTH, MAX_SOURCE_LIMIT, MAX_TOOL_BAR_HEIGHT, MIN_COMPOSER_HEIGHT, MIN_HEADER_HEIGHT, MIN_TOOL_BAR_HEIGHT, ParsedInternalAppNavigation, PdfDataResponseTemplate, PdfDownloadTemplate, QuickReplies, RENDER_KORA_BUBBLE, SHOW_BUTTONS_LIMIT, TEMPLATE_TYPES, TIME_FORMAT, URL_VERSION, UUID, WelcomeHeaderConstants, applyKoreBotClientPatches, attach_menu_buttons, SafeKoreChat as default, downloadPdfDataResponse, extractLiveAgentInfo, extractPdfCards, formatCamelCaseToLabel, getBrandingButtonColor, hidePdfDownloadLoader, onListItemClickProps, parseInternalAppNavigationText, resetSession, sanitizeHtmlToPlainText, showPdfDownloadLoader, useLazyCommunications, useLazySound };

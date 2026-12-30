@@ -142,7 +142,7 @@ export default class ListWidgetButtonsView extends React.Component<
           onBtnPress?.();
           if (!btn?.isMoreButton) {
             this.props.onListItemClick(
-              this.props.payload?.template_type.trim(),
+              this.props.payload?.template_type?.trim?.(),
               btn,
             );
           }

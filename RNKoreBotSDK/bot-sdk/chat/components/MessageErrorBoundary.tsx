@@ -3,6 +3,7 @@ import * as React from 'react';
 interface MessageErrorBoundaryProps {
   /** Rendering is retried when this changes (e.g. a streamed message update). */
   message: any;
+  onError?: (error: any) => void;
   children?: React.ReactNode;
 }
 
@@ -24,6 +25,7 @@ export default class MessageErrorBoundary extends React.Component<
   componentDidCatch(error: any) {
     // Do not log the message itself: it can contain user data.
     console.warn('Unable to render part of the chat:', error?.message || error);
+    this.props.onError?.(error);
   }
 
   componentDidUpdate(prevProps: MessageErrorBoundaryProps) {
