@@ -26,10 +26,16 @@ import Svg, { Path } from 'react-native-svg';
 
 /** Gap kept above an anchored bot message when it is scrolled to the top. */
 const ANCHOR_TOP_GAP = 8;
+/** Largest part of the list height the user's message may take above a reply. */
+const MAX_USER_MESSAGE_RATIO = 0.3;
 /** Distance from the bottom (px) still treated as "at the bottom". */
 const NEAR_BOTTOM_THRESHOLD = 80;
 /** Distance from the bottom (px) after which the scroll-down button shows. */
 const SCROLL_BUTTON_THRESHOLD = 100;
+/** Most rows rendered at once when a chat is opened again. */
+const MAX_INITIAL_ROWS = 50;
+/** A restored chat has finished loading after this long without growing. */
+const RESTORE_SETTLE_MS = 1000;
 
 interface MessageContainerProps {
   //extends MessageProps {
@@ -160,6 +166,13 @@ export default class MessageContainer extends PureComponent<
   private scrollOffsetY = 0;
   private atBottom = true;
   private hasInitialScroll = false;
+  // Restored chat: rows are still loading, stay at the latest message.
+  private isRestoring = false;
+  private restoreTimer?: ReturnType<typeof setTimeout>;
+  private initialRows = Math.min(
+    MAX_INITIAL_ROWS,
+    Math.max(10, this.props.messages?.length || 0),
+  );
   static contextType = ThemeContext;
   static defaultProps = {
     messages: [],
@@ -244,6 +257,7 @@ export default class MessageContainer extends PureComponent<
     if (!key || this.props.inverted) {
       return;
     }
+    this.stopRestoreScroll();
     this.anchorKey = key;
     this.isFollowingAnchor = true;
     requestAnimationFrame(() => this.applyAnchor());
@@ -252,6 +266,34 @@ export default class MessageContainer extends PureComponent<
   clearAnchor = (): void => {
     this.anchorKey = null;
     this.isFollowingAnchor = false;
+  };
+
+  /**
+   * Keeps a restored chat at the latest message while its rows load: a single
+   * scroll uses an estimated height and can stop partway.
+   */
+  private startRestoreScroll = (): void => {
+    this.isRestoring = true;
+    this.continueRestoreScroll();
+  };
+
+  private continueRestoreScroll = (): void => {
+    if (!this.isRestoring) {
+      return;
+    }
+    // A reply anchored in the meantime wins.
+    if (this.isFollowingAnchor) {
+      this.stopRestoreScroll();
+      return;
+    }
+    this.scrollToBottom(false);
+    clearTimeout(this.restoreTimer);
+    this.restoreTimer = setTimeout(this.stopRestoreScroll, RESTORE_SETTLE_MS);
+  };
+
+  private stopRestoreScroll = (): void => {
+    this.isRestoring = false;
+    clearTimeout(this.restoreTimer);
   };
 
   /** True if the user was at (or near) the bottom at the last scroll event. */
@@ -289,8 +331,18 @@ export default class MessageContainer extends PureComponent<
     if (typeof y !== 'number') {
       return;
     }
+    let top = y;
+    const userY = this.cellOffsets.get(index - 1);
+    if (
+      this.props.messages[index - 1]?.type === 'user_message' &&
+      typeof userY === 'number' &&
+      y - userY <= this.listLayoutHeight * MAX_USER_MESSAGE_RATIO
+    ) {
+      // Show the user's message above the reply.
+      top = userY;
+    }
     const maxOffset = Math.max(0, this.listContentHeight - this.listLayoutHeight);
-    const offset = Math.max(0, Math.min(y - ANCHOR_TOP_GAP, maxOffset));
+    const offset = Math.max(0, Math.min(top - ANCHOR_TOP_GAP, maxOffset));
     if (Math.abs(offset - this.scrollOffsetY) < 1) {
       return;
     }
@@ -347,6 +399,7 @@ export default class MessageContainer extends PureComponent<
   private onScrollBeginDrag = (event: any): void => {
     // The user took over: stop keeping the anchored message at the top.
     this.isFollowingAnchor = false;
+    this.stopRestoreScroll();
     this.props.listViewProps?.onScrollBeginDrag?.(event);
   };
 
@@ -356,10 +409,23 @@ export default class MessageContainer extends PureComponent<
       this.cellOffsets.clear();
       if (!this.props.messages?.length) {
         this.clearAnchor();
+        this.stopRestoreScroll();
         this.hasInitialScroll = false;
         this.atBottom = true;
       }
+    } else if (
+      !this.props.inverted &&
+      !prevProps.messages?.length &&
+      (this.props.messages?.length || 0) > 1
+    ) {
+      // History loaded into an empty chat.
+      this.hasInitialScroll = true;
+      this.startRestoreScroll();
     }
+  }
+
+  componentWillUnmount(): void {
+    this.stopRestoreScroll();
   }
 
   handleOnScroll = (event: any): void => {
@@ -592,12 +658,7 @@ export default class MessageContainer extends PureComponent<
       if (!this.hasInitialScroll) {
         // First layout with messages (history / restored chat): start at the bottom.
         this.hasInitialScroll = true;
-        setTimeout(() => {
-          // A reply anchored in the meantime wins over the initial scroll.
-          if (!this.isFollowingAnchor) {
-            this.scrollToBottom(true);
-          }
-        }, 15 * (this.props.messages?.length || 1));
+        this.startRestoreScroll();
       } else {
         // Viewport resized (keyboard, composer): don't jump to the bottom.
         requestAnimationFrame(() => this.keepScrollPosition(true));
@@ -700,6 +761,7 @@ export default class MessageContainer extends PureComponent<
           ref={this.props.forwardRef}
           extraData={[this.props.extraData, this.props.isTyping]}
           keyExtractor={this.keyExtractor}
+          initialNumToRender={this.initialRows}
           enableEmptySections
           automaticallyAdjustContentInsets={false}
           inverted={inverted}
@@ -746,6 +808,7 @@ export default class MessageContainer extends PureComponent<
                 // Content grew (more bubbles, streamed text, images): keep the
                 // anchored reply at the top, or follow it while it is short.
                 this.applyAnchor();
+                this.continueRestoreScroll();
               });
             }
           }}

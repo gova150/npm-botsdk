@@ -857,6 +857,9 @@ declare class MessageContainer extends PureComponent<MessageContainerProps, Mess
     private scrollOffsetY;
     private atBottom;
     private hasInitialScroll;
+    private isRestoring;
+    private restoreTimer?;
+    private initialRows;
     static contextType: React.Context<ThemeType>;
     static defaultProps: {
         messages: any[];
@@ -903,6 +906,13 @@ declare class MessageContainer extends PureComponent<MessageContainerProps, Mess
      */
     anchorToMessage: (key: string) => void;
     clearAnchor: () => void;
+    /**
+     * Keeps a restored chat at the latest message while its rows load: a single
+     * scroll uses an estimated height and can stop partway.
+     */
+    private startRestoreScroll;
+    private continueRestoreScroll;
+    private stopRestoreScroll;
     /** True if the user was at (or near) the bottom at the last scroll event. */
     isAtBottom: () => boolean;
     /**
@@ -919,6 +929,7 @@ declare class MessageContainer extends PureComponent<MessageContainerProps, Mess
     private updateScrollButtonForContent;
     private onScrollBeginDrag;
     componentDidUpdate(prevProps: MessageContainerProps): void;
+    componentWillUnmount(): void;
     handleOnScroll: (event: any) => void;
     /** Most recent bot_response in the list that has an icon (for streaming chunks that omit icon). */
     private getFallbackBotIcon;

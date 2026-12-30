@@ -196,7 +196,18 @@ var isSurveyTriggered = false;
 // Bot messages further apart than this start a new reply (new scroll anchor).
 const REPLY_BURST_GAP_MS = 3000;
 
+// Branding of the current session, so a chat that is opened again doesn't show
+// the default theme while the branding is requested. A null theme means the bot
+// has no branding.
+var cachedBranding: {botId?: string; theme: any} | null = null;
+
+const getCachedBranding = (botConfig: any) =>
+  cachedBranding && cachedBranding.botId === botConfig?.botId
+    ? cachedBranding
+    : null;
+
 const clearModuleSessionState = () => {
+  cachedBranding = null;
   isSurveyTriggered = false;
   isAgentConnect = false;
   isMinimizedWindow = false;
@@ -509,6 +520,9 @@ export default class KoreChat extends React.Component<
       currentTemplate: null,
       currentTemplateData: null,
       activetheme: null,
+      themeData: props.useDefaultTheme
+        ? undefined
+        : getCachedBranding(props.botConfig)?.theme || undefined,
       isThemeLoaded: false,
       wlcomeModalVisible: false,
       currentTemplateHeading: undefined,
@@ -784,9 +798,14 @@ export default class KoreChat extends React.Component<
       botClient.getConnectionState() === CONNECTION_STATE.CONNECTED;
 
     if (isAlreadyConnected) {
+      // Keep the loader until the branding is known, not the default theme.
+      const isThemeReady =
+        !!this.state.isThemeLoaded ||
+        !!this.props.useDefaultTheme ||
+        !!getCachedBranding(this.props.botConfig);
       this.setState({
-        showLoader: false,
-        isThemeLoaded: true,
+        showLoader: !isThemeReady,
+        isThemeLoaded: isThemeReady,
       });
       this.setBotClientListeners();
       this.getThemeData();
@@ -845,7 +864,13 @@ export default class KoreChat extends React.Component<
   };
 
   private getThemeData = () => {
+    const botId = this.props.botConfig?.botId;
     this.themApi?.getThemeAPI(this.props.botConfig, (response: any) => {
+      // Request failed: keep the branding already on screen.
+      if (!response && this.state.themeData) {
+        this.setState({showLoader: false, isThemeLoaded: true});
+        return;
+      }
       const data = this.props.useDefaultTheme
         ? null
         : sanitizeTheme(response);
@@ -858,6 +883,7 @@ export default class KoreChat extends React.Component<
           data.v3.body.font = data.v3.body.font || {};
           data.v3.body.font.family = this.props.fontFamily;
         }
+        cachedBranding = {botId, theme: data};
         this.saveThemeData(data);
         this.setState({
           showLoader: false,
@@ -876,6 +902,9 @@ export default class KoreChat extends React.Component<
               },
             },
           };
+        }
+        if (response && !this.props.useDefaultTheme) {
+          cachedBranding = {botId, theme: fallbackTheme};
         }
         this.saveThemeData(fallbackTheme);
         this.setState({

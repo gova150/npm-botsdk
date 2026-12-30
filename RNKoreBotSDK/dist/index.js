@@ -25223,8 +25223,11 @@ var import_rn_kore_bot_socket_lib_v795 = __toESM(require("rn-kore-bot-socket-lib
 init_helpers();
 var import_react_native_svg18 = __toESM(require("react-native-svg"));
 var ANCHOR_TOP_GAP = 8;
+var MAX_USER_MESSAGE_RATIO = 0.3;
 var NEAR_BOTTOM_THRESHOLD = 80;
 var SCROLL_BUTTON_THRESHOLD = 100;
+var MAX_INITIAL_ROWS = 50;
+var RESTORE_SETTLE_MS = 1e3;
 var styles83 = import_react_native102.StyleSheet.create({
   container: {
     flex: 1
@@ -25309,6 +25312,13 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
   scrollOffsetY = 0;
   atBottom = true;
   hasInitialScroll = false;
+  // Restored chat: rows are still loading, stay at the latest message.
+  isRestoring = false;
+  restoreTimer;
+  initialRows = Math.min(
+    MAX_INITIAL_ROWS,
+    Math.max(10, this.props.messages?.length || 0)
+  );
   static contextType = ThemeContext;
   static defaultProps = {
     messages: [],
@@ -25384,6 +25394,7 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
     if (!key || this.props.inverted) {
       return;
     }
+    this.stopRestoreScroll();
     this.anchorKey = key;
     this.isFollowingAnchor = true;
     requestAnimationFrame(() => this.applyAnchor());
@@ -25391,6 +25402,30 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
   clearAnchor = () => {
     this.anchorKey = null;
     this.isFollowingAnchor = false;
+  };
+  /**
+   * Keeps a restored chat at the latest message while its rows load: a single
+   * scroll uses an estimated height and can stop partway.
+   */
+  startRestoreScroll = () => {
+    this.isRestoring = true;
+    this.continueRestoreScroll();
+  };
+  continueRestoreScroll = () => {
+    if (!this.isRestoring) {
+      return;
+    }
+    if (this.isFollowingAnchor) {
+      this.stopRestoreScroll();
+      return;
+    }
+    this.scrollToBottom(false);
+    clearTimeout(this.restoreTimer);
+    this.restoreTimer = setTimeout(this.stopRestoreScroll, RESTORE_SETTLE_MS);
+  };
+  stopRestoreScroll = () => {
+    this.isRestoring = false;
+    clearTimeout(this.restoreTimer);
   };
   /** True if the user was at (or near) the bottom at the last scroll event. */
   isAtBottom = () => this.atBottom;
@@ -25425,8 +25460,13 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
     if (typeof y !== "number") {
       return;
     }
+    let top = y;
+    const userY = this.cellOffsets.get(index - 1);
+    if (this.props.messages[index - 1]?.type === "user_message" && typeof userY === "number" && y - userY <= this.listLayoutHeight * MAX_USER_MESSAGE_RATIO) {
+      top = userY;
+    }
     const maxOffset = Math.max(0, this.listContentHeight - this.listLayoutHeight);
-    const offset = Math.max(0, Math.min(y - ANCHOR_TOP_GAP, maxOffset));
+    const offset = Math.max(0, Math.min(top - ANCHOR_TOP_GAP, maxOffset));
     if (Math.abs(offset - this.scrollOffsetY) < 1) {
       return;
     }
@@ -25478,6 +25518,7 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
   };
   onScrollBeginDrag = (event) => {
     this.isFollowingAnchor = false;
+    this.stopRestoreScroll();
     this.props.listViewProps?.onScrollBeginDrag?.(event);
   };
   componentDidUpdate(prevProps) {
@@ -25485,10 +25526,17 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
       this.cellOffsets.clear();
       if (!this.props.messages?.length) {
         this.clearAnchor();
+        this.stopRestoreScroll();
         this.hasInitialScroll = false;
         this.atBottom = true;
       }
+    } else if (!this.props.inverted && !prevProps.messages?.length && (this.props.messages?.length || 0) > 1) {
+      this.hasInitialScroll = true;
+      this.startRestoreScroll();
     }
+  }
+  componentWillUnmount() {
+    this.stopRestoreScroll();
   }
   handleOnScroll = (event) => {
     const {
@@ -25652,11 +25700,7 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
     if (!this.props.inverted && !!this.props.messages && this.props.messages?.length) {
       if (!this.hasInitialScroll) {
         this.hasInitialScroll = true;
-        setTimeout(() => {
-          if (!this.isFollowingAnchor) {
-            this.scrollToBottom(true);
-          }
-        }, 15 * (this.props.messages?.length || 1));
+        this.startRestoreScroll();
       } else {
         requestAnimationFrame(() => this.keepScrollPosition(true));
       }
@@ -25742,6 +25786,7 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
           ref: this.props.forwardRef,
           extraData: [this.props.extraData, this.props.isTyping],
           keyExtractor: this.keyExtractor,
+          initialNumToRender: this.initialRows,
           enableEmptySections: true,
           automaticallyAdjustContentInsets: false,
           inverted,
@@ -25778,6 +25823,7 @@ var MessageContainer = class _MessageContainer extends import_react40.PureCompon
                 this.setState({ isListScrollable: this.isListScrollable() });
                 this.updateScrollButtonForContent();
                 this.applyAnchor();
+                this.continueRestoreScroll();
               });
             }
           }
@@ -29024,7 +29070,10 @@ var historyMessages = 1;
 var cachedChatMessages = [];
 var isSurveyTriggered = false;
 var REPLY_BURST_GAP_MS = 3e3;
+var cachedBranding = null;
+var getCachedBranding = (botConfig) => cachedBranding && cachedBranding.botId === botConfig?.botId ? cachedBranding : null;
 var clearModuleSessionState = () => {
+  cachedBranding = null;
   isSurveyTriggered = false;
   isAgentConnect = false;
   isMinimizedWindow = false;
@@ -29130,6 +29179,7 @@ var KoreChat = class _KoreChat extends React128.Component {
       currentTemplate: null,
       currentTemplateData: null,
       activetheme: null,
+      themeData: props.useDefaultTheme ? void 0 : getCachedBranding(props.botConfig)?.theme || void 0,
       isThemeLoaded: false,
       wlcomeModalVisible: false,
       currentTemplateHeading: void 0,
@@ -29361,9 +29411,10 @@ var KoreChat = class _KoreChat extends React128.Component {
     });
     const isAlreadyConnected = typeof botClient.getConnectionState === "function" && botClient.getConnectionState() === CONNECTION_STATE.CONNECTED;
     if (isAlreadyConnected) {
+      const isThemeReady = !!this.state.isThemeLoaded || !!this.props.useDefaultTheme || !!getCachedBranding(this.props.botConfig);
       this.setState({
-        showLoader: false,
-        isThemeLoaded: true
+        showLoader: !isThemeReady,
+        isThemeLoaded: isThemeReady
       });
       this.setBotClientListeners();
       this.getThemeData();
@@ -29417,7 +29468,12 @@ var KoreChat = class _KoreChat extends React128.Component {
     );
   };
   getThemeData = () => {
+    const botId = this.props.botConfig?.botId;
     this.themApi?.getThemeAPI(this.props.botConfig, (response) => {
+      if (!response && this.state.themeData) {
+        this.setState({ showLoader: false, isThemeLoaded: true });
+        return;
+      }
       const data = this.props.useDefaultTheme ? null : sanitizeTheme(response);
       if (data?.v3) {
         if (data.v3.header?.buttons?.reconnect) {
@@ -29428,6 +29484,7 @@ var KoreChat = class _KoreChat extends React128.Component {
           data.v3.body.font = data.v3.body.font || {};
           data.v3.body.font.family = this.props.fontFamily;
         }
+        cachedBranding = { botId, theme: data };
         this.saveThemeData(data);
         this.setState({
           showLoader: false,
@@ -29446,6 +29503,9 @@ var KoreChat = class _KoreChat extends React128.Component {
               }
             }
           };
+        }
+        if (response && !this.props.useDefaultTheme) {
+          cachedBranding = { botId, theme: fallbackTheme };
         }
         this.saveThemeData(fallbackTheme);
         this.setState({
