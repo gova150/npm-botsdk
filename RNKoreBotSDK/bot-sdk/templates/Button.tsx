@@ -3,11 +3,11 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import * as React from 'react';
 import {
   FlatList,
-  Text,
   TouchableOpacity,
   View,
   StyleSheet,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import {TEMPLATE_STYLE_VALUES, botStyles} from '../theme/styles';
 import Color from '../theme/Color';
 import BotText from './BotText';

@@ -1,7 +1,8 @@
 /* eslint-disable react-native/no-inline-styles */
 /* eslint-disable @typescript-eslint/no-shadow */
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View, Modal} from 'react-native';
+import {StyleSheet, TouchableOpacity, View, Modal} from 'react-native';
+import Text from './FormattedText';
 import RenderImage from '../utils/RenderImage';
 import {normalize} from '../utils/helpers';
 import {IThemeType} from '../theme/IThemeType';

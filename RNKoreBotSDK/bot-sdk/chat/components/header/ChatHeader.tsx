@@ -12,7 +12,6 @@ import {isIOS} from '../../../utils/PlatformCheck';
 interface ChatHeaderProps {
   onHeaderActionsClick?: any;
   statusBarColor?: (colorCode: any) => void;
-  isReconnecting?: boolean;
   headerPaddingTop?: number;
   headerPaddingHorizontal?: number;
   headerPaddingLeft?: number;

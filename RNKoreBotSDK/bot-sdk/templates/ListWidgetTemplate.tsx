@@ -3,13 +3,13 @@ import * as React from 'react';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   View,
-  Text,
   Dimensions,
   StyleSheet,
   ImageBackground,
   TouchableOpacity,
   Image,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {normalize} from '../utils/helpers';
 import Color from '../theme/Color';

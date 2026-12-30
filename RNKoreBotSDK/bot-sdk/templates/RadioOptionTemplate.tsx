@@ -3,10 +3,10 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import {RadioButton} from '../components/CustomRadioButton';
 import {normalize} from '../utils/helpers';
 import Color from '../theme/Color';

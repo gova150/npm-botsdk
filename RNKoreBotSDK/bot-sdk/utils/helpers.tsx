@@ -831,7 +831,9 @@ export function sanitizeHtmlToPlainText(input: any): string {
 
 /** Plain text for a bot message: only line breaks and `&nbsp;` add spacing. Code blocks keep theirs. */
 export function cleanMessageSpacing(text: string): string {
-  return sanitizeHtmlToPlainText(keepNestedBulletIndent(decodeNbsp(text)))
+  return sanitizeHtmlToPlainText(
+    keepNestedBulletIndent(decodeNbsp(normalizeLineBreaks(text))),
+  )
     .split(/(```[\s\S]*?```)/)
     .map((part, index) => (index % 2 ? part : collapsePlainSpaces(part)))
     .join('');

@@ -3,11 +3,11 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import Color from '../theme/Color';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getBubbleTheme} from '../theme/themeHelper';

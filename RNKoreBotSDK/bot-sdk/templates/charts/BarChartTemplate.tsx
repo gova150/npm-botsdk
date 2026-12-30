@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { View, StyleSheet, Dimensions, Text } from 'react-native';
+import { View, StyleSheet, Dimensions } from 'react-native';
+import Text from '../../components/FormattedText';
 
 import { BarChart } from '../../charts';
 import BotText from '../BotText';

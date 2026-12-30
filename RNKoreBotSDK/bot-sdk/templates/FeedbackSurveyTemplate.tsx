@@ -1,5 +1,6 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from '../components/FormattedText';
 import BaseView, { BaseViewProps, BaseViewState } from "./BaseView";
 import SurveySkipButton, {
   SurveyBubble,

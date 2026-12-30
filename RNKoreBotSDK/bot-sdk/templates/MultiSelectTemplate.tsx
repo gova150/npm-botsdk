@@ -3,10 +3,10 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import {normalize} from '../utils/helpers';
 import CheckBox from '../components/CustomCheckBox';
 import Color from '../theme/Color';

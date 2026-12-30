@@ -2,10 +2,10 @@ import * as React from 'react';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import ParsedText from 'react-native-parsed-text';
 import Color from '../theme/Color';
 import {botStyles, TEMPLATE_STYLE_VALUES, leftBubbleStyles} from '../theme/styles';
@@ -14,8 +14,8 @@ import {TEMPLATE_TYPES, BubbleTheme, ButtonTheme} from '../constants/Constant';
 import {getWindowWidth} from '../charts';
 import {getParseList} from '../utils/ParseList';
 import {
+  cleanMessageSpacing,
   parseInternalAppNavigationText,
-  sanitizeHtmlToPlainText,
 } from '../utils/helpers';
 
 export interface InternalAppNavigationButtonItem {
@@ -256,7 +256,7 @@ export default class InternalAppNavigationTemplate extends BaseView<
 
     const formattedTitle =
       typeof title === 'string'
-        ? sanitizeHtmlToPlainText(title)
+        ? cleanMessageSpacing(title)
         : title
         ? String(title)
         : '';

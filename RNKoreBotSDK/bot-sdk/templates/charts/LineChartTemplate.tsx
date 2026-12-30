@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { View, StyleSheet, processColor, Dimensions, Text } from 'react-native';
+import { View, StyleSheet, processColor, Dimensions } from 'react-native';
+import Text from '../../components/FormattedText';
 
 import { LineChart } from '../../charts';
 

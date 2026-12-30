@@ -5,11 +5,11 @@ import {
   Dimensions,
   ImageBackground,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
   Image,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import Color from '../theme/Color';
 import {normalize} from '../utils/helpers';
 import {image_size} from '../theme/styles';

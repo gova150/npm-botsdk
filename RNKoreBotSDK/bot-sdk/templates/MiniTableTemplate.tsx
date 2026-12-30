@@ -1,6 +1,7 @@
 import * as React from 'react';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
-import {Dimensions, Platform, StyleSheet, Text, View} from 'react-native';
+import {Dimensions, Platform, StyleSheet, View} from 'react-native';
+import Text from '../components/FormattedText';
 import BotText from './BotText';
 import Color from '../theme/Color';
 import {TEMPLATE_STYLE_VALUES, botStyles} from '../theme/styles';

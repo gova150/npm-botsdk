@@ -6,10 +6,10 @@ import {
   Image,
   ImageBackground,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import BotText from './BotText';
 import {normalize} from '../utils/helpers';
 import CheckBox from '../components/CustomCheckBox';

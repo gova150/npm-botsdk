@@ -9,10 +9,10 @@ import {
   FlatList,
   Image,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import { convertToRNStyle, normalize } from '../utils/helpers';
 import UserAvatar from '../chat/components/UserAvatar';
 import dayjs from 'dayjs';

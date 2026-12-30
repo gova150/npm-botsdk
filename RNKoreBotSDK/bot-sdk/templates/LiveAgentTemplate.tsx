@@ -6,7 +6,7 @@ import {getWindowWidth} from '../charts';
 import {
   extractLiveAgentInfo,
   isHiddenLiveAgentMessage,
-  sanitizeHtmlToPlainText,
+  cleanMessageSpacing,
 } from '../utils/helpers';
 import {LiveAgentHeadsetIcon} from '../assets/composebarIcons';
 import Time from '../chat/components/Time';
@@ -45,7 +45,7 @@ export default class LiveAgentTemplate extends BaseView<
       currentMessage?.message?.[0]?.component?.payload?.text ||
       '';
 
-    const displayText = sanitizeHtmlToPlainText(rawText);
+    const displayText = cleanMessageSpacing(String(rawText));
 
     if (!displayText) {
       return null;

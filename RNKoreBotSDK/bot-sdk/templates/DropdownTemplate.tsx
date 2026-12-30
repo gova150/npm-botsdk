@@ -5,10 +5,10 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import BotText from './BotText';
 import Color from '../theme/Color';
 import {normalize} from '../utils/helpers';

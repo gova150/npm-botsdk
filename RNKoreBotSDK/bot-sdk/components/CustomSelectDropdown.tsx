@@ -1,7 +1,6 @@
 import * as React from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   FlatList,
   Modal,
@@ -11,6 +10,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import Text from './FormattedText';
 
 const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 

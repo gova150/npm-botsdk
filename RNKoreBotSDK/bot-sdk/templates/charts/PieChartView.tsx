@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { View, StyleSheet, processColor, Dimensions, Text} from 'react-native';
+import { View, StyleSheet, processColor, Dimensions} from 'react-native';
+import Text from '../../components/FormattedText';
 import { PieChart } from '../../charts';
 import BotText from '../BotText';
 import { generateColor, normalize } from '../../utils/helpers';

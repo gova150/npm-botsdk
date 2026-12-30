@@ -3,13 +3,13 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
   Image,
   Keyboard
 } from 'react-native';
+import Text from '../components/FormattedText';
 import Color from '../theme/Color';
 import Toast from "react-native-toast-message";
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';

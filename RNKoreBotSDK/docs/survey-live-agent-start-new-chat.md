@@ -1017,9 +1017,9 @@ Collapsed                                Expanded
 
 **Text**
 
-- Line breaks work both as real line breaks and as the typed characters `\n`. This applies only to messages that contain these keywords or `$navigationStart$…$navigationEnd$`.
+- Line breaks work both as real line breaks and as the typed characters `\n`. This applies to all bot text messages and to the text in templates (titles, descriptions, values and button labels), with or without these keywords. The user's own messages are not changed.
 - `#BreakLine#` also works as a line break, in all bot messages. See [Line breaks with `#BreakLine#`](#111-line-breaks-with-breakline).
-- Plain spaces at the start or end of a line are removed, and repeated spaces become one. Only `\n` and `&nbsp;` add visible spacing. This also applies to normal bot text messages, except inside code blocks. The user's own messages keep the spacing they typed.
+- Plain spaces at the start or end of a line are removed, and repeated spaces become one. Only `\n` and `&nbsp;` add visible spacing. This also applies to normal bot text messages and to the text in templates, except inside code blocks. Tapping a button or option still sends its original value. The user's own messages keep the spacing they typed.
 - Nested bullets (`-`, `*` or `•`) keep their indent, relative to the rest of the list.
 - Text-to-speech does not read the keywords or `\n` aloud.
 - In a navigation message (`$navigationStart$…$navigationEnd$`), these keywords are only removed. "Read more" and form buttons are not added.

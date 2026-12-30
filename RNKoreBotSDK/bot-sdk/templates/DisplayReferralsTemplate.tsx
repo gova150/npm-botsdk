@@ -1,6 +1,7 @@
 import * as React from 'react';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import Text from '../components/FormattedText';
 import Svg, {Path} from 'react-native-svg';
 import {TEMPLATE_TYPES} from '../constants/Constant';
 import {IThemeType} from '../theme/IThemeType';

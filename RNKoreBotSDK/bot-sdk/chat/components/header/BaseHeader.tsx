@@ -18,7 +18,6 @@ import KoraBotClient from 'rn-kore-bot-socket-lib-v79';
 export interface BaseHeaderProps {
   theme?: IThemeType;
   onHeaderActionsClick?: any;
-  isReconnecting?: boolean;
   headerPaddingTop?: number;
   headerPaddingHorizontal?: number;
   headerPaddingLeft?: number;
@@ -71,9 +70,6 @@ export default abstract class BaseHeader<
   };
 
   protected getBotTitleName(name: any): any {
-    if (this.props.isReconnecting) {
-      return 'Reconnecting ...';
-    }
     let botName = KoraBotClient.getInstance().getBotName();
     return name || botName || 'No Title';
   }

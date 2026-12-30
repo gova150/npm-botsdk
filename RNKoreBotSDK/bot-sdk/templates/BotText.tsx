@@ -11,7 +11,7 @@ import {getBubbleTheme, getButtonTheme} from '../theme/themeHelper';
 import ParsedText from 'react-native-parsed-text';
 import {getParseList} from '../utils/ParseList';
 import {handleExternalLinkPress} from '../utils/ExternalLinkHelper';
-import {sanitizeHtmlToPlainText} from '../utils/helpers';
+import {cleanMessageSpacing} from '../utils/helpers';
 
 //const DEFAULT_OPTION_TITLES = ['Call', 'Text', 'Cancel'];
 
@@ -20,6 +20,7 @@ export interface BotTextProps extends BaseViewProps {
   optionTitles?: [];
   isFromViewMore?: boolean;
   isLastMsz?: boolean;
+  /** No longer used: the text always gets the same cleanup as a normal message. */
   isFilterApply?: boolean;
   text_color?: any;
 }
@@ -138,11 +139,7 @@ export default class BotText extends BaseView<BotTextProps, BotTextState> {
 
     const bubbleTheme = getBubbleTheme(theme);
 
-    const sanitizedText = text ? sanitizeHtmlToPlainText(text) : '';
-    const formattedText =
-      this.props.isFilterApply && sanitizedText
-        ? sanitizedText.replace(/\s\s+/g, '\n').trim()
-        : sanitizedText;
+    const formattedText = text ? cleanMessageSpacing(String(text)) : '';
 
     return formattedText ? (
       <View style={{flexWrap: 'wrap', marginBottom: 5, marginEnd: 30}}>

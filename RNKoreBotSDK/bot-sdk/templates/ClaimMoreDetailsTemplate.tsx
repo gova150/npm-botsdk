@@ -2,10 +2,10 @@ import * as React from 'react';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import {TEMPLATE_TYPES} from '../constants/Constant';
 import {IThemeType} from '../theme/IThemeType';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';

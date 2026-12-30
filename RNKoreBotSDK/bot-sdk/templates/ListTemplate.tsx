@@ -2,11 +2,11 @@ import * as React from 'react';
 import {
   Dimensions,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
   Image,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {normalize} from '../utils/helpers';
 import Color from '../theme/Color';

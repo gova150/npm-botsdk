@@ -3,10 +3,10 @@ import BaseView, {BaseViewProps, BaseViewState} from './BaseView';
 import {
   ActivityIndicator,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import Text from '../components/FormattedText';
 import Svg, {Path} from 'react-native-svg';
 import Color from '../theme/Color';
 import {botStyles, TEMPLATE_STYLE_VALUES} from '../theme/styles';

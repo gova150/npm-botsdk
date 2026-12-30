@@ -3722,7 +3722,6 @@ export default class KoreChat extends React.Component<
       <ChatHeader
         onHeaderActionsClick={onClick}
         {...this.props}
-        isReconnecting={this.state.isReconnecting}
       />
     );
   }

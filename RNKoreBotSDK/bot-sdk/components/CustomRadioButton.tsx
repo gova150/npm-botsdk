@@ -1,5 +1,6 @@
 import * as React from 'react';
-import { TouchableOpacity, View, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import { TouchableOpacity, View, StyleSheet, ViewStyle, TextStyle } from 'react-native';
+import Text from './FormattedText';
 
 export interface RadioButtonProps {
   id: string;
