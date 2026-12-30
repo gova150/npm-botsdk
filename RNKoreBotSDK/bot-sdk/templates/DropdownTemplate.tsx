@@ -42,7 +42,7 @@ export default class DropdownTemplate extends BaseView<
   private renderDropdownNewDesign = () => {
     return (
       <SelectDropdown
-        data={this.props.payload.elements}
+        data={this.props.payload.elements || []}
         value={this.state.item}
         onSelect={(selectedItem, index) => {
           this.setState({

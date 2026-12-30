@@ -102,8 +102,8 @@ export default class OTPTemplate extends BaseView<OTPProps, OTPState> {
                       onPress={() => {
                         if (this.props.onListItemClick) {
                           this.props.onListItemClick(payload.template_type, {
-                            title: payload.otpButtons[1].payload,
-                            payload: payload.otpButtons[1].payload,
+                            title: payload.otpButtons?.[1]?.payload,
+                            payload: payload.otpButtons?.[1]?.payload,
                             type: 'postback',
                           });
                         }
@@ -113,7 +113,7 @@ export default class OTPTemplate extends BaseView<OTPProps, OTPState> {
                         }
                       }}
                     >
-                      {payload.otpButtons[1].title}
+                      {payload.otpButtons?.[1]?.title}
                     </Text>
               </View>
               <TouchableOpacity
@@ -145,7 +145,7 @@ export default class OTPTemplate extends BaseView<OTPProps, OTPState> {
                       fontWeight: '500',
                     }}
                   >
-                    {payload.otpButtons[0].title}
+                    {payload.otpButtons?.[0]?.title}
                   </Text>
                 </TouchableOpacity>
             </View>

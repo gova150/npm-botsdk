@@ -105,7 +105,7 @@ export default class DigitalFormTemplate extends BaseView<DigitalFormTemplatePro
                 botStyles[this.props?.theme?.v3?.body?.font?.size || 'medium']
                     .size,
                 ]}>
-                {item.title}
+                {item?.title}
             </Text>
             </TouchableOpacity>
         </View>

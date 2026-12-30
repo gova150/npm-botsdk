@@ -5,6 +5,25 @@ import KoreBotClient, {
   ApiService,
 } from 'rn-kore-bot-socket-lib-v79';
 import { captureSessionFromMessage, clearSessionId } from './SessionManager';
+import { CONNECTION_STATE } from '../constants/Constant';
+
+/** Emitted by the client whenever `getConnectionStatus()` changes. */
+export const CONNECTION_STATUS_EVENT = 'connection_status';
+export const CONNECTION_STATUS = {
+  CONNECTING: 'connecting',
+  CONNECTED: 'connected',
+  /** All automatic attempts failed; waiting for `retryConnection()`. */
+  FAILED: 'failed',
+  /** The platform ended the session (`Session_End`, or close code 1000). */
+  ENDED: 'ended',
+};
+
+const LOGIN_RETRY_DELAYS = [2000, 4000, 8000];
+const SLOW_FAILURE_MS = 10000;
+const MAX_SOCKET_RETRIES = 5;
+const PING_REPLY_TIMEOUT_MS = 3000;
+/** The platform's closing message arrives just after `Session_End`. */
+const SESSION_END_DELAY_MS = 2000;
 
 /**
  * Patches KoreBotClient prototype to properly support:
@@ -30,6 +49,10 @@ export function applyKoreBotClientPatches() {
       const originalSend = target.send;
       const wrappedSend = function (this: any, message: any) {
         if (message) {
+          // The user wrote again: the platform continues with a new session.
+          if (message.resourceid === '/bot.message' && !message.event) {
+            clearTimeout(this.sessionEndTimer);
+          }
           // Ensure customData is synchronized onto outgoing message payload and botInfo
           const customData =
             this.botInfo?.customData ||
@@ -57,7 +80,7 @@ export function applyKoreBotClientPatches() {
             }
           }
 
-          if (message.type !== 'ping') {
+          if (__DEV__ && message.type !== 'ping') {
             console.log('📤 [WebSocket Sent]:', JSON.stringify(message, null, 2));
           }
         }
@@ -175,12 +198,139 @@ export function applyKoreBotClientPatches() {
       }
 
       this.botConfig = config;
+      this.loginRetryCount = 0;
+      this.reconnectAttemptCount = 0;
       ensureBotInfo(this, config);
       this.connectToBot(config, isFirstTime);
     };
 
-    // 2. Patch createJwtToken: Ensure botInfo is set before JWTGrant and support both async callback and static tokens
-    const originalCreateJwtToken = proto.createJwtToken;
+    // 2. Connection handling. Login failures are retried, sending is blocked by
+    // KoreChat unless the status is CONNECTED, and work started before a
+    // disconnect() / newer login is dropped via `connectionId`.
+    const setStatus = (client: any, status?: string) => {
+      // Webhook bots have no socket, so there is nothing to track.
+      const next = client.botConfig?.isWebHook ? undefined : status;
+      if (client.connectionStatus === next) return;
+      client.connectionStatus = next;
+      client.emit(CONNECTION_STATUS_EVENT, next);
+    };
+
+    const nextConnectionId = (client: any): number => {
+      clearTimeout(client.loginTimer);
+      clearTimeout(client.sessionEndTimer);
+      client.connectionId = (client.connectionId || 0) + 1;
+      return client.connectionId;
+    };
+
+    /** The platform ended the session: close the socket and don't reconnect. */
+    const endSession = (client: any) => {
+      nextConnectionId(client);
+      clearTimeout(client.reconnectTimer);
+      clearInterval(client.pingTimer);
+      const ws = client.webSocket;
+      client.webSocket = undefined;
+      client.isConnecting = false;
+      client.isReconnectAttemptRequired = false;
+      client.connectionState = CONNECTION_STATE.DISCONNECTED;
+      ws?.close();
+      setStatus(client, CONNECTION_STATUS.ENDED);
+    };
+
+    // An idle session ends with `Session_End` while the socket stays open. If it
+    // was missed (e.g. app in background), `Bot_Active` reports the session as
+    // inactive after the reconnect. `chatSessionId` is the open chat's session
+    // and is not restored from storage, so a fresh launch never matches.
+    const trackSessionEnd = (client: any, message: any) => {
+      if (!message || client.botConfig?.isWebHook) return;
+      const { type, sessionId } = message;
+      const recent = message.recentSessionInfo;
+      const currentId = client.chatSessionId;
+      let isEnded = false;
+
+      if (type === 'Session_Start') {
+        clearTimeout(client.sessionEndTimer);
+        client.chatSessionId = sessionId;
+      } else if (type === 'bot_response') {
+        client.chatSessionId = sessionId || currentId;
+      } else if (type === 'Bot_Active') {
+        if (recent?.isActive === true) {
+          client.chatSessionId = recent.sessionId;
+        }
+        isEnded =
+          !!currentId &&
+          recent?.sessionId === currentId &&
+          recent.isActive === false;
+      } else if (type === 'Session_End') {
+        // A late event of a previous session must not end the current one.
+        isEnded = !sessionId || !currentId || sessionId === currentId;
+      }
+
+      if (isEnded) {
+        clearTimeout(client.sessionEndTimer);
+        client.sessionEndTimer = setTimeout(
+          () => endSession(client),
+          SESSION_END_DELAY_MS,
+        );
+      }
+    };
+
+    const failConnection = (client: any, message: string) => {
+      setStatus(client, CONNECTION_STATUS.FAILED);
+      client.emit(RTM_EVENT.ERROR, {
+        message,
+        isBack: false,
+        isConnectionFailure: true,
+      });
+    };
+
+    const onLoginFailed = (
+      client: any,
+      message: string,
+      isFirstTime: boolean,
+      startedAt: number,
+    ) => {
+      client.isConnecting = false;
+      const attempt = client.loginRetryCount || 0;
+      // A slow failure already went through the API layer's own network retries.
+      const isRetriable = Date.now() - startedAt < SLOW_FAILURE_MS;
+      if (client.botConfig?.isWebHook) {
+        client.emit(RTM_EVENT.ERROR, { message, isBack: false });
+      } else if (isRetriable && attempt < LOGIN_RETRY_DELAYS.length) {
+        client.loginRetryCount = attempt + 1;
+        clearTimeout(client.loginTimer);
+        client.loginTimer = setTimeout(
+          () => client.connectToBot(client.botConfig, isFirstTime),
+          LOGIN_RETRY_DELAYS[attempt],
+        );
+      } else {
+        failConnection(client, message);
+      }
+    };
+
+    proto.getConnectionStatus = function () {
+      return this.connectionStatus;
+    };
+
+    /** Resolves the JWT from the config, or from the STS endpoint. */
+    const resolveJwtToken = async (client: any, isFirstTime: boolean) => {
+      const { getJwtToken, jwtToken } = client.botConfig;
+      let token: any;
+      if (typeof getJwtToken === 'function') {
+        token = await getJwtToken();
+      } else if (getJwtToken || jwtToken) {
+        token = await (getJwtToken || jwtToken);
+      } else {
+        const apiService: any = new ApiService(client.botConfig.botName + '', client);
+        token = await new Promise((resolve, reject) => {
+          apiService.getJwtToken(client.botConfig, isFirstTime, resolve, reject);
+        });
+      }
+      if (!token || typeof token !== 'string') {
+        throw new Error('Invalid JWT token returned: expected non-empty string');
+      }
+      return token;
+    };
+
     proto.createJwtToken = async function (
       config: any,
       isFirstTime: boolean = true,
@@ -190,52 +340,36 @@ export function applyKoreBotClientPatches() {
       }
       if (!this.botConfig) return;
 
+      const id = nextConnectionId(this);
+      const startedAt = Date.now();
+      setStatus(this, CONNECTION_STATUS.CONNECTING);
       ensureBotInfo(this, config || this.botConfig);
 
-      const hasDynamicResolver = typeof this.botConfig?.getJwtToken === 'function';
-      const hasDirectToken =
-        typeof this.botConfig?.jwtToken === 'string' && this.botConfig.jwtToken.length > 0;
-      const hasPromiseToken =
-        (this.botConfig?.getJwtToken && typeof this.botConfig.getJwtToken.then === 'function') ||
-        (this.botConfig?.jwtToken && typeof this.botConfig.jwtToken.then === 'function');
-      const hasStringGetJwtToken =
-        typeof this.botConfig?.getJwtToken === 'string' && this.botConfig.getJwtToken.length > 0;
-
-      if (hasDynamicResolver || hasDirectToken || hasPromiseToken || hasStringGetJwtToken) {
-        try {
-          if (hasDynamicResolver) {
-            this.jwtToken = await this.botConfig.getJwtToken();
-          } else if (hasPromiseToken) {
-            this.jwtToken = await (this.botConfig.getJwtToken || this.botConfig.jwtToken);
-          } else if (hasDirectToken) {
-            this.jwtToken = this.botConfig.jwtToken;
-          } else {
-            this.jwtToken = this.botConfig.getJwtToken;
-          }
-
-          if (!this.jwtToken || typeof this.jwtToken !== 'string') {
-            throw new Error('Invalid JWT token returned: expected non-empty string');
-          }
-
-          if (!this.botConfig?.isWebHook) {
-            await this.connectWithJwToken(this.jwtToken, !isFirstTime);
-          } else {
-            this.getWebhookMeta(this.botConfig, isFirstTime);
-          }
-          return;
-        } catch (err: any) {
-          this.emit(RTM_EVENT.ERROR, {
-            message: 'Failed to get JWT token: ' + (err?.message || err),
-            isBack: false,
-          });
-          return;
+      let token: string;
+      try {
+        token = await resolveJwtToken(this, isFirstTime);
+      } catch (err: any) {
+        if (id === this.connectionId) {
+          onLoginFailed(
+            this,
+            'Failed to get JWT token: ' + (err?.message || err),
+            isFirstTime,
+            startedAt,
+          );
         }
+        return;
       }
+      if (id !== this.connectionId) return;
 
-      return originalCreateJwtToken.call(this, config, isFirstTime);
+      this.jwtToken = token;
+      if (this.botConfig.isWebHook) {
+        this.getWebhookMeta(this.botConfig, isFirstTime);
+      } else {
+        await this.connectWithJwToken(token, !isFirstTime);
+      }
     };
 
-    // 3. Patch connectWithJwToken: Ensure botInfo is present and surface clear error messages on failure
+    // 3. Exchange the JWT for a session, then open the socket.
     proto.connectWithJwToken = async function (
       jwtToken: string,
       isReconnectionAttempt: boolean,
@@ -246,6 +380,8 @@ export function applyKoreBotClientPatches() {
       this.jwtToken = jwtToken;
       ensureBotInfo(this);
 
+      const id = this.connectionId;
+      const startedAt = Date.now();
       const apiService = new ApiService(this.botConfig?.botUrl + '', this);
       await apiService.getJwtGrant(
         jwtToken,
@@ -254,6 +390,7 @@ export function applyKoreBotClientPatches() {
           this.emit(RTM_EVENT.CONNECTING);
         },
         async (response: any) => {
+          if (id !== this.connectionId) return;
           this.userInfo = response.userInfo;
           this.authorization = response.authorization;
           this.emit(RTM_EVENT.ON_JWT_TOKEN_AUTHORIZED);
@@ -262,15 +399,176 @@ export function applyKoreBotClientPatches() {
           }
         },
         (error: any) => {
-          this.emit(RTM_EVENT.ERROR, {
-            message:
-              'JWT Grant Authorization Failed: ' +
+          if (id !== this.connectionId) return;
+          onLoginFailed(
+            this,
+            'JWT Grant Authorization Failed: ' +
               (error?.message || error || 'Please verify bot configuration and JWT token'),
-            isBack: false,
-          });
+            !isReconnectionAttempt,
+            startedAt,
+          );
         },
       );
       return true;
+    };
+
+    proto.getRtmUrl = async function (isReconnectionAttempt: boolean) {
+      const id = this.connectionId;
+      const startedAt = Date.now();
+      const apiService: any = new ApiService(this.botConfig?.botUrl + '', this);
+      await apiService.getRtmUrl(
+        isReconnectionAttempt,
+        (response: any) => {
+          if (id === this.connectionId) {
+            this.connect(response, isReconnectionAttempt);
+          }
+        },
+        (error: any) => {
+          if (id !== this.connectionId) return;
+          const attempt = this.loginRetryCount || 0;
+          if (
+            error?.response?.status === 401 &&
+            attempt < LOGIN_RETRY_DELAYS.length
+          ) {
+            // Expired session: log in again right away.
+            this.loginRetryCount = attempt + 1;
+            this.refreshTokenAndReconnect(!isReconnectionAttempt);
+          } else {
+            onLoginFailed(this, 'Error:' + error, !isReconnectionAttempt, startedAt);
+          }
+        },
+      );
+    };
+
+    // Same as the socket lib's version, but the pending login can be cancelled.
+    proto.refreshTokenAndReconnect = async function (isFirstTime: boolean) {
+      nextConnectionId(this);
+      clearTimeout(this.reconnectTimer);
+      clearInterval(this.pingTimer);
+      this.reconnectAttemptCount = 0;
+      this.userInfo = null;
+      this.authorization = null;
+      this.sessionActive = false;
+      this.isConnecting = false;
+      this.connectionState = CONNECTION_STATE.DISCONNECTED;
+      const oldSocket = this.webSocket;
+      this.webSocket = undefined;
+      oldSocket?.close();
+      if (!this.botConfig) return;
+      setStatus(this, CONNECTION_STATUS.CONNECTING);
+      this.loginTimer = setTimeout(
+        () => this.connectToBot(this.botConfig, isFirstTime),
+        500,
+      );
+    };
+
+    /** Starts over with a fresh set of retries ("Try again", network is back). */
+    proto.retryConnection = function () {
+      this.loginRetryCount = 0;
+      return this.refreshTokenAndReconnect(!this.isConnectAtleastOnce);
+    };
+
+    // The lib silently gives up after 5 failed sockets; report it instead.
+    const originalReconnect = proto.reconnect;
+    proto.reconnect = function (...args: any[]) {
+      if (this.isReconnectAttemptRequired) {
+        if (this.reconnectAttemptCount >= MAX_SOCKET_RETRIES) {
+          this.isConnecting = false;
+          failConnection(this, 'Unable to connect to the bot.');
+          return;
+        }
+        setStatus(this, CONNECTION_STATUS.CONNECTING);
+      }
+      return originalReconnect.apply(this, args);
+    };
+
+    // Called when the network returns. The lib always closed the socket and
+    // logged in again; only do that if the socket no longer answers.
+    const originalCheckSocket = proto.checkSocketAndReconnect;
+    proto.checkSocketAndReconnect = function () {
+      if (this.botConfig?.isWebHook) {
+        return originalCheckSocket.call(this);
+      }
+      // Nothing to restore (closed on purpose), or already reconnecting.
+      if (
+        !this.connectionStatus ||
+        this.connectionStatus === CONNECTION_STATUS.ENDED ||
+        this.connectionStatus === CONNECTION_STATUS.CONNECTING
+      ) {
+        return;
+      }
+      const ws = this.webSocket;
+      if (ws?.readyState !== WebSocket.OPEN) {
+        this.retryConnection();
+        return;
+      }
+      const checkedAt = Date.now();
+      this.send({ type: 'ping' });
+      setTimeout(() => {
+        if (this.webSocket === ws && !(ws.lastMessageAt >= checkedAt)) {
+          this.retryConnection();
+        }
+      }, PING_REPLY_TIMEOUT_MS);
+    };
+
+    const originalDisconnect = proto.disconnect;
+    proto.disconnect = function () {
+      nextConnectionId(this);
+      this.loginRetryCount = 0;
+      this.connectionStatus = undefined;
+      this.chatSessionId = undefined;
+      return originalDisconnect.call(this);
+    };
+
+    // An 'error' event throws when nobody listens, e.g. a login that fails
+    // after the chat was closed. Log it instead.
+    const originalEmit = proto.emit;
+    proto.emit = function (event: any, ...args: any[]) {
+      if (event === RTM_EVENT.ERROR && this.listenerCount(event) === 0) {
+        console.warn('KoreBot error with no listener:', args[0]?.message);
+        return false;
+      }
+      return originalEmit.call(this, event, ...args);
+    };
+
+    const originalConnect = proto.connect;
+    proto.connect = function (data: any, isReconnectionAttempt: boolean) {
+      // The session was closed or reset while the socket URL was loading.
+      if (!this.authorization) {
+        return;
+      }
+      originalConnect.call(this, data, isReconnectionAttempt);
+
+      const ws = this.webSocket;
+      if (!ws) return;
+      const { onopen, onmessage, onerror, onclose } = ws;
+
+      ws.onopen = (event: any) => {
+        if (this.webSocket !== ws) return;
+        this.isConnecting = false;
+        this.loginRetryCount = 0;
+        setStatus(this, CONNECTION_STATUS.CONNECTED);
+        onopen?.call(ws, event);
+      };
+      ws.onmessage = (event: any) => {
+        if (this.webSocket !== ws) return;
+        ws.lastMessageAt = Date.now();
+        onmessage?.call(ws, event);
+      };
+      // Late events of a replaced socket must not touch the current one.
+      ws.onerror = (event: any) => {
+        if (this.webSocket === ws) onerror?.call(ws, event);
+      };
+      ws.onclose = (event: any) => {
+        if (this.webSocket !== ws) return;
+        onclose?.call(ws, event);
+        // The lib ignores a normal close (1000) and keeps reporting CONNECTED.
+        // Closes started by the SDK clear `webSocket` first, so this one came
+        // from the platform: the session is over.
+        if (event?.code === 1000) {
+          endSession(this);
+        }
+      };
     };
 
     // 4. Runtime helpers to dynamically update or get customData on the client instance
@@ -304,7 +602,7 @@ export function applyKoreBotClientPatches() {
     proto.onMessage = function (messageData: any, isJsonObj: boolean = false) {
       try {
         const parsed = isJsonObj ? messageData : JSON.parse(messageData);
-        if (parsed?.type !== 'pong') {
+        if (__DEV__ && parsed?.type !== 'pong') {
           console.log('📥 [WebSocket Received]:', JSON.stringify(parsed, null, 2));
         }
         // Capture sessionId here: the socket lib drops Bot_Active and
@@ -314,6 +612,7 @@ export function applyKoreBotClientPatches() {
           this.botInfo?.botId || this.botConfig?.botId,
           this.userInfo?.userId,
         );
+        trackSessionEnd(this, parsed);
       } catch (e) {}
       return originalOnMessage.call(this, messageData, isJsonObj);
     };

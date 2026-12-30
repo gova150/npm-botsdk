@@ -157,7 +157,7 @@ export default class AdvancedListTemplate extends BaseView<
         ? this.props.payload?.listItemDisplayCount
         : this.props.payload?.listItems?.length) || 0;
 
-    listItems = this.props.payload?.listItems?.slice(0, splitIndex);
+    listItems = this.props.payload?.listItems?.slice(0, splitIndex) || [];
     listItems = listItems.map((item: any) => {
       return {
         ...item,

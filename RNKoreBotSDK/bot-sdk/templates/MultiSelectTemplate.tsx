@@ -104,9 +104,9 @@ export default class MultiSelectTemplate extends BaseView<
                   // Enhanced color customization - can be overridden by item properties
                   selectedColor={btheme?.BUBBLE_RIGHT_BG_COLOR} // Blue when checked
                   unselectedColor={btheme?.BUBBLE_LEFT_BG_COLOR} // Gray when unchecked
-                  selectedBackgroundColor={item.selectedBackgroundColor || 'transparent'} // Background when checked
-                  size={item.size || 24} // Checkbox size
-                  borderWidth={item.borderWidth || 2} // Border thickness
+                  selectedBackgroundColor={item?.selectedBackgroundColor || 'transparent'} // Background when checked
+                  size={item?.size || 24} // Checkbox size
+                  borderWidth={item?.borderWidth || 2} // Border thickness
                   onValueChange={value => {
                     let payload: any = this.state.mPayload;
                     payload = {
@@ -179,7 +179,7 @@ export default class MultiSelectTemplate extends BaseView<
       <View pointerEvents={this.isViewDisable() ? 'none' : 'auto'}>
         {this.renderMultiSelectView(this.state.mPayload)}
         <View pointerEvents={selectList?.length === 0 ? 'none' : 'auto'}>
-          {this.props.payload.buttons.map((btn: any, index: number) => {
+          {this.props.payload?.buttons?.map((btn: any, index: number) => {
             return (
               <View
                 key={'button_wrapper_' + index}
@@ -204,7 +204,7 @@ export default class MultiSelectTemplate extends BaseView<
                       {
                         message: msgsStr,
                         payload: botStr,
-                        type: btn.type,
+                        type: btn?.type,
                       },
                     );
                   }

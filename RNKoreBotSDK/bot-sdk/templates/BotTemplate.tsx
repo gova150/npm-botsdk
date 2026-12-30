@@ -2,6 +2,8 @@ import * as React from 'react';
 import {Text} from 'react-native';
 import {TEMPLATE_TYPES} from '../constants/Constant';
 import {IThemeType} from '../theme/IThemeType';
+import {SendBlockedContext} from '../chat/ConnectionContext';
+import {dropEmptyListItems} from '../utils/dropEmptyListItems';
 import AdvancedListTemplate from './AdvancedListTemplate';
 import CardTemplate from './CardTemplate';
 import CarouselTemplate from './CarouselTemplate';
@@ -96,6 +98,7 @@ export default class BotTemplate extends React.Component<
     onListItemClick?: any,
     onSeeMoreClick?: any,
   ) => {
+    payload = dropEmptyListItems(payload);
     if (onListItemClick) {
       payload = {
         ...payload,
@@ -214,9 +217,31 @@ export default class BotTemplate extends React.Component<
       case TEMPLATE_TYPES.DROPDOWN_TEMPLATE:
         return <DropdownTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.FEEDBACK_TEMPLATE:
-        return <FeedbackTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
+        return (
+          <SendBlockedContext.Consumer>
+            {isBlocked => (
+              <FeedbackTemplate
+                payload={payload}
+                theme={theme}
+                isDisconnected={isBlocked}
+                onListItemClick={this.props.onListItemClick}
+              />
+            )}
+          </SendBlockedContext.Consumer>
+        );
       case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
-        return <FeedbackSurveyTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
+        return (
+          <SendBlockedContext.Consumer>
+            {isBlocked => (
+              <FeedbackSurveyTemplate
+                payload={payload}
+                theme={theme}
+                isDisconnected={isBlocked}
+                onListItemClick={this.props.onListItemClick}
+              />
+            )}
+          </SendBlockedContext.Consumer>
+        );
       case TEMPLATE_TYPES.FORM_TEMPLATE:
         return <FormTemplate payload={payload} theme={theme} onListItemClick={this.props.onListItemClick} />;
       case TEMPLATE_TYPES.CLOCK_TEMPLATE:

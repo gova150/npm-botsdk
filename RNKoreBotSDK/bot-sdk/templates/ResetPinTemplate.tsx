@@ -97,7 +97,7 @@ render() {
       >
         <Text style={{ color: bubbleTheme.BUBBLE_RIGHT_TEXT_COLOR || 'white',fontSize: 15,
                       fontWeight: '500'}}>
-          {payload.resetButtons[0].title}
+          {payload.resetButtons?.[0]?.title}
         </Text>
       </TouchableOpacity>
     </View>

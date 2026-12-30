@@ -305,7 +305,7 @@ export default class PdfDownloadTemplate extends BaseView<
             },
           ]}
           onPress={() => {
-            if (isButtonDisabled) {
+            if (isButtonDisabled || !button) {
               return;
             }
             // One download at a time: a single pdfDataResponse ends the loader.

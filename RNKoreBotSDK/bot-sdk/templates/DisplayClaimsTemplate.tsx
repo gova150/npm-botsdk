@@ -13,6 +13,7 @@ import {IThemeType} from '../theme/IThemeType';
 import {TEMPLATE_STYLE_VALUES} from '../theme/styles';
 import {getWindowWidth} from '../charts';
 import KoreBotClient from 'rn-kore-bot-socket-lib-v79';
+import {CONNECTION_STATUS} from '../utils/patchKoreBotClient';
 import Time from '../chat/components/Time';
 import {replaceBreakLineTokens} from '../utils/formButtonParser';
 
@@ -194,7 +195,13 @@ export default class DisplayClaimsTemplate extends BaseView<
       );
     } else {
       try {
-        KoreBotClient.getInstance()?.sendMessage(
+        const client: any = KoreBotClient.getInstance();
+        const status = client?.getConnectionStatus?.();
+        // Not connected: the message would never reach the bot.
+        if (status && status !== CONNECTION_STATUS.CONNECTED) {
+          return;
+        }
+        client?.sendMessage(
           msgToSend,
           msgToSend,
         );
@@ -281,10 +288,10 @@ export default class DisplayClaimsTemplate extends BaseView<
     const dateKey = 'dateOfService';
     const dateValue = item?.dateOfService || '';
 
-    const memberKey = 'memberName' in item ? 'memberName' : 'patientName' in item ? 'patientName' : 'memberName';
+    const memberKey = 'memberName' in (item || {}) ? 'memberName' : 'patientName' in (item || {}) ? 'patientName' : 'memberName';
     const memberValue = item?.memberName || item?.patientName || '';
 
-    const oweKey = 'whatYouOwe' in item ? 'whatYouOwe' : 'totalMemberLiability' in item ? 'totalMemberLiability' : 'whatYouOwe';
+    const oweKey = 'whatYouOwe' in (item || {}) ? 'whatYouOwe' : 'totalMemberLiability' in (item || {}) ? 'totalMemberLiability' : 'whatYouOwe';
     const oweValue = item?.whatYouOwe || item?.totalMemberLiability || '';
 
     const chargedKey = 'totalCharged';

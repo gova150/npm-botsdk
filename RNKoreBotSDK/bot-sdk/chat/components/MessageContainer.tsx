@@ -11,6 +11,7 @@ import {
   Keyboard,
 } from 'react-native';
 import Message, { MessageProps } from './Message';
+import MessageErrorBoundary from './MessageErrorBoundary';
 import Color from '../../theme/Color';
 import { ThemeType } from '../../theme/ThemeType';
 import { ThemeContext } from '../../theme/ThemeContext';
@@ -405,7 +406,8 @@ export default class MessageContainer extends PureComponent<
 
   renderRow = ({ item, index }: { item: any; index: number }): any => {
     const { messages, inverted, ...restProps } = this.props;
-    if (messages) {
+    const sourceMessage = item;
+    if (messages && item) {
       const previousMessage =
         (inverted ? messages[index + 1] : messages[index - 1]) || {};
       const nextMessage =
@@ -490,7 +492,11 @@ export default class MessageContainer extends PureComponent<
         return this.props.renderMessage(messageProps);
       }
       const theme = this.context as IThemeType;
-      return <Message {...messageProps} theme={theme} />;
+      return (
+        <MessageErrorBoundary message={sourceMessage}>
+          <Message {...messageProps} theme={theme} />
+        </MessageErrorBoundary>
+      );
     }
     return null;
   };
@@ -634,7 +640,7 @@ export default class MessageContainer extends PureComponent<
   };
 
   keyExtractor = (item: any): string => {
-    const itemId = item.timeMillis;
+    const itemId = item?.timeMillis;
     item = {
       ...item,
       itemId,

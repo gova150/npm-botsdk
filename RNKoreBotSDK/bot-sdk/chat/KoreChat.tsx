@@ -59,7 +59,12 @@ import KoreBotClient, {
   ApiService,
 } from 'rn-kore-bot-socket-lib-v79';
 import { BotConfigModel } from '../models/BotConfigModel';
-import { applyKoreBotClientPatches, resetSession } from '../utils/patchKoreBotClient';
+import {
+  applyKoreBotClientPatches,
+  CONNECTION_STATUS,
+  CONNECTION_STATUS_EVENT,
+  resetSession,
+} from '../utils/patchKoreBotClient';
 
 // Runtime safeguard to ensure KoreBotClient supports direct jwtToken and dynamic getJwtToken
 applyKoreBotClientPatches();
@@ -70,6 +75,8 @@ type ExtendedKoreBotClient = ReturnType<typeof KoreBotClient.getInstance> & {
   on(event: string, listener: (...args: any[]) => void): any;
   removeAllListeners(event?: string): any;
   getConnectionState?(): number;
+  getConnectionStatus?(): string | undefined;
+  retryConnection?(): void;
   setCachedMessages?(messages: any[]): void;
   getCachedMessages?(): any[];
   clearCachedMessages?(): void;
@@ -150,6 +157,9 @@ import StartNewChatManager, {
   showStartNewChat,
 } from '../utils/StartNewChatManager';
 import StartNewChatFooter from './components/StartNewChatFooter';
+import ConnectionStatusBar from './components/ConnectionStatusBar';
+import SectionErrorBoundary from './components/SectionErrorBoundary';
+import {SendBlockedContext} from './ConnectionContext';
 import ArcSpinnerLoader from '../components/ArcSpinnerLoader';
 import { downloadPdfDataResponse } from '../templates/PdfDataResponseTemplate';
 
@@ -271,6 +281,10 @@ interface KoraChatState {
   text: string | null | undefined;
   messages: any[];
   isNetConnected?: boolean;
+  /** The device reported that it has no network. */
+  isOffline?: boolean;
+  /** Socket status (see CONNECTION_STATUS); undefined when not tracked. */
+  connectionStatus?: string;
   showLoader?: boolean;
   quickReplies?: any;
   modalVisible?: boolean;
@@ -334,6 +348,7 @@ export default class KoreChat extends React.Component<
   _locale = 'en';
   invertibleScrollViewProps = {};
   _unsubscribeConn: any;
+  _onBotError?: (data?: any) => void;
   _unsubscribeSessionReset?: () => void;
   _unsubscribeStartNewChat?: () => void;
   _restartChatTimeout?: any;
@@ -447,6 +462,8 @@ export default class KoreChat extends React.Component<
       text: '',
       messages: initialCached.length > 0 ? [...initialCached] : [],
       isNetConnected: false,
+      isOffline: false,
+      connectionStatus: undefined,
       showLoader: initialCached.length === 0,
       quickReplies: [],
       modalVisible: false,
@@ -560,6 +577,32 @@ export default class KoreChat extends React.Component<
     }
   };
 
+  private onConnectionStatus = (status?: string) => {
+    this.setState({connectionStatus: status});
+    if (status === CONNECTION_STATUS.CONNECTED) {
+      return;
+    }
+    this.setIsBotResponseLoading(false);
+    if (status === CONNECTION_STATUS.ENDED) {
+      hidePdfDownloadLoader();
+      showStartNewChat();
+    }
+  };
+
+  /** No usable socket: messages would be shown but never reach the bot. */
+  private isSendBlocked = (): boolean => {
+    const {connectionStatus, isOffline, showStartNewChat: isEnded} = this.state;
+    return (
+      !!isEnded ||
+      !!isOffline ||
+      (!!connectionStatus && connectionStatus !== CONNECTION_STATUS.CONNECTED)
+    );
+  };
+
+  private retryConnection = () => {
+    (KoreBotClient.getInstance() as ExtendedKoreBotClient).retryConnection?.();
+  };
+
   private init = () => {
     if (!this.props.botConfig) {
       setTimeout(() => {
@@ -577,7 +620,17 @@ export default class KoreChat extends React.Component<
     }
     const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
 
+    // The platform ended the session while the chat was minimised.
+    if (botClient.getConnectionStatus?.() === CONNECTION_STATUS.ENDED) {
+      this.setState({showLoader: false, isThemeLoaded: true});
+      showStartNewChat();
+      return;
+    }
+
     botClient.setAppState(APP_STATE.ACTIVE);
+    this.setState({connectionStatus: botClient.getConnectionStatus?.()});
+    botClient.removeAllListeners(CONNECTION_STATUS_EVENT);
+    botClient.on(CONNECTION_STATUS_EVENT, this.onConnectionStatus);
     botClient
       .once(RTM_EVENT.CONNECTING, () => {
         if (this.state.isRestartingChat) {
@@ -591,7 +644,7 @@ export default class KoreChat extends React.Component<
       });
 
     botClient
-      .on(RTM_EVENT.ERROR, (data?: any) => {
+      .on(RTM_EVENT.ERROR, this._onBotError = (data?: any) => {
         hidePdfDownloadLoader();
         this.setIsBotResponseLoading(false);
         this.finishRestartChat();
@@ -603,6 +656,11 @@ export default class KoreChat extends React.Component<
             // default theme to render instead of leaving the chat blocked.
             isThemeLoaded: true,
           });
+        }
+
+        // The input area already shows "Unable to connect" with a retry button.
+        if (data?.isConnectionFailure) {
+          return;
         }
 
         let message = data?.message
@@ -1028,7 +1086,11 @@ export default class KoreChat extends React.Component<
         }, 10);
       }
 
-      this.setState({isNetConnected: isConnected ? isConnected : false});
+      this.setState({
+        isNetConnected: isConnected ? isConnected : false,
+        // null means "unknown", not offline.
+        isOffline: isConnected === false,
+      });
     });
     botClient.setSessionActive(true);
     if (isAndroid) {
@@ -1098,6 +1160,8 @@ export default class KoreChat extends React.Component<
     unregisterExternalLinkHandler(this.externalLinkHandler);
     unregisterLinkAlertHandler(this.showLinkDrawer);
     clearTimeout(this._linkDrawerTimeout);
+    this._unsubscribeConn?.();
+    this._unsubscribeConn = undefined;
     this._unsubscribeSessionReset?.();
     this._unsubscribeSessionReset = undefined;
     this._unsubscribeStartNewChat?.();
@@ -1111,6 +1175,11 @@ export default class KoreChat extends React.Component<
       this.keyboardHideListener.remove();
     }
     const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
+    if (this._onBotError) {
+      (botClient as any).removeListener(RTM_EVENT.ERROR, this._onBotError);
+      this._onBotError = undefined;
+    }
+    botClient.removeAllListeners(CONNECTION_STATUS_EVENT);
     botClient.removeAllListeners(RTM_EVENT.CONNECTING);
     botClient.removeAllListeners(RTM_EVENT.ON_OPEN);
     botClient.removeAllListeners(RTM_EVENT.ON_MESSAGE);
@@ -1647,10 +1716,10 @@ export default class KoreChat extends React.Component<
       this.stopTTS();
       return;
     }
-    if (botResponse.type === 'bot_response') {
+    if (botResponse?.type === 'bot_response') {
       let message: any;
 
-      let component = botResponse.message[0].component;
+      let component = botResponse.message?.[0]?.component;
       if (component?.payload?.payload?.speech_hint) {
         message = component?.payload?.payload?.speech_hint;
       } else {
@@ -1661,7 +1730,7 @@ export default class KoreChat extends React.Component<
         if (shouldIgnoreChatMessage(botResponse)) {
           return;
         }
-        const payload = component.payload?.payload || component?.payload;
+        const payload = component?.payload?.payload || component?.payload;
         if (
           tType === TEMPLATE_TYPES.TEXT ||
           tType === TEMPLATE_TYPES.FORM_BUTTON_TEMPLATE
@@ -1737,6 +1806,7 @@ export default class KoreChat extends React.Component<
       if (Array.isArray(nextMessages)) {
         nextMessages = nextMessages.filter(
           (m: any) =>
+            !!m &&
             getTemplateType(m?.message) !== TEMPLATE_TYPES.PDF_DATA_RESPONSE &&
             !shouldIgnoreChatMessage(m),
         );
@@ -1881,7 +1951,7 @@ export default class KoreChat extends React.Component<
           onHistoryLoaded={this.onHistoryLoaded}
         />
         {(this.state.messageBottomSheet && this.state.showTemplateBottomSheet) && (
-          this.renderTemplateBottomSheet()
+          this.renderSection(() => this.renderTemplateBottomSheet())
         )}
         {this.renderChatFooter()}
       </View>
@@ -1893,6 +1963,15 @@ export default class KoreChat extends React.Component<
     let isShow = this.state.showTemplateBottomSheet;
 
     if (!message) return <></>;
+    // The feedback sheet has no close button and would cover "Try again":
+    // hide it while disconnected, it comes back with the connection.
+    if (
+      this.isSendBlocked() &&
+      message?.message?.[0]?.component?.payload?.payload?.template_type ===
+        TEMPLATE_TYPES.FEEDBACK_TEMPLATE
+    ) {
+      return <></>;
+    }
     return(
       <TemplateBottomSheet 
       isShow= {isShow && message} 
@@ -1940,6 +2019,10 @@ export default class KoreChat extends React.Component<
     shouldResetInputToolbar = true,
     data_type = '',
   ): void => {
+    // Keep the typed text and attachments until the chat is connected again.
+    if (this.isSendBlocked()) {
+      return;
+    }
     Keyboard.dismiss();
     this.stopTTS();
     if (this.props.onSend) {
@@ -2092,6 +2175,11 @@ export default class KoreChat extends React.Component<
     data_type?: string;
     isDisplayUserMessage?: boolean;
   } = {}): void => {
+    if (this.isSendBlocked()) {
+      // The PDF button starts its loader around this call: make it tappable again.
+      setTimeout(() => hidePdfDownloadLoader(), 0);
+      return;
+    }
     Keyboard.dismiss();
 
     this.clearQuickReplies();
@@ -2389,7 +2477,7 @@ export default class KoreChat extends React.Component<
 
         break;
       case TEMPLATE_TYPES.FEEDBACK_SURVEY_TEMPLATE:
-        if (!isFromViewMore) {
+        if (!isFromViewMore && !this.isSendBlocked()) {
           // Sent silently (like 'initSurveyFlow'); not shown in the chat.
           const botClient = KoreBotClient.getInstance() as ExtendedKoreBotClient;
           try {
@@ -2759,6 +2847,19 @@ export default class KoreChat extends React.Component<
           theme={this.state.activetheme}
           disabled={this.state.isRestartingChat}
           onPress={this.startNewChat}
+        />
+      );
+    }
+    if (this.isSendBlocked()) {
+      return (
+        <ConnectionStatusBar
+          theme={this.state.activetheme}
+          isFailed={
+            !this.state.isOffline &&
+            this.state.connectionStatus === CONNECTION_STATUS.FAILED
+          }
+          hideSpinner={this.state.isRestartingChat}
+          onRetry={this.retryConnection}
         />
       );
     }
@@ -3817,6 +3918,10 @@ export default class KoreChat extends React.Component<
     );
   };
 
+  private renderSection = (render: () => React.ReactNode) => (
+    <SectionErrorBoundary retryKey={this.state} render={render} />
+  );
+
   render() {
     if (this.state.isInitialized === true && this.state.isThemeLoaded) {
       const {wrapInSafeArea} = this.props;
@@ -3872,6 +3977,7 @@ export default class KoreChat extends React.Component<
 
             return (
               <ThemeProvider theme={this.state.themeData || null}>
+                <SendBlockedContext.Provider value={this.isSendBlocked()}>
                 <Wrapper style={[styles.safeArea, {backgroundColor: bgColor}]}>
                   <View
                     style={[
@@ -3894,7 +4000,7 @@ export default class KoreChat extends React.Component<
                       />
                     )}
 
-                    {this.renderHeader()}
+                    {this.renderSection(() => this.renderHeader())}
                     {Platform.OS === 'ios' ? (
                       this.props.isKeyboardInternallyHandled !== false ? (
                         <KeyboardAvoidingView
@@ -3903,34 +4009,34 @@ export default class KoreChat extends React.Component<
                           keyboardVerticalOffset={
                             (this.props.bottomOffset || 0) + (rawTopInset || 0)
                           }>
-                          {this.openFullScreenDialog()}
-                          {this.renderMessages()}
-                          {this.renderTypingIndicator()}
-                          {this.renderSTTview(this.state?.onSTTValue)}
+                          {this.renderSection(() => this.openFullScreenDialog())}
+                          {this.renderSection(() => this.renderMessages())}
+                          {this.renderSection(() => this.renderTypingIndicator())}
+                          {this.renderSection(() => this.renderSTTview(this.state?.onSTTValue))}
 
-                          {this.renderInputToolbar()}
+                          {this.renderSection(() => this.renderInputToolbar())}
                           {this.state.activetheme && this.renderLoader()}
-                          {this.renderAttachedBottomSheet()}
-                          {this.renderMenuBottomSheet()}
-                          {this.renderSeeMoreBottomSheet()}
-                          {this.renderWelcomeScreenModel()}
-                          {this.renderBackButtonDialog()}
+                          {this.renderSection(() => this.renderAttachedBottomSheet())}
+                          {this.renderSection(() => this.renderMenuBottomSheet())}
+                          {this.renderSection(() => this.renderSeeMoreBottomSheet())}
+                          {this.renderSection(() => this.renderWelcomeScreenModel())}
+                          {this.renderSection(() => this.renderBackButtonDialog())}
                           <CustomAlertComponent ref={this.alertRef} />
                         </KeyboardAvoidingView>
                       ) : (
                         <View style={styles.chat_body_container}>
-                          {this.openFullScreenDialog()}
-                          {this.renderMessages()}
-                          {this.renderTypingIndicator()}
-                          {this.renderSTTview(this.state?.onSTTValue)}
+                          {this.renderSection(() => this.openFullScreenDialog())}
+                          {this.renderSection(() => this.renderMessages())}
+                          {this.renderSection(() => this.renderTypingIndicator())}
+                          {this.renderSection(() => this.renderSTTview(this.state?.onSTTValue))}
 
-                          {this.renderInputToolbar()}
+                          {this.renderSection(() => this.renderInputToolbar())}
                           {this.state.activetheme && this.renderLoader()}
-                          {this.renderAttachedBottomSheet()}
-                          {this.renderMenuBottomSheet()}
-                          {this.renderSeeMoreBottomSheet()}
-                          {this.renderWelcomeScreenModel()}
-                          {this.renderBackButtonDialog()}
+                          {this.renderSection(() => this.renderAttachedBottomSheet())}
+                          {this.renderSection(() => this.renderMenuBottomSheet())}
+                          {this.renderSection(() => this.renderSeeMoreBottomSheet())}
+                          {this.renderSection(() => this.renderWelcomeScreenModel())}
+                          {this.renderSection(() => this.renderBackButtonDialog())}
                           <CustomAlertComponent ref={this.alertRef} />
                         </View>
                       )
@@ -3945,18 +4051,18 @@ export default class KoreChat extends React.Component<
                                 : defaultBottomPadding,
                           },
                         ]}>
-                        {this.openFullScreenDialog()}
-                        {this.renderMessages()}
-                        {this.renderTypingIndicator()}
-                        {this.renderSTTview(this.state?.onSTTValue)}
+                        {this.renderSection(() => this.openFullScreenDialog())}
+                        {this.renderSection(() => this.renderMessages())}
+                        {this.renderSection(() => this.renderTypingIndicator())}
+                        {this.renderSection(() => this.renderSTTview(this.state?.onSTTValue))}
 
-                        {this.renderInputToolbar()}
+                        {this.renderSection(() => this.renderInputToolbar())}
                         {this.state.activetheme && this.renderLoader()}
-                        {this.renderAttachedBottomSheet()}
-                        {this.renderMenuBottomSheet()}
-                        {this.renderSeeMoreBottomSheet()}
-                        {this.renderWelcomeScreenModel()}
-                        {this.renderBackButtonDialog()}
+                        {this.renderSection(() => this.renderAttachedBottomSheet())}
+                        {this.renderSection(() => this.renderMenuBottomSheet())}
+                        {this.renderSection(() => this.renderSeeMoreBottomSheet())}
+                        {this.renderSection(() => this.renderWelcomeScreenModel())}
+                        {this.renderSection(() => this.renderBackButtonDialog())}
                         <CustomAlertComponent ref={this.alertRef} />
                       </View>
                     )}
@@ -3971,6 +4077,7 @@ export default class KoreChat extends React.Component<
                     />
                   </View>
                 </Wrapper>
+                </SendBlockedContext.Provider>
               </ThemeProvider>
             );
           }}
@@ -3986,8 +4093,11 @@ export default class KoreChat extends React.Component<
   }
 
   private onHistoryLoaded = (historyMessages: any[]) => {
-    const cleanHistory = (historyMessages || [])
+    const cleanHistory = (Array.isArray(historyMessages) ? historyMessages : [])
       .filter((msg: any) => {
+        if (!msg) {
+          return false;
+        }
         const tType = getTemplateType(msg?.message);
         return (
           tType !== TEMPLATE_TYPES.PDF_DATA_RESPONSE &&

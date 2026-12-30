@@ -47,9 +47,9 @@ export default class LineChartTemplate extends BaseView<
   LineChartState
 > {
   private renderLineChart = (payload: any) => {
-    let dataSet = payload?.elements?.map((element: any, index: number) => {
+    let dataSet = (payload?.elements || []).map((element: any, index: number) => {
       return {
-        data: element.values.map((value: any) => ({
+        data: (element?.values || []).map((value: any) => ({
           value: value,
           dataPointText: `${value}`,
         })),

@@ -72,9 +72,9 @@ export default class ListViewTemplate extends BaseView<ListProps, ListState> {
           )}
 
           <View style={styles.sub_container_1}>
-            <Text style={[styles.displayTextStyle]}>{item.title}</Text>
+            <Text style={[styles.displayTextStyle]}>{item?.title}</Text>
 
-            <Text style={[styles.descTextStyle,{color: Color.black}]}>{item.subtitle}</Text>
+            <Text style={[styles.descTextStyle,{color: Color.black}]}>{item?.subtitle}</Text>
           </View>
           <View style={styles.item_value_con}>
             <Text style={styles.item_value}>{item?.value}</Text>
@@ -214,7 +214,7 @@ export default class ListViewTemplate extends BaseView<ListProps, ListState> {
             </Text>
           </View>
         )}
-        {this.renderElementsView(this.props.payload.elements.slice(0, size))}
+        {this.renderElementsView((this.props.payload.elements || []).slice(0, size))}
       </View>
     ) : (
       <></>

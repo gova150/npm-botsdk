@@ -67,7 +67,7 @@ export default class ListTemplate extends BaseView<ListProps, ListState> {
                 botStyles[this.props?.theme?.v3?.body?.font?.size || 'medium']
                   ?.size,
               ]}>
-              {item.title}
+              {item?.title}
             </Text>
 
             <Text
@@ -81,7 +81,7 @@ export default class ListTemplate extends BaseView<ListProps, ListState> {
                 },
                 botStyles['small']?.size,
               ]}>
-              {item.subtitle}
+              {item?.subtitle}
             </Text>
           </View>
         </TouchableOpacity>

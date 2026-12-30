@@ -24,7 +24,10 @@ import {normalize} from '../utils/helpers';
 const windowWidth = Dimensions.get('window').width;
 let width = windowWidth * 0.8 ;
 
-interface FeedbackProps extends BaseViewProps {}
+interface FeedbackProps extends BaseViewProps {
+  /** The chat is not connected: grey and not tappable until it is again. */
+  isDisconnected?: boolean;
+}
 interface FeedbackState extends BaseViewState {
   rating?: any;
   selectedThumbIndex?: number;
@@ -84,6 +87,10 @@ export default class FeedbackTemplate extends BaseView<
       width = windowWidth * 0.80;
     }
   }
+
+  protected isViewDisable = (): boolean =>
+    !!this.props.isDisconnected ||
+    (!this.props.onBottomSheetClose && !this.props.payload?.isLastMessage);
 
   // SVG Star Components
   private renderFullStar = (size: number, color: string) => (
@@ -202,7 +209,7 @@ export default class FeedbackTemplate extends BaseView<
             onRatingUpdate={value => {
               // console.log('Rating  --------->:', value);
 
-              let starObjArray = this.props.payload?.starArrays.filter(
+              let starObjArray = (this.props.payload?.starArrays || []).filter(
                 (obj: any) => obj?.starId === value,
               );
 
@@ -255,7 +262,7 @@ export default class FeedbackTemplate extends BaseView<
             onRatingUpdate={value => {
               // console.log('Rating  --------->:', value);
 
-              let starObjArray = this.props.payload?.starArrays.filter(
+              let starObjArray = (this.props.payload?.starArrays || []).filter(
                 (obj: any) => obj?.starId === value,
               );
 
@@ -294,7 +301,7 @@ export default class FeedbackTemplate extends BaseView<
         style={[styles.container, { width: width, borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR || Color.black }]}>
         <Text style={[styles.title1, {}]}>{this.props.payload?.text}</Text>
         <View style={styles.thumb_main}>
-          {this.props.payload?.thumpsUpDownArrays.map(
+          {this.props.payload?.thumpsUpDownArrays?.map(
             (item: any, index: number) => {
               const isLiked = this.state.selectedThumbIndex === index;
               return (
@@ -544,7 +551,14 @@ export default class FeedbackTemplate extends BaseView<
   render() {
     let viewType = this.props.payload?.view;
     return (
-      <View pointerEvents={this.isViewDisable() ? 'none' : 'auto'}>
+      <View
+        pointerEvents={this.isViewDisable() ? 'none' : 'auto'}
+        style={
+          // NPS draws its own disabled style.
+          this.props.isDisconnected && viewType !== FeedbackTypes.NPS
+            ? styles.disconnected
+            : undefined
+        }>
         {this.renderFeedbackView(viewType)}
       </View>
     );
@@ -552,6 +566,9 @@ export default class FeedbackTemplate extends BaseView<
 }
 
 const styles = StyleSheet.create({
+  disconnected: {
+    opacity: 0.4,
+  },
   nps_text: {
     fontStyle: 'normal',
     fontSize: 14,

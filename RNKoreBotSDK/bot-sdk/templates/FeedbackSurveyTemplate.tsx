@@ -9,7 +9,10 @@ import { getBubbleTheme } from "../theme/themeHelper";
 import { TEMPLATE_TYPES } from "../constants/Constant";
 import SurveyStarRating, { SurveyStar } from "./SurveyStarRating";
 
-export interface FeedbackSurveyTemplateProps extends BaseViewProps {}
+export interface FeedbackSurveyTemplateProps extends BaseViewProps {
+  /** The chat is not connected: disabled until it is again. */
+  isDisconnected?: boolean;
+}
 
 export interface FeedbackSurveyTemplateState extends BaseViewState {
   isSkipClicked: boolean;
@@ -46,6 +49,7 @@ export default class FeedbackSurveyTemplate extends BaseView<
   }
 
   private isLocked = () =>
+    !!this.props.isDisconnected ||
     this.state.isSkipClicked ||
     this.state.selectedStar != null ||
     this.isViewDisable();

@@ -90,7 +90,7 @@ export default class ArticleTemplate extends BaseView<ArticleProps, ArticleState
                 pointerEvents={this.isViewDisable() ? 'none' : 'auto'}
                 style={[styles.item_container, {borderColor: bubbleTheme.BUBBLE_LEFT_BG_COLOR, marginBottom: index < _size -1 ? normalize(5) : 0}]}>
                     <View style={{flexDirection: 'row', marginBottom: normalize(5)}}>
-                        {item.icon.includes('base64,') ? 
+                        {item.icon?.includes?.('base64,') ? 
                             (
                                 <Base64Image width={14} height={14} base64String={item.icon} style={{ alignSelf: 'center'}} />
                             ):(
@@ -107,8 +107,8 @@ export default class ArticleTemplate extends BaseView<ArticleProps, ArticleState
                     <Text numberOfLines={!this.props.onBottomSheetClose ? 3 : undefined} style={{flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5)}}>{item.description}</Text>
 
                     <View style={{flexDirection: 'row'}}>
-                        <Text style={{flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5)}}>{item.createdOn+'\n'+item.updatedOn}</Text>
-                            { item.button.title ? (
+                        <Text style={{flexShrink: 1, fontSize: normalize(12), marginBottom: normalize(5)}}>{[item.createdOn, item.updatedOn].filter(Boolean).join('\n')}</Text>
+                            { item.button?.title ? (
                                 <View style={{ flex: 1, justifyContent: 'flex-end', alignSelf:'center', flexDirection: 'row'}}>
                                     <TouchableOpacity 
                                         style={{ alignSelf:'center', flexDirection: 'row', paddingVertical: normalize(5)}}

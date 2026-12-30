@@ -164,7 +164,7 @@ export default class PieChartTemplate extends BaseView<
           animationDuration={500} // Animation duration in milliseconds
         />
         <View style={styles.legendContainer}>
-          {dataSet.map((item, index) => (
+          {dataSet?.map((item, index) => (
             <View key={index} style={styles.legendItem}>
               <View style={[styles.legendColor, { backgroundColor: item.color }]} />
               <Text style={styles.legendText}>{item.displayText} {item.value}</Text>

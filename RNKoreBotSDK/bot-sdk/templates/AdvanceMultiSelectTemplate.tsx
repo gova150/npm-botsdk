@@ -44,14 +44,14 @@ export default class AdvanceMultiSelectTemplate extends BaseView<
 
   componentDidMount(): void {
     this.setState({
-      elements: this.props.payload.elements,
+      elements: this.props.payload?.elements || [],
       limit: this.props.payload?.showViewMore
         ? this.props.payload?.limit
           ? this.props.payload?.limit
           : 1
-        : this.props.payload.elements.length,
+        : this.props.payload?.elements?.length || 0,
       showViewMore: this.props.payload?.showViewMore,
-      totalLength: this.props.payload.elements.length,
+      totalLength: this.props.payload?.elements?.length || 0,
     });
   }
 
@@ -89,7 +89,7 @@ export default class AdvanceMultiSelectTemplate extends BaseView<
           pointerEvents={
             selectList?.length === 0 || this.isViewDisable() ? 'none' : 'auto'
           }>
-          {this.props.payload.buttons.map((btn: any, _btnIndex: number) => {
+          {this.props.payload?.buttons?.map((btn: any, _btnIndex: number) => {
             return (
               <View
                 key={'btn_wrapper' + _btnIndex}
@@ -147,7 +147,7 @@ export default class AdvanceMultiSelectTemplate extends BaseView<
           return item?.value;
         });
 
-      selectList.push(...list);
+      selectList.push(...(list || []));
     });
 
     return selectList;
@@ -187,7 +187,7 @@ export default class AdvanceMultiSelectTemplate extends BaseView<
                       allElements[index] = {
                         ...item,
                         isChecked: value,
-                        collection: item?.collection.map((col: any) => {
+                        collection: item?.collection?.map((col: any) => {
                           return {
                             ...col,
                             isChecked: value,
@@ -221,7 +221,7 @@ export default class AdvanceMultiSelectTemplate extends BaseView<
       return {
         ...item,
         isChecked: false,
-        collection: item?.collection.map((col: any, _colIndex: number) => {
+        collection: item?.collection?.map((col: any, _colIndex: number) => {
           return {
             ...col,
             isChecked: false,

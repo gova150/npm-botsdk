@@ -109,7 +109,7 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
     // Use controlled value if provided
     const isControlled = this.props.hasOwnProperty('value');
     const currentSelectedIndex = isControlled 
-      ? data.findIndex(item => item === this.props.value || item?.value === this.props.value?.value || item?.title === this.props.value?.title)
+      ? (data || []).findIndex(item => item === this.props.value || item?.value === this.props.value?.value || item?.title === this.props.value?.title)
       : selectedIndex;
     
     if (this.flatListRef.current && currentSelectedIndex >= 0 && currentSelectedIndex < data.length) {
@@ -134,7 +134,7 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
 
   openDropdown = () => {
     const { disabled, data, animationDuration = 300 } = this.props;
-    if (disabled || data.length === 0) return;
+    if (disabled || !data?.length) return;
     
     // Measure button position in window coordinates
     if (this.buttonRef.current) {
@@ -316,7 +316,7 @@ class CustomSelectDropdown extends React.Component<SelectDropdownProps, SelectDr
     const isControlled = this.props.hasOwnProperty('value');
     const currentSelectedItem = isControlled ? value : selectedItem;
     const currentSelectedIndex = isControlled 
-      ? data.findIndex(item => item === value || item?.value === value?.value || item?.title === value?.title)
+      ? (data || []).findIndex(item => item === value || item?.value === value?.value || item?.title === value?.title)
       : selectedIndex;
 
     return (

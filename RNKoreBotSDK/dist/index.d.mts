@@ -1034,6 +1034,10 @@ interface KoraChatState {
     text: string | null | undefined;
     messages: any[];
     isNetConnected?: boolean;
+    /** The device reported that it has no network. */
+    isOffline?: boolean;
+    /** Socket status (see CONNECTION_STATUS); undefined when not tracked. */
+    connectionStatus?: string;
     showLoader?: boolean;
     quickReplies?: any;
     modalVisible?: boolean;
@@ -1087,6 +1091,7 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     _locale: string;
     invertibleScrollViewProps: {};
     _unsubscribeConn: any;
+    _onBotError?: (data?: any) => void;
     _unsubscribeSessionReset?: () => void;
     _unsubscribeStartNewChat?: () => void;
     _restartChatTimeout?: any;
@@ -1183,6 +1188,10 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private lazyDocumentPicker;
     private getDocumentPickerTypes;
     private handleDocumentTypeSelection;
+    private onConnectionStatus;
+    /** No usable socket: messages would be shown but never reach the bot. */
+    private isSendBlocked;
+    private retryConnection;
     private init;
     private showAlert;
     private saveThemeData;
@@ -1320,6 +1329,7 @@ declare class KoreChat extends React.Component<KoraChatProps, KoraChatState> {
     private renderWelcomeComponent;
     private renderWelcomeScreenModel;
     private renderBackButtonDialog;
+    private renderSection;
     render(): React.JSX.Element;
     private onHistoryLoaded;
     private loadHistory;

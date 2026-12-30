@@ -119,7 +119,12 @@ export default class LinkTemplate extends BaseView<LinkTemplateProps, LinkTempla
                 />}
         <Text style={[styles.label,{fontSize: 16, marginTop:5, marginLeft: 55}]}>{payload.fileName}</Text>
         <TouchableOpacity
-            onPress={() => { downloadFile(payload.url.trim(), payload.fileName); }}
+            disabled={typeof payload.url !== 'string' || !payload.url.trim()}
+            onPress={() => {
+                if (typeof payload.url === 'string' && payload.url.trim()) {
+                    downloadFile(payload.url.trim(), payload.fileName);
+                }
+            }}
                 style={[styles.button, { backgroundColor: Color.white }]}>
             <Image 
                 source={placeholder.download} style={styles.buttonImage} />

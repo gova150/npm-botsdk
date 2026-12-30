@@ -145,7 +145,7 @@ export default class Button extends BaseView<ButtonProps, ButtonState> {
                   this.props?.theme?.v3?.body?.font?.family || 'Inter',
               },
             ]}>
-            {item.title}
+            {item?.title}
           </Text>
         </TouchableOpacity>
       </View>

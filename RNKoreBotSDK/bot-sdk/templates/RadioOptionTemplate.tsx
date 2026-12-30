@@ -35,7 +35,7 @@ export default class RadioOptionTemplate extends BaseView<
   componentDidMount(): void {
     const initialOptions = this.props.payload.radioOptions?.map((option: any, index: number) => ({
       ...option,
-      isChecked: option.isChecked || false, // Ensure isChecked property exists
+      isChecked: option?.isChecked || false, // Ensure isChecked property exists
     })) || [];
     
     

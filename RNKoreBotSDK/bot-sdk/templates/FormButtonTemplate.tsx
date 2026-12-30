@@ -70,7 +70,8 @@ export default class FormButtonTemplate extends BaseView<
   render() {
     const {payload} = this.props;
     const theme = (this.props.theme || this.context) as any;
-    const {text, collapsedText, buttons = []} = payload || {};
+    const {text, collapsedText} = payload || {};
+    const buttons = payload?.buttons || [];
     const bubbleTheme = getBubbleTheme(theme);
     const fontFamily = theme?.v3?.body?.font?.family || 'Inter';
     // A newer message below expires the options: show them as disabled too.

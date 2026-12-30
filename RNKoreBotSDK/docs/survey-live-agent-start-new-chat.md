@@ -37,7 +37,8 @@ The "Start a new chat" footer replaces the input box when **any** of these happe
 | - | -------- | ------------------ | -------------------------------- |
 | A | **The live agent / system ends the chat** | A `live_agent` template message arrives with `displayMessage.mobile === false`. | No. It is a system message meant for web only. |
 | B | **The bot sends an end-of-conversation message** | A `bot_response` text matches one of the configured **end-of-chat texts** (see 1.6). | Yes. The bot message is shown first, then the footer appears. |
-| C | **Internal SDK call** | Any SDK code calls `showStartNewChat()`. This is for future templates or rules. | Not applicable |
+| C | **The platform ends the session** (e.g. idle session expiry) | The platform sends a `Session_End` event (the WebSocket itself stays open), or closes the WebSocket with the normal close code `1000`. Any other close code is treated as a dropped connection (see 1.9). If the session expired while the device was disconnected, the `Bot_Active` message after the reconnect reports it: `recentSessionInfo` has the current `sessionId` and `isActive: false`. | Yes. The footer appears 2 seconds after `Session_End`, so the bot's closing message is shown first (a closing message sent while disconnected may be missing). Messages stay visible until the button is tapped. |
+| D | **Internal SDK call** | Any SDK code calls `showStartNewChat()`. This is for future templates or rules. | Not applicable |
 
 Only **new, live** messages can show the button. Reopening the chat and loading **history** that contains these messages does **not** show it.
 
@@ -70,6 +71,8 @@ The input box (text field, attachment, mic, send) is **replaced** by:
 3. **Stays disconnected.** While the footer is visible, nothing reconnects the chat:
    - Network lost → restored: no reconnect.
    - Chat minimised → reopened: no reconnect.
+   - A reconnect, login or login retry that was already running is cancelled.
+4. **Blocks sending.** Message buttons that send to the bot do nothing. Links still work.
 
 ### 1.4 What happens when the user taps "Start a new chat"
 
@@ -111,13 +114,15 @@ User taps button
 | Case | Result |
 | ---- | ------ |
 | WebSocket connected | Loader removed. A fresh, empty chat is ready. |
-| Connection error | Loader removed. The normal SDK error handling applies. |
+| All login attempts failed | Loader removed. The input area shows "Unable to connect" with **Try again** (see 1.9). |
 | Nothing after **25 seconds** | Loader removed (safety timeout). |
 
 ### 1.5 Rules
 
 - A **new** session is always created. The old conversation is never resumed.
 - Tapping the button while the restart is in progress has no effect.
+- An inactive session reported on a **fresh launch** does not show the footer. Only the session of the chat that is open counts.
+- After `Session_End` or an inactive `Bot_Active`, the footer is **not** shown if a new session starts (`Session_Start`) or the user sends a message within the 2 seconds. A `Session_End` that belongs to an older session is ignored.
 - The footer can only be shown or hidden from inside the SDK. It is **not** part of the public SDK API.
 
 ### 1.6 Configuring the end-of-chat texts (Scenario B)
@@ -138,6 +143,7 @@ export const START_NEW_CHAT_TRIGGER_TEXTS: string[] = [
 
 - Case is ignored. `Your Session Has Expired.` matches `your session has expired.`
 - HTML tags and extra, leading or trailing spaces are ignored.
+- A full stop at the end is ignored. `Your session has expired` matches `Your session has expired.`
 - The **whole message** must match. A longer message that only *contains* the text does not trigger the footer.
 - Text is read from `component.payload.text`, `component.payload.payload.text` or `cInfo.body`.
 - Streamed responses that arrive in chunks are not checked.
@@ -155,6 +161,12 @@ export const START_NEW_CHAT_TRIGGER_TEXTS: string[] = [
 - [ ] While the loader is visible, close, minimise, header buttons and Android back do nothing.
 - [ ] Old messages are cleared, a new session connects, and the loader disappears.
 - [ ] If the connection fails, the loader disappears within 25 seconds at most.
+- [ ] When the platform sends `Session_End` (idle expiry), its closing message is shown and then the footer appears, without the user doing anything.
+- [ ] When the session expires while the app is in the background or offline, the footer appears about 2 seconds after the chat has reconnected.
+- [ ] When the session is still active after a reconnect, the user can continue the same conversation.
+- [ ] A fresh launch after an expired session opens a normal, usable chat.
+- [ ] When the platform closes the socket with code `1000`, the messages stay visible and the footer appears, also if the chat was minimised at that time.
+- [ ] If a reconnect or login is running when the footer appears, no socket is opened behind it.
 
 ### 1.8 Developer notes
 
@@ -162,12 +174,48 @@ export const START_NEW_CHAT_TRIGGER_TEXTS: string[] = [
 | ---- | -------------- |
 | `utils/StartNewChatManager.ts` | Show/hide state (`showStartNewChat`, `hideStartNewChat`, `isStartNewChatVisible`), socket disconnect, end-of-chat text list and comparison (`isStartNewChatTextMessage`) |
 | `chat/components/StartNewChatFooter.tsx` | Footer UI |
-| `chat/KoreChat.tsx` | Detects scenarios A and B in the live `ON_MESSAGE` handler. Renders the footer in place of the input box. `startNewChat()` runs the restart flow (`resetSession()` then `init()`). Also handles the loader overlay and the back-button block. |
+| `chat/components/ConnectionStatusBar.tsx` | Spinner / "Unable to connect" bar (see 1.9) |
+| `utils/patchKoreBotClient.ts` | Connection status, login retries, socket check, detection of `Session_End`, an expired session after a reconnect, and close code `1000` |
+| `chat/KoreChat.tsx` | Detects scenarios A and B in the live `ON_MESSAGE` handler, and C from the connection status. Renders the footer in place of the input box. `startNewChat()` runs the restart flow (`resetSession()` then `init()`). Also handles the loader overlay and the back-button block. |
 
 **Known limitations**
 
 - On iOS, the **swipe-back gesture** belongs to the host app's navigator. The SDK cannot block it while the loader is visible.
-- The new session needs a valid token or `getJwtToken` in `BotConfig`.
+- The new session needs a valid token or `getJwtToken` in `BotConfig`. A fixed `jwtToken` is reused for every login, so use `getJwtToken` if tokens expire.
+
+### 1.9 Connection lost or login failed
+
+While there is no working WebSocket, a message would appear in the chat but never reach the bot. So the input box is replaced by a status bar until the chat is connected again.
+
+| Situation | Input area |
+| --------- | ---------- |
+| Socket dropped, login running or being retried, or no network | Spinner, no text |
+| All automatic attempts failed | "Unable to connect" and a **Try again** button |
+| Connected | Normal input box |
+| Platform ended the session (`Session_End`, expired while disconnected, or close code `1000`) | "Start a new chat" (scenario C) |
+
+**While the bar is shown**
+
+- Typed text and attachments are kept and come back with the input box.
+- Message buttons that send to the bot do nothing.
+- Feedback forms and the feedback survey (including Skip) are greyed out and cannot be tapped. They are active again after reconnecting, and nothing is marked as submitted. Feedback in a bottom sheet is hidden until then.
+- Scrolling, links and closing or minimising the chat still work.
+
+**Reconnect rules**
+
+- A failed login (e.g. `jwtgrant` returns HTTP 500) is retried after 2, 4 and 8 seconds. No alert is shown.
+- A failure that took longer than 10 seconds is not retried, because the network layer has already retried it.
+- When the network returns, the socket is checked with a ping. It is replaced only if nothing arrives within 3 seconds.
+- Webhook bots have no socket. They show the bar only when the device has no network.
+
+**Acceptance criteria**
+
+- [ ] With `jwtgrant` returning 500, the bar is shown and nothing can be sent.
+- [ ] If the server recovers during the retries, the chat reconnects without user action.
+- [ ] After the last failed attempt, **Try again** is shown, and tapping it reconnects.
+- [ ] Turning the network off and on with a healthy socket does not log in again.
+- [ ] Text typed before the connection was lost is still there afterwards.
+- [ ] An unanswered feedback form is greyed out while disconnected and can be answered after reconnecting.
 
 ---
 

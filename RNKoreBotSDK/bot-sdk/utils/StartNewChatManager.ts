@@ -78,7 +78,8 @@ export const isStartNewChatVisible = (): boolean =>
 /**
  * TODO: REPLACE these example values with the exact bot_response texts that
  * should end the conversation and show the "Start a new chat" footer.
- * Comparison ignores case, HTML tags, and extra/leading/trailing whitespace,
+ * Comparison ignores case, HTML tags, extra/leading/trailing whitespace and a
+ * full stop at the end,
  * and must match the whole message (not a substring).
  */
 export const START_NEW_CHAT_TRIGGER_TEXTS: string[] = [
@@ -91,6 +92,7 @@ const normalizeTriggerText = (value: any): string =>
   sanitizeHtmlToPlainText(value ?? '')
     .replace(/\s+/g, ' ')
     .trim()
+    .replace(/[\s.]+$/, '')
     .toLowerCase();
 
 const NORMALIZED_TRIGGER_TEXTS = new Set(
